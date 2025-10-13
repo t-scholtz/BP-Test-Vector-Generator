@@ -6,6 +6,15 @@ import re
 from typing import Dict, List, Optional, Tuple
 from dataclasses import dataclass, field
 
+# Branch and set instruction mnemonics
+BRANCH_INSTRUCTIONS = {
+    'beq', 'beqz', 'bne', 'bnez', 'blt', 'bltu', 'bltz', 
+    'bgt', 'bgtu', 'bgtz', 'ble', 'bleu', 'blez', 'bge', 'bgeu', 'bgez'
+}
+
+JUMP_INSTRUCTIONS = {
+     'j', 'jal'
+}
 
 @dataclass
 class Instruction:
@@ -59,6 +68,7 @@ class RISCVDisassemblyParser:
     SECTION_PATTERN = re.compile(r'Disassembly of section (.+?):')
     FORMAT_PATTERN = re.compile(r'file format (.+?)$')
     DIRECTIVE_PATTERN = re.compile(r'^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\.(?:[a-z]+))\s*(.*)')
+    TARGET_PATTERN = re.compile(r'<([^>]+)>')
     
     def __init__(self):
         self.disassembly = DisassemblyFile()
@@ -135,6 +145,14 @@ class RISCVDisassemblyParser:
         match = self.INST_PATTERN.match(line)
         if match:
             address_str, hex_code, mnemonic, operands = match.groups()
+            
+            if mnemonic in BRANCH_INSTRUCTIONS or mnemonic in JUMP_INSTRUCTIONS:
+                operand_bits = operands.split(",")
+                label_match = self.TARGET_PATTERN.search(operand_bits[-1])
+                if label_match:
+                    operand_bits[-1] = label_match.group(1)
+                operands = ",".join(operand_bits)
+
             return Instruction(
                 address=int(address_str, 16),
                 hex_code=hex_code,
@@ -160,29 +178,6 @@ class RISCVDisassemblyParser:
     def get_section(self, name: str) -> Optional[Section]:
         """Get section by name"""
         return next((s for s in self.disassembly.sections if s.name == name), None)
-    
-    def recreate_disassembly(self, output_filepath: str, original_format: str = ""):
-        """Recreate the disassembly file"""
-        with open(output_filepath, 'w') as f:
-            fmt = original_format or self.disassembly.format_info
-            if fmt:
-                f.write(f"file format {fmt}\n")
-            
-            for section in self.disassembly.sections:
-                f.write(f"\nDisassembly of section {section.name}:\n")
-                
-                for addr in sorted(section.instructions.keys()):
-                    inst = section.instructions[addr]
-                    
-                    # Write label if present
-                    if inst.label:
-                        f.write(f"{addr:08x} <{inst.label}>:\n")
-                    
-                    # Write instruction or data
-                    if inst.is_data:
-                        f.write(f"   {addr:x}:\t{inst.hex_code:<12}{inst.mnemonic}\t{inst.operands}\n")
-                    else:
-                        f.write(f"  {addr:x}:\t{inst.hex_code:<12}{inst.full_instruction}\n")
     
     def print_summary(self):
         """Print summary of parsed disassembly"""
@@ -264,11 +259,6 @@ Disassembly of section .text:
     if text_section:
         print(f"  {text_section}")
         print(f"  Instructions: {len(text_section.instructions)}")
-    
-    print("\nExample 4: Recreating disassembly to file:")
-    parser.recreate_disassembly("reconstructed.txt")
-    print("  Written to reconstructed.txt")
-
 
 if __name__ == "__main__":
     main()
