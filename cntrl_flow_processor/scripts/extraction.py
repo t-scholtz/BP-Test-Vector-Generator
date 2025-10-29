@@ -12,8 +12,20 @@ BRANCH_INSTRUCTIONS = {
     'bgt', 'bgtu', 'bgtz', 'ble', 'bleu', 'blez', 'bge', 'bgeu', 'bgez'
 }
 
+REG_LIST = {
+    "x0",  "x1",  "x2",  "x3",  "x4",  "x5",  "x6",  "x7",
+    "x8",  "x9",  "x10", "x11", "x12", "x13", "x14", "x15",
+    "x16", "x17", "x18", "x19", "x20", "x21", "x22", "x23",
+    "x24", "x25", "x26", "x27", "x28", "x29", "x30", "x31",
+    "zero", "ra", "sp", "gp", "tp",
+    "t0", "t1", "t2", "s0", "s1",
+    "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7",
+    "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11",
+    "t3", "t4", "t5", "t6"
+}
+
 JUMP_INSTRUCTIONS = {
-     'j', 'jal'
+     'j', 'jal', 'jr', 'jalr', 'ret'
 }
 
 @dataclass
@@ -57,6 +69,8 @@ class DisassemblyFile:
     sections: List[Section] = field(default_factory=list)
     all_instructions: Dict[int, Instruction] = field(default_factory=dict)
     label_map: Dict[str, int] = field(default_factory=dict)
+    branch_list: Dict[str, List[str]] = field(default_factory=dict)
+
 
 
 class RISCVDisassemblyParser:
@@ -96,6 +110,9 @@ class RISCVDisassemblyParser:
             section_match = self.SECTION_PATTERN.search(line)
             if section_match:
                 current_section = Section(name=section_match.group(1), start_address=0)
+                if(section_match == ".comment"):
+                    print("breaking early")
+                    break
                 self.disassembly.sections.append(current_section)
                 continue
             
@@ -115,7 +132,7 @@ class RISCVDisassemblyParser:
                 if pending_label and pending_label[0] == inst.address:
                     inst.label = pending_label[1]
                     pending_label = None
-                
+
                 # Add to global instruction map
                 self.disassembly.all_instructions[inst.address] = inst
                 
@@ -124,6 +141,8 @@ class RISCVDisassemblyParser:
                     if not current_section.instructions:
                         current_section.start_address = inst.address
                     current_section.instructions[inst.address] = inst
+
+                
         
         return self.disassembly
     
@@ -132,6 +151,32 @@ class RISCVDisassemblyParser:
         # Try directives first (.word, .byte, etc.)
         match = self.DIRECTIVE_PATTERN.match(line)
         if match:
+            insn_match = re.match(r'^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\.insn)\s+(\d+),\s*(.*)$', line)
+            if insn_match:
+                address_str, hex_code, mnemonic, size, operands = insn_match.groups()
+                
+                # For .insn 2, we'll represent as .half but mark for potential merging
+                # These often come in pairs to form 32-bit values
+                if size == '2':
+                    asm_mnemonic = '.half'
+                    asm_operands = f"0x{hex_code}"
+                elif size == '4':
+                    asm_mnemonic = '.word'
+                    asm_operands = f"0x{hex_code}"
+                else:
+                    # Keep original format
+                    asm_mnemonic = mnemonic
+                    asm_operands = f"{size}, {operands}"
+                
+                return Instruction(
+                    address=int(address_str, 16),
+                    hex_code=hex_code,
+                    mnemonic=asm_mnemonic,
+                    operands=asm_operands,
+                    full_instruction=f"{asm_mnemonic} {asm_operands}",
+                    is_data=True
+                )
+
             address_str, hex_code, mnemonic, operands = match.groups()
             return Instruction(
                 address=int(address_str, 16),
@@ -152,6 +197,18 @@ class RISCVDisassemblyParser:
                 if label_match:
                     operand_bits[-1] = label_match.group(1)
                 operands = ",".join(operand_bits)
+                # if branch type add list 
+                if mnemonic in BRANCH_INSTRUCTIONS:
+                    if operand_bits[1] in REG_LIST:
+                        branch_format = f"{mnemonic}_{operand_bits[0]}_{operand_bits[1]}".strip()
+                        if branch_format not in self.disassembly.branch_list:
+                            items = [mnemonic,operand_bits[0],operand_bits[1]]
+                            self.disassembly.branch_list[branch_format] = items
+                    else:
+                        branch_format = f"{mnemonic}_{operand_bits[0]}".strip()
+                        if branch_format not in self.disassembly.branch_list:
+                            items = [mnemonic,operand_bits[0]]
+                            self.disassembly.branch_list[branch_format] = items
 
             return Instruction(
                 address=int(address_str, 16),
@@ -230,6 +287,34 @@ Disassembly of section .text:
 000000e8 <getchar_uart>:
   e8:	00000513          	li	a0,0
   ec:	00008067          	ret
+
+  Disassembly of section .rodata:
+
+00000354 <__rodata_start-0x28>:
+	...
+
+0000037c <__rodata_start>:
+ 37c:	0224                	.insn	2, 0x0224
+ 37e:	0000                	.insn	2, 0x
+ 380:	0230                	.insn	2, 0x0230
+ 382:	0000                	.insn	2, 0x
+ 384:	023c                	.insn	2, 0x023c
+ 386:	0000                	.insn	2, 0x
+ 388:	0248                	.insn	2, 0x0248
+ 38a:	0000                	.insn	2, 0x
+ 38c:	0254                	.insn	2, 0x0254
+ 38e:	0000                	.insn	2, 0x
+ 390:	0260                	.insn	2, 0x0260
+	...
+
+00000394 <MMIO_IN>:
+ 394:	0000                	.insn	2, 0x
+ 396:	4000                	.insn	2, 0x4000
+
+00000398 <MMIO_OUT>:
+ 398:	0004                	.insn	2, 0x0004
+ 39a:	4000                	.insn	2, 0x4000
+
 """
     
     parser = RISCVDisassemblyParser()

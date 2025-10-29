@@ -14,7 +14,6 @@ BRANCH_INSTRUCTIONS = {
     'bgt', 'bgtu', 'bgtz', 'ble', 'bleu', 'blez', 'bge', 'bgeu', 'bgez'
 }
 
-
 class CodePath:
     """Stores a Path taken through the code with branch and coverage analysis"""
     
@@ -24,6 +23,7 @@ class CodePath:
         self.path = path
         self.trace_data = trace_data
         self.branch_list: Dict[int, List[bool]] = {}  # PC -> branch taken (True/False)
+        self.jump_list: Dict[int, List[int]] = {}  
         self.set_list: Dict[int, int] = {}            # PC -> result value
         self.coverage = {}
         self._extract_coverage_and_branches(instructions)
@@ -54,6 +54,9 @@ class CodePath:
                     # Branch is taken if next PC is not sequential
                     branch_taken = (next_pc != current_pc + 4)
                     self.branch_list.setdefault(current_pc, []).append(branch_taken)
+                
+                if instr.mnemonic in ['jr', 'jalr']:
+                    self.jump_list.setdefault(current_pc,[]).append(next_pc)
     
     def get_trace_row(self, pc: int) -> Optional[Dict]:
         """Get the full trace row for a specific PC"""
@@ -163,6 +166,7 @@ class TraceAnalyzer:
                                if self.instructions else 0)
                 print(f"  Coverage: {len(path_obj.coverage)}/{len(self.instructions)} ({coverage_pct:.1f}%)")
                 print(f"  Branches: {len(path_obj.branch_list)}")
+                print(f"  Reg umps: {len(path_obj.jump_list)}")
                 return path_obj
             
         except FileNotFoundError:
@@ -171,7 +175,37 @@ class TraceAnalyzer:
         except Exception as e:
             print(f"  ERROR: {e}")
             return None
-    
+        
+    def dumb_branches(self):
+        """Output a list of unique branch types in assembly"""
+        # Read the top and bottom templates once, not in every loop
+        with open("bin/BranchFormatTop.s") as f:
+            top_lines = f.read()
+        with open("bin/BranchFormatBot.s") as f:
+            bot_lines = f.read()
+
+        if not top_lines.strip():
+            raise ValueError("Error: 'bin/BranchFormatTop.s' is empty.")
+        if not bot_lines.strip():
+            raise ValueError("Error: 'bin/BranchFormatBot.s' is empty.")
+
+        # Loop through all branches
+        for branch, data in self.parser.disassembly.branch_list.items():
+            name = branch.strip()
+            with open(f"output/{name}.s", "w") as f:
+                # Write the top template
+                f.write(top_lines)
+                # Insert your custom assembly instructions
+                f.write(f"\tmv {data[1]}, a0\n")
+                #check if there is a second reg or not
+                if len(data)> 2:
+                    f.write(f"\tmv {data[2]}, a0\n")
+                    f.write(f"\t{data[0]} {data[1]},{data[2]}, true\n")
+                else:
+                    f.write(f"\t{data[0]} {data[1]}, true\n")
+                # Write the bottom template
+                f.write(bot_lines)
+        
     def run(self):
         """Main execution flow"""
         # Step 1: Find files
@@ -188,11 +222,19 @@ class TraceAnalyzer:
         # Step 2: Load disassembly
         try:
             self.load_disassembly()
+            self.dumb_branches()
         except Exception as e:
             print(f"ERROR: {e}")
             sys.exit(1)
         
         # Step 3: Process traces
+
+        # Step 3a - Create a path which is just a copy/unmoddified version the orginal code
+        path_obj = CodePath("orignal", [], [], self.instructions)
+        if path_obj is not None:
+            self.paths.append(path_obj)
+
+        # Step 3b - for each trace create a path
         try:
             for trace_file in self.trace_files:
                 path_obj = self.process_trace_file(trace_file)

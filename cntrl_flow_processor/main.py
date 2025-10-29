@@ -14,6 +14,7 @@ def main():
         print("Example: python main.py input/tHold/")
         sys.exit(1)
     
+    os.system("rm -rf output/*")
     input_dir = sys.argv[1]
     
     try:

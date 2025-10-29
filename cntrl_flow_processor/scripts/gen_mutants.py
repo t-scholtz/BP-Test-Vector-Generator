@@ -6,25 +6,39 @@ from .extraction import DisassemblyFile
 
 
 def clean_branch_list(path: CodePath):
+    '''Clean branch list and jump list'''
     for pc, branch in path.branch_list.items():
         if len(branch) > 1:
             if all(branch):
                 path.branch_list[pc] = [True]
             elif not any(branch):
                 path.branch_list[pc] = [False]
+    for pc, jmp in path.jump_list.items():
+        if len(jmp) > 1:
+            first_val = jmp[0]
+            # Check if all elements are equal to the first one
+            if all(val == first_val for val in jmp):
+                path.jump_list[pc] = [first_val]
+
 
 def gen_mutant(filename:str ,path : CodePath, disassembly: DisassemblyFile):
     #gen mutant
             with open(filename, 'w') as f:
-                
+
+                #Hardcoded specifications will need to change for hardward
+                # f.write('.section .vectors, "ax"\n\t.word _start\n')
+                # f.write("\t.word 0\n"*16)
+          
                 for section in disassembly.sections:
-                    #f.write(f"\n{section.name}:\n")
+                    f.write(f"\n.section {section.name}\n")
                     
                     for addr in sorted(section.instructions.keys()):
                         inst = section.instructions[addr]
                         
                         # Write label if present
                         if inst.label:
+                            if "_start" in inst.label:
+                                 f.write("\n.globl _start")
                             f.write(f"\n{inst.label}:\n")
                         
                         # Check for Branch overwrite
@@ -39,9 +53,24 @@ def gen_mutant(filename:str ,path : CodePath, disassembly: DisassemblyFile):
                             else:
                                 print("PROBLEM!!")
                                 print(f"{addr} - {path.branch_list[addr]}")
+                        # Check for Reg Jmp overwrite
+                        elif addr in path.jump_list:
+                            if len(path.jump_list[addr]) == 1:
+                                if 'jr' == inst.mnemonic:
+                                    f.write(f"\tj {path.jump_list[addr][0]} #replaced with const jmp\n") # DOTO double check this
+                                elif 'jalr' == inst.mnemonic:
+                                    f.write(f"\tjal {inst.operands[0]}, {path.jump_list[addr][0]} #replaced with const jmp\n") # TODO double check this
+                                else:
+                                    print("PROBLEM _ NEND TP HANDLE ")
+                                    f.write(f"\t{inst.full_instruction}\n")
+                            else:
+                                print("PROBLEM!!")
+                                print(f"{addr} - {path.jump_list[addr]}")
+
                         # Write instruction or data
                         else:
                            f.write(f"\t{inst.full_instruction}\n")
+
 
 def gen_mutants( output_folder: str = "output",analyzer: TraceAnalyzer = None):
         for path in analyzer.paths:

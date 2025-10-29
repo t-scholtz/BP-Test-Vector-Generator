@@ -3,15 +3,14 @@
 void putchar_uart(int c);
 int getchar_uart();
 
-#define THRESHOLD 100
-
 void benchmark_main() {
     int input;
     input = getchar_uart();
-    if (input >= THRESHOLD) {
-        putchar_uart(1);
-    } else {
-        putchar_uart(0);
+    
+    if ( input > 5) input = 5;
+
+    for( int i = 0; i < input; i ++ ){
+        putchar_uart(i);
     }
 
     return;
