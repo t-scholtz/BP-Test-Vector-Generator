@@ -1,24 +1,8 @@
-false:
-    mv s0,a0 
-    j end
-true:
-    mv s0,a0 
-    j end
-end:
-	ret
+	j _exit
 
-main:
-	addi sp,sp,-16
-	sw ra,12(sp)
-	sw s0,8(sp)
-	addi s0,sp,16
-	jal benchmark_main
-	li a5,0
-	mv a0,a5
-	lw ra,12(sp)
-	lw s0,8(sp)
-	addi sp,sp,16
-	ret
+_exit:
+	ebreak
+	j _exit+0x4
 
 getchar_uart:
 	addi sp,sp,-16
@@ -31,16 +15,3 @@ getchar_uart:
 	addi sp,sp,16
 	ret
 
-putchar_uart:
-	addi sp,sp,-32
-	sw s0,28(sp)
-	addi s0,sp,32
-	sw a0,-20(s0)
-	lui a5,0x40000
-	addi a5,a5,4 # 40000004 <IO_BASE+0x4>
-	lw a4,-20(s0)
-	sw a4,0(a5)
-	nop
-	lw s0,28(sp)
-	addi sp,sp,32
-	ret

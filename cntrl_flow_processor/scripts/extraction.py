@@ -38,6 +38,7 @@ class Instruction:
     label: Optional[str] = None
     full_instruction: str = ""
     is_data: bool = False
+    dest: str = ""
     
     def __post_init__(self):
         if not self.full_instruction:
@@ -81,7 +82,7 @@ class RISCVDisassemblyParser:
     LABEL_PATTERN = re.compile(r'^([0-9a-f]+)\s+<(.+?)>:$')
     SECTION_PATTERN = re.compile(r'Disassembly of section (.+?):')
     FORMAT_PATTERN = re.compile(r'file format (.+?)$')
-    DIRECTIVE_PATTERN = re.compile(r'^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\.(?:[a-z]+))\s*(.*)')
+    DIRECTIVE_PATTERN = re.compile(r'^\s*([0-9a-f]+):\s+([0-9a-f ]+)\s+(\.(?:[a-z]+))\s*(.*)')
     TARGET_PATTERN = re.compile(r'<([^>]+)>')
     
     def __init__(self):
@@ -151,7 +152,7 @@ class RISCVDisassemblyParser:
         # Try directives first (.word, .byte, etc.)
         match = self.DIRECTIVE_PATTERN.match(line)
         if match:
-            insn_match = re.match(r'^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\.insn)\s+(\d+),\s*(.*)$', line)
+            insn_match = re.match(r'^\s*([0-9a-f]+):\s+([0-9a-f ]+)\s+(\.insn)\s+(\d+),\s*(.*)$', line)
             if insn_match:
                 address_str, hex_code, mnemonic, size, operands = insn_match.groups()
                 
@@ -163,8 +164,13 @@ class RISCVDisassemblyParser:
                 elif size == '4':
                     asm_mnemonic = '.word'
                     asm_operands = f"0x{hex_code}"
+                # This part is a bit scuff - TODO update this to be better/change to work on binary instead of .s
+                elif size == '8':
+                    asm_mnemonic = '.word'
+                    asm_operands = f"0x{hex_code[:7]}\n\t.word 0x{hex_code[9:]}"
                 else:
                     # Keep original format
+                    print("****************")  
                     asm_mnemonic = mnemonic
                     asm_operands = f"{size}, {operands}"
                 
@@ -190,32 +196,33 @@ class RISCVDisassemblyParser:
         match = self.INST_PATTERN.match(line)
         if match:
             address_str, hex_code, mnemonic, operands = match.groups()
-            
+            dest = ""
             if mnemonic in BRANCH_INSTRUCTIONS or mnemonic in JUMP_INSTRUCTIONS:
                 operand_bits = operands.split(",")
                 label_match = self.TARGET_PATTERN.search(operand_bits[-1])
                 if label_match:
-                    operand_bits[-1] = label_match.group(1)
+                    dest = operand_bits.pop()
+                    dest = dest[0:dest.find('<')]
+                    operand_bits.append(label_match.group(1))
                 operands = ",".join(operand_bits)
                 # if branch type add list 
                 if mnemonic in BRANCH_INSTRUCTIONS:
-                    if operand_bits[1] in REG_LIST:
-                        branch_format = f"{mnemonic}_{operand_bits[0]}_{operand_bits[1]}".strip()
-                        if branch_format not in self.disassembly.branch_list:
+                    if len(operand_bits) >2 :
+                        if hex_code not in self.disassembly.branch_list:
                             items = [mnemonic,operand_bits[0],operand_bits[1]]
-                            self.disassembly.branch_list[branch_format] = items
+                            self.disassembly.branch_list[hex_code] = items
                     else:
-                        branch_format = f"{mnemonic}_{operand_bits[0]}".strip()
-                        if branch_format not in self.disassembly.branch_list:
+                        if hex_code not in self.disassembly.branch_list:
                             items = [mnemonic,operand_bits[0]]
-                            self.disassembly.branch_list[branch_format] = items
+                            self.disassembly.branch_list[hex_code] = items
 
             return Instruction(
                 address=int(address_str, 16),
                 hex_code=hex_code,
                 mnemonic=mnemonic,
-                operands=operands.strip(),
-                is_data=False
+                operands=operands,
+                is_data=False,
+                dest=dest
             )
         
         return None

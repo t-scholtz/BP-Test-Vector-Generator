@@ -4,6 +4,7 @@ Processes disassembly files and trace CSV files for execution analysis
 """
 import sys
 import csv
+import traceback
 from pathlib import Path
 from typing import List, Dict, Optional
 from .extraction import RISCVDisassemblyParser, Instruction
@@ -21,7 +22,8 @@ class CodePath:
                  instructions: Dict[int, Instruction] = None):
         self.name = name
         self.path = path
-        self.trace_data = trace_data
+        self.trace_data = trace_data #path taken though code
+        self.crit_path : List[int] = []   #critcal conditaion points where it varies per time visted intruction | Get cleaned up later
         self.branch_list: Dict[int, List[bool]] = {}  # PC -> branch taken (True/False)
         self.jump_list: Dict[int, List[int]] = {}  
         self.set_list: Dict[int, int] = {}            # PC -> result value
@@ -174,6 +176,7 @@ class TraceAnalyzer:
             return None
         except Exception as e:
             print(f"  ERROR: {e}")
+            traceback.print_exc()
             return None
         
     def dumb_branches(self):
@@ -191,7 +194,7 @@ class TraceAnalyzer:
 
         # Loop through all branches
         for branch, data in self.parser.disassembly.branch_list.items():
-            name = branch.strip()
+            name = f"branch_{branch.strip()}"
             with open(f"output/{name}.s", "w") as f:
                 # Write the top template
                 f.write(top_lines)
@@ -200,9 +203,7 @@ class TraceAnalyzer:
                 #check if there is a second reg or not
                 if len(data)> 2:
                     f.write(f"\tmv {data[2]}, a0\n")
-                    f.write(f"\t{data[0]} {data[1]},{data[2]}, true\n")
-                else:
-                    f.write(f"\t{data[0]} {data[1]}, true\n")
+                f.write(f"\t.word 0x{branch}\n")
                 # Write the bottom template
                 f.write(bot_lines)
         
@@ -217,6 +218,7 @@ class TraceAnalyzer:
                 print(f"  - {tf.name}")
         except (FileNotFoundError, ValueError) as e:
             print(f"ERROR: {e}")
+            traceback.print_exc()
             sys.exit(1)
         
         # Step 2: Load disassembly
@@ -224,7 +226,10 @@ class TraceAnalyzer:
             self.load_disassembly()
             self.dumb_branches()
         except Exception as e:
-            print(f"ERROR: {e}")
+            exc_type, exc_obj, tb = sys.exc_info()
+            line_number = tb.tb_lineno
+            file_name = tb.tb_frame.f_code.co_filename
+            print(f"ERROR in {file_name}, line {line_number}: {e}")
             sys.exit(1)
         
         # Step 3: Process traces
@@ -245,5 +250,8 @@ class TraceAnalyzer:
             print(f"Successfully processed {len(self.paths)} path(s)")
             print(f"{'='*60}\n")
         except Exception as e:
-            print(f"ERROR: {e}")
+            exc_type, exc_obj, tb = sys.exc_info()
+            line_number = tb.tb_lineno
+            file_name = tb.tb_frame.f_code.co_filename
+            print(f"ERROR in {file_name}, line {line_number}: {e}")
             sys.exit(1)
