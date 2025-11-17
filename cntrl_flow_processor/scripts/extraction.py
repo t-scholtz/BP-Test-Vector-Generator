@@ -143,8 +143,6 @@ class RISCVDisassemblyParser:
                         current_section.start_address = inst.address
                     current_section.instructions[inst.address] = inst
 
-                
-        
         return self.disassembly
     
     def _parse_line(self, line: str) -> Optional[Instruction]:
@@ -192,11 +190,27 @@ class RISCVDisassemblyParser:
                 is_data=True
             )
         
+
+    
         # Try regular instructions
         match = self.INST_PATTERN.match(line)
         if match:
             address_str, hex_code, mnemonic, operands = match.groups()
             dest = ""
+            
+            if("rodata" in self.disassembly.sections[-1].name):
+                asm_mnemonic = '.word'
+                asm_operands = f"0x{hex_code}"
+
+                return Instruction(
+                    address=int(address_str, 16),
+                    hex_code=hex_code,
+                    mnemonic=asm_mnemonic,
+                    operands=asm_operands,
+                    full_instruction=f"{asm_mnemonic} {asm_operands}",
+                    is_data=True
+                )
+
             if mnemonic in BRANCH_INSTRUCTIONS or mnemonic in JUMP_INSTRUCTIONS:
                 operand_bits = operands.split(",")
                 label_match = self.TARGET_PATTERN.search(operand_bits[-1])
@@ -261,7 +275,7 @@ class RISCVDisassemblyParser:
             print(f"  0x{addr:x}: {label}")
         
         print("\nFirst 10 instructions:")
-        for addr in self.get_address_list()[:10]:
+        for addr in self.get_address_list()[:30]:
             inst = self.disassembly.all_instructions[addr]
             label_str = f" [{inst.label}]" if inst.label else ""
             print(f"  0x{addr:08x}{label_str}: {inst.hex_code:8s} {inst.full_instruction}")
@@ -284,43 +298,83 @@ Disassembly of section .text:
   68:	fea42623          	sw	a0,-20(s0)
   6c:	fec42703          	lw	a4,-20(s0)
   70:	06300793          	li	a5,99
-  74:	00e7d863          	bge	a5,a4,84 <benchmark_main+0x30>
-  78:	00100513          	li	a0,1
-  7c:	090000ef          	jal	10c <putchar_uart>
-  80:	0100006f          	j	90 <benchmark_main+0x3c>
-  84:	00000513          	li	a0,0
-  88:	084000ef          	jal	10c <putchar_uart>
 
-000000e8 <getchar_uart>:
-  e8:	00000513          	li	a0,0
-  ec:	00008067          	ret
+Disassembly of section .rodata:
 
-  Disassembly of section .rodata:
-
-00000354 <__rodata_start-0x28>:
-	...
-
-0000037c <__rodata_start>:
- 37c:	0224                	.insn	2, 0x0224
- 37e:	0000                	.insn	2, 0x
- 380:	0230                	.insn	2, 0x0230
- 382:	0000                	.insn	2, 0x
- 384:	023c                	.insn	2, 0x023c
- 386:	0000                	.insn	2, 0x
- 388:	0248                	.insn	2, 0x0248
- 38a:	0000                	.insn	2, 0x
- 38c:	0254                	.insn	2, 0x0254
- 38e:	0000                	.insn	2, 0x
- 390:	0260                	.insn	2, 0x0260
-	...
-
-00000394 <MMIO_IN>:
- 394:	0000                	.insn	2, 0x
- 396:	4000                	.insn	2, 0x4000
-
-00000398 <MMIO_OUT>:
- 398:	0004                	.insn	2, 0x0004
- 39a:	4000                	.insn	2, 0x4000
+00000ef4 <K>:
+     ef4:	2f98                	.insn	2, 0x2f98
+     ef6:	428a                	.insn	2, 0x428a
+     ef8:	4491                	.insn	2, 0x4491
+     efa:	fbcf7137          	lui	sp,0xfbcf7
+     efe:	b5c0                	.insn	2, 0xb5c0
+     f00:	dba5                	.insn	2, 0xdba5
+     f02:	e9b5                	.insn	2, 0xe9b5
+     f04:	3956c25b          	.insn	4, 0x3956c25b
+     f08:	11f1                	.insn	2, 0x11f1
+     f0a:	59f1                	.insn	2, 0x59f1
+     f0c:	82a4                	.insn	2, 0x82a4
+     f0e:	5ed5923f aa98ab1c 	.insn	8, 0xaa98ab1c5ed5923f
+     f16:	5b01d807          	.insn	4, 0x5b01d807
+     f1a:	85be1283          	lh	t0,-1957(t3)
+     f1e:	2431                	.insn	2, 0x2431
+     f20:	550c7dc3          	.insn	4, 0x550c7dc3
+     f24:	5d74                	.insn	2, 0x5d74
+     f26:	72be                	.insn	2, 0x72be
+     f28:	b1fe                	.insn	2, 0xb1fe
+     f2a:	80de                	.insn	2, 0x80de
+     f2c:	9bdc06a7          	.insn	4, 0x9bdc06a7
+     f30:	f174                	.insn	2, 0xf174
+     f32:	69c1c19b          	.insn	4, 0x69c1c19b
+     f36:	4786e49b          	.insn	4, 0x4786e49b
+     f3a:	efbe                	.insn	2, 0xefbe
+     f3c:	9dc6                	.insn	2, 0x9dc6
+     f3e:	0fc1                	.insn	2, 0x0fc1
+     f40:	a1cc                	.insn	2, 0xa1cc
+     f42:	240c                	.insn	2, 0x240c
+     f44:	2de92c6f          	jal	s8,93222 <__rodata_end+0x921ee>
+     f48:	84aa                	.insn	2, 0x84aa
+     f4a:	4a74                	.insn	2, 0x4a74
+     f4c:	a9dc                	.insn	2, 0xa9dc
+     f4e:	5cb0                	.insn	2, 0x5cb0
+     f50:	88da                	.insn	2, 0x88da
+     f52:	76f9                	.insn	2, 0x76f9
+     f54:	5152                	.insn	2, 0x5152
+     f56:	983e                	.insn	2, 0x983e
+     f58:	c66d                	.insn	2, 0xc66d
+     f5a:	a831                	.insn	2, 0xa831
+     f5c:	27c8                	.insn	2, 0x27c8
+     f5e:	7fc7b003          	.insn	4, 0x7fc7b003
+     f62:	bf59                	.insn	2, 0xbf59
+     f64:	c6e00bf3          	.insn	4, 0xc6e00bf3
+     f68:	d5a79147          	.insn	4, 0xd5a79147
+     f6c:	6351                	.insn	2, 0x6351
+     f6e:	06ca                	.insn	2, 0x06ca
+     f70:	14292967          	.insn	4, 0x14292967
+     f74:	0a85                	.insn	2, 0x0a85
+     f76:	213827b7          	lui	a5,0x21382
+     f7a:	6dfc2e1b          	.insn	4, 0x6dfc2e1b
+     f7e:	4d2c                	.insn	2, 0x4d2c
+     f80:	53380d13          	addi	s10,a6,1331
+     f84:	7354                	.insn	2, 0x7354
+     f86:	650a                	.insn	2, 0x650a
+     f88:	766a0abb          	.insn	4, 0x766a0abb
+     f8c:	c92e                	.insn	2, 0xc92e
+     f8e:	81c2                	.insn	2, 0x81c2
+     f90:	2c85                	.insn	2, 0x2c85
+     f92:	9272                	.insn	2, 0x9272
+     f94:	e8a1                	.insn	2, 0xe8a1
+     f96:	664ba2bf 8b70a81a 	.insn	8, 0x8b70a81a664ba2bf
+     f9e:	51a3c24b          	.insn	4, 0x51a3c24b
+     fb6:	19a4                	.insn	2, 0x19a4
+     fb8:	6c08                	.insn	2, 0x6c08
+     fba:	774c1e37          	lui	t3,0x774c1
+     fbe:	2748                	.insn	2, 0x2748
+     fd0:	682e6ff3          	csrrsi	t6,0x682,28
+     fd4:	82ee                	.insn	2, 0x82ee
+     fd6:	636f748f          	.insn	4, 0x636f748f
+     fda:	78a5                	.insn	2, 0x78a5
+     fdc:	7814                	.insn	2, 0x7814
+     fde:	84c8                	.insn	2, 0x84c8
 
 """
     
@@ -329,28 +383,5 @@ Disassembly of section .text:
     
     parser.print_summary()
     
-    print("\n\nExample 1: Looking up instruction at PC 0x74:")
-    inst = parser.get_instruction_at(0x74)
-    if inst:
-        print(f"  Address: 0x{inst.address:x}")
-        print(f"  Label: {inst.label}")
-        print(f"  Mnemonic: {inst.mnemonic}")
-        print(f"  Operands: {inst.operands}")
-        print(f"  Hex: {inst.hex_code}")
-    
-    print("\nExample 2: Looking up label 'benchmark_main':")
-    addr = parser.get_label_address('benchmark_main')
-    if addr is not None:
-        print(f"  Address: 0x{addr:x}")
-        inst = parser.get_instruction_at(addr)
-        if inst:
-            print(f"  Instruction: {inst.full_instruction}")
-    
-    print("\nExample 3: Accessing .text section:")
-    text_section = parser.get_section('.text')
-    if text_section:
-        print(f"  {text_section}")
-        print(f"  Instructions: {len(text_section.instructions)}")
-
 if __name__ == "__main__":
     main()

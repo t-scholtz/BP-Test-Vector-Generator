@@ -25,11 +25,11 @@ SECTIONS
         __rodata_end = .;
     } > ROM
     
-    . = ALIGN(0x4);
-    .inj : { *(.inj) } > ROM
-    
-    . = ALIGN(0x4);
-    .inj_data : { *(.inj_data) } > ROM
+    .inj : ALIGN(4)
+    {
+        . = ALIGN(4);
+        *(.inj)
+    } > ROM
     
     .bss  : ALIGN(4)
     {
