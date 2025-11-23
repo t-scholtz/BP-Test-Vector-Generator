@@ -107,6 +107,7 @@ def main(program):
             shutil.copy2(trace_src, trace_dst)
         else:
             print(f"    Warning: Trace file not found at {trace_src}")
+    os.system(f"rm -rf {INPUT_DIR}/*")
     
     print("\nAll processing complete!")
 

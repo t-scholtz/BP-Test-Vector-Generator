@@ -60,5 +60,6 @@ def main():
         with open(output_file, "w") as out:
             out.write("\n".join(hex_lines))
 
+
 if __name__ == "__main__":
     main()
