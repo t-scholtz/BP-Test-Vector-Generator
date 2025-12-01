@@ -1,6 +1,7 @@
 import angr
 import claripy
 import networkx as nx
+import csv
 from dataclasses import dataclass
 from typing import List, Set
 
@@ -10,9 +11,9 @@ from typing import List, Set
 class UARTGetChar(angr.SimProcedure):
     def run(self):
         idx = self.state.globals.get("uart_idx", 0)
-        value = claripy.BVS(f"uart_value_{idx}", 32)  # Symbolic 32-bit value
+        value = claripy.BVS(f"uart_byte_{idx}", 8)  # Changed to 8-bit for byte values
         self.state.globals["uart_idx"] = idx + 1
-        return value
+        return value.zero_extend(24)  # Extend to 32-bit if needed
 
 #
 # Data class to store path information
@@ -36,15 +37,41 @@ class PathInfo:
         if len(self.constraints) > 3:
             summary.append(f"... and {len(self.constraints) - 3} more")
         return "\n    ".join(summary)
+    
+    def get_all_constraints_str(self) -> str:
+        """Return all constraints as a single string"""
+        if not self.constraints:
+            return ""
+        return " | ".join([str(c) for c in self.constraints])
+
+#
+# Exit Hook to properly terminate paths
+#
+class ExitHook(angr.SimProcedure):
+    def run(self):
+        # Terminate this path cleanly
+        self.exit(0)
 
 #
 # Load project
 #
-def load_project(binary_path: str) -> angr.Project:
-    """Load binary and hook getchar"""
+def load_project(binary_path: str, hook_ebreaks: bool = True) -> angr.Project:
+    """Load binary and hook getchar and exit points"""
     proj = angr.Project(binary_path, auto_load_libs=False)
+    
+    # Hook getchar
     getchar_addr = proj.loader.find_symbol("getchar_uart").rebased_addr
     proj.hook(getchar_addr, UARTGetChar())
+    print(f"Hooked getchar_uart at 0x{getchar_addr:x}")
+    
+    # Try to hook _exit symbol
+    try:
+        exit_addr = proj.loader.find_symbol("_exit").rebased_addr
+        proj.hook(exit_addr, ExitHook())
+        print(f"Hooked _exit symbol at 0x{exit_addr:x}")
+    except:
+        print("Warning: Could not find _exit symbol")
+    
     return proj
 
 #
@@ -55,26 +82,20 @@ def create_initial_state(proj: angr.Project) -> angr.SimState:
     state = proj.factory.blank_state(
         addr=proj.loader.find_symbol("_start").rebased_addr
     )
+    #note - maybe better to replace Zero_Fill with symbolic or something else later on, but this should be good for now
     state.options.add(angr.sim_options.ZERO_FILL_UNCONSTRAINED_MEMORY)
     state.options.add(angr.sim_options.ZERO_FILL_UNCONSTRAINED_REGISTERS)
     return state
 
 #
 # Path filtering - add custom filters here
+# Ideally don't need and instead only generate wanted paths, may add filtering later on though
 #
 def should_keep_path(state: angr.SimState) -> bool:
-    """
-    Filter paths based on properties.
-    Modify this to implement your specific path selection criteria.
-    """
-    # Example: only keep paths with at least N constraints
-    # if len(state.solver.constraints) < 5:
-    #     return False
-    
     # Example: reject paths that use more than 10 input bytes
-    byte_count = state.globals.get("uart_idx", 0)
-    if byte_count > 10:
-        return False
+    # byte_count = state.globals.get("uart_idx", 0)
+    # if byte_count > 10:
+    #     return False
     
     return True
 
@@ -92,18 +113,33 @@ def extract_path_info(state: angr.SimState, path_id: int) -> PathInfo:
         hist = hist.parent
     addresses.reverse()  # Chronological order
     
-    # Extract input bytes
+    # Extract input bytes - get concrete values that satisfy constraints
     byte_count = state.globals.get("uart_idx", 0)
     input_bytes = []
+    
     for b in range(byte_count):
-        name = f"uart_byte_{b}"
+        sym_name = f"uart_byte_{b}"
         try:
-            # Create fresh symbolic variable to query the state
-            sym = claripy.BVS(name, 8)
-            val = state.solver.eval(sym, 1)[0]  # Get one solution
-            input_bytes.append(val)
-        except:
-            input_bytes.append(None)
+            # Try to find the symbolic variable in state
+            sym_vars = [v for v in state.solver.get_variables(sym_name) if v.size() == 8]
+            if sym_vars:
+                # Get a concrete value that satisfies all constraints
+                concrete_val = state.solver.eval(sym_vars[0])
+                input_bytes.append(concrete_val)
+            else:
+                # If variable not found, it might be unconstrained - get any value
+                input_bytes.append(0)
+        except Exception as e:
+            # Fallback: try to evaluate with a fresh symbolic variable
+            try:
+                test_var = claripy.BVS(sym_name, 8)
+                if state.solver.satisfiable(extra_constraints=[test_var == test_var]):
+                    concrete_val = state.solver.eval(test_var)
+                    input_bytes.append(concrete_val)
+                else:
+                    input_bytes.append(0)
+            except:
+                input_bytes.append(0)
     
     # Get constraints
     constraints = list(state.solver.constraints)
@@ -122,33 +158,77 @@ def extract_path_info(state: angr.SimState, path_id: int) -> PathInfo:
 #
 # Generate test case from constraints
 #
-def generate_test_case(state: angr.SimState) -> bytes:
+def generate_test_case(state: angr.SimState) -> List[int]:
     """
-    Generate concrete input bytes that satisfy all constraints
+    Generate concrete input values that satisfy all constraints
+    Returns list of integers (one per input byte)
     """
     try:
         byte_count = state.globals.get("uart_idx", 0)
         test_input = []
         
         for b in range(byte_count):
-            name = f"uart_byte_{b}"
-            # Query solver for this specific byte
-            solutions = state.solver.eval(name, 1)
-            test_input.append(solutions[0])
+            sym_name = f"uart_byte_{b}"
+            # Find the symbolic variable
+            sym_vars = [v for v in state.solver.get_variables(sym_name) if v.size() == 8]
+            if sym_vars:
+                # Evaluate to get concrete value
+                val = state.solver.eval(sym_vars[0])
+                test_input.append(val)
+            else:
+                test_input.append(0)
         
-        return bytes(test_input)
+        return test_input
     except Exception as e:
         print(f"  Error generating test case: {e}")
         return None
 
 #
+# Write paths to CSV
+#
+def write_paths_to_csv(paths: List[PathInfo], filename: str = "paths_analysis.csv"):
+    """Write all path information to a CSV file"""
+    print(f"\nWriting {len(paths)} paths to {filename}...")
+    
+    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
+        fieldnames = [
+            'path_id',
+            'depth',
+            'input_hex_values'
+        ]
+        
+        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+        writer.writeheader()
+        
+        for path in paths:
+            # Format all input values as comma-separated 32-bit hex
+            hex_values = ', '.join([f"0x{val:08x}" for val in path.input_bytes])
+            
+            writer.writerow({
+                'path_id': path.path_id,
+                'depth': path.depth,
+                'input_hex_values': hex_values
+            })
+    
+    print(f"Successfully wrote paths to {filename}")
+
+#
 # Main execution
 #
-def main(binary_path: str = "Tests/InSort/orignal.elf", max_steps: int = 2000):
+def main(binary_path: str = "Tests/InSort/orignal.elf", 
+         max_steps: int = 2000, 
+         csv_filename: str = "paths_analysis.csv",
+         exit_addr: int = None):  # Optional: specify exit address manually
     print("=== Angr Path Exploration ===\n")
     
     # Load and setup
-    proj = load_project(binary_path)
+    proj = load_project(binary_path, hook_ebreaks=True)
+    
+    # If exit address provided manually, hook it too
+    if exit_addr is not None:
+        proj.hook(exit_addr, ExitHook())
+        print(f"Manually hooked additional exit at 0x{exit_addr:x}")
+    
     state = create_initial_state(proj)
     
     # Static analysis
@@ -157,9 +237,13 @@ def main(binary_path: str = "Tests/InSort/orignal.elf", max_steps: int = 2000):
     loops = [scc for scc in nx.strongly_connected_components(G) if len(scc) > 1]
     print(f"Static analysis: Found {len(loops)} loops\n")
     
-    # Symbolic execution
+    # Symbolic execution with exploration technique to handle loops
     print(f"Running symbolic execution (max {max_steps} steps)...")
     simgr = proj.factory.simgr(state)
+    
+    # Optional: Add LoopSeer to detect infinite loops
+    # simgr.use_technique(angr.exploration_techniques.LoopSeer(bound=10))
+    
     simgr.run(n=max_steps)
     
     print(f"\nExecution complete:")
@@ -174,6 +258,10 @@ def main(binary_path: str = "Tests/InSort/orignal.elf", max_steps: int = 2000):
             print(f"  Error {i}: {err_state.error}")
             print(f"    Address: 0x{err_state.addr:x}" if err_state.addr else "    Address: unknown")
     
+    # Combine active and deadended states for analysis
+    all_states = simgr.deadended + simgr.active
+    print(f"\nAnalyzing {len(all_states)} total paths (deadended + active)")
+    
     # Build dynamic path graph
     path_graph = nx.DiGraph()
     def add_path_to_graph(state):
@@ -186,7 +274,7 @@ def main(binary_path: str = "Tests/InSort/orignal.elf", max_steps: int = 2000):
                     path_graph.add_edge(hist.parent.addr, addr)
             hist = hist.parent
     
-    for st in simgr.deadended:
+    for st in all_states:
         add_path_to_graph(st)
     
     print(f"\nDynamic path graph:")
@@ -194,11 +282,11 @@ def main(binary_path: str = "Tests/InSort/orignal.elf", max_steps: int = 2000):
     print(f"  Edges: {len(path_graph.edges())}")
     
     # Process paths with filtering
-    print(f"\n=== Analyzing {len(simgr.deadended)} paths ===\n")
+    print(f"\n=== Analyzing {len(all_states)} paths ===\n")
     kept_paths = []
     filtered_paths = []
     
-    for i, st in enumerate(simgr.deadended):
+    for i, st in enumerate(all_states):
         if should_keep_path(st):
             path_info = extract_path_info(st, len(kept_paths))
             kept_paths.append(path_info)
@@ -207,11 +295,13 @@ def main(binary_path: str = "Tests/InSort/orignal.elf", max_steps: int = 2000):
     
     print(f"Paths kept: {len(kept_paths)}, filtered: {len(filtered_paths)}\n")
     
-    # Display detailed path information
-    for path in kept_paths:
+    # Display detailed path information (first 5 paths)
+    display_count = min(5, len(kept_paths))
+    for i, path in enumerate(kept_paths[:display_count]):
         print(f"Path {path.path_id}:")
-        print(f"  Depth: {path.depth}, Addresses traversed: {len(path.addresses)}")
-        print(f"  Input bytes: {path.input_bytes}")
+        print(f"  Depth: {path.depth}")
+        print(f"  Input values (dec): {path.input_bytes}")
+        print(f"  Input values (hex): {[f'0x{val:08x}' for val in path.input_bytes]}")
         print(f"  Constraints: {path.constraint_count}")
         print(f"  Satisfiable: {path.is_satisfiable}")
         
@@ -219,12 +309,16 @@ def main(binary_path: str = "Tests/InSort/orignal.elf", max_steps: int = 2000):
             print(f"  Sample constraints:")
             for c in path.constraints[:3]:
                 print(f"    {c}")
-        
-        # Generate and show test case
-        test_input = generate_test_case(path.addresses[0] if path.addresses else None)
-        if test_input:
-            print(f"  Test case: {test_input.hex()}")
         print()
+    
+    if len(kept_paths) > display_count:
+        print(f"... and {len(kept_paths) - display_count} more paths\n")
+    
+    # Write all paths to CSV
+    if kept_paths:
+        write_paths_to_csv(kept_paths, csv_filename)
+    else:
+        print("No paths to write to CSV")
     
     return kept_paths, path_graph
 
