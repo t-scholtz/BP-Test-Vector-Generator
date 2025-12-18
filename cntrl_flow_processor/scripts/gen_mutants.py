@@ -2,7 +2,7 @@ import os
 import sys
 import traceback
 from .analyzer import TraceAnalyzer, CodePath
-from .extraction import DisassemblyFile
+from .extraction import DisassemblyFile, DisassemblyParser
 
 def clean_branch_list(path: CodePath):
     '''Clean branch list and jump list'''
@@ -19,7 +19,7 @@ def clean_branch_list(path: CodePath):
             if all(val == first_val for val in jmp):
                 path.jump_list[pc] = [first_val]
 
-def gen_mutant(filename:str ,path : CodePath, disassembly: DisassemblyFile):
+def gen_mutant(filename:str ,path : CodePath, parser: DisassemblyParser  ):
     left_over = set()
     #gen mutant
     with open(filename, 'w') as f:
@@ -28,7 +28,7 @@ def gen_mutant(filename:str ,path : CodePath, disassembly: DisassemblyFile):
         # f.write('.section .vectors, "ax"\n\t.word _start\n')
         # f.write("\t.word 0\n"*16)
     
-        for section in disassembly.sections:
+        for section in parser.disassembly.sections:
             f.write(f"\n.section {section.name}\n")
             
             for addr in sorted(section.instructions.keys()):
@@ -46,12 +46,12 @@ def gen_mutant(filename:str ,path : CodePath, disassembly: DisassemblyFile):
                     if len(path.branch_list[addr]) == 1:
                         if path.branch_list[addr][0]:
                             ##TODO FIX _ EXTACT
-                            f.write(f"\tbeq  x0,x0,{inst.operands.split(',')[-1]}\n")
+                            f.write(f"\t{parser.arch_config.true_branch}{inst.operands.split(',')[-1]}\n")
                         else:
-                            f.write(f"\tbne  x0,x0,{inst.operands.split(',')[-1]}\n")
+                            f.write(f"\t{parser.arch_config.false_branch}{inst.operands.split(',')[-1]}\n")
                     else:
                         left_over.add(addr)
-                        f.write(f"\tj path_cntrl\n")
+                        f.write(f"\t{parser.arch_config.tramp_jmp}\n")
                 # Check for Reg Jmp overwrite TODO Laer
                 # elif addr in path.jump_list:
                 #     if len(path.jump_list[addr]) == 1:
@@ -75,26 +75,25 @@ def gen_mutant(filename:str ,path : CodePath, disassembly: DisassemblyFile):
                 pc = int(line['PC'], 16)
                 if pc in left_over:
                     if path.branch_list[pc].pop(0):
-                        point = int(disassembly.all_instructions[pc].dest, 16)
+                        point = int(parser.disassembly.all_instructions[pc].dest, 16)
                     else:
                         point = pc + 4
                     path.crit_path.append(int(point))
 
-            with open("bin/PathCode.s") as inj:
-                inj_lines = inj.read()
-                f.write(inj_lines)
+            inj_lines = parser.arch_config.get_pathcode
+            f.write(inj_lines)
             
             for item in path.crit_path:
                 f.write(f"\t.word 0x{item:08x}\n")
 
 
-def gen_mutants( output_folder: str = "output",analyzer: TraceAnalyzer = None):
+def gen_mutants( output_folder: str = "output",analyzer: TraceAnalyzer = None,):
         for path in analyzer.paths:
             filename = path.name + ".s"
             output_filepath = os.path.join(output_folder,filename)
             try:
                 clean_branch_list(path)
-                gen_mutant(output_filepath,path, analyzer.parser.disassembly)
+                gen_mutant(output_filepath,path, analyzer.parser)
             except Exception as e:
                 print(f"Error generating mutants: {e}")
                 traceback.print_exc()

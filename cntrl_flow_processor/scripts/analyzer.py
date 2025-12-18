@@ -7,19 +7,15 @@ import csv
 import traceback
 from pathlib import Path
 from typing import List, Dict, Optional
-from .extraction import RISCVDisassemblyParser, Instruction
+from .extraction import DisassemblyParser, Instruction
 
-# Branch and set instruction mnemonics
-BRANCH_INSTRUCTIONS = {
-    'beq', 'beqz', 'bne', 'bnez', 'blt', 'bltu', 'bltz', 
-    'bgt', 'bgtu', 'bgtz', 'ble', 'bleu', 'blez', 'bge', 'bgeu', 'bgez'
-}
+
 
 class CodePath:
     """Stores a Path taken through the code with branch and coverage analysis"""
     
     def __init__(self, name: str, path: List[int], trace_data: List[Dict], 
-                 instructions: Dict[int, Instruction] = None):
+                 parser: DisassemblyParser ,instructions: Dict[int, Instruction] = None ):
         self.name = name
         self.path = path
         self.trace_data = trace_data #path taken though code
@@ -28,9 +24,9 @@ class CodePath:
         self.jump_list: Dict[int, List[int]] = {}  
         self.set_list: Dict[int, int] = {}            # PC -> result value
         self.coverage = {}
-        self._extract_coverage_and_branches(instructions)
+        self._extract_coverage_and_branches(instructions, parser)
     
-    def _extract_coverage_and_branches(self, instructions: Dict[int, Instruction]):
+    def _extract_coverage_and_branches(self, instructions: Dict[int, Instruction], parser: DisassemblyParser):
         """
         Extract coverage map and identify branches/sets taken.
         
@@ -38,6 +34,10 @@ class CodePath:
             instructions: Dictionary mapping PC address to Instruction objects
         """
         if not instructions or len(self.path) < 2:
+            return
+        
+        if not parser:
+            print("Error: Missing DisassemblyParser - not def")
             return
         
         for i in range(len(self.path) - 1):
@@ -52,20 +52,13 @@ class CodePath:
             if current_pc in instructions:
                 instr = instructions[current_pc]
                 
-                if instr.mnemonic in BRANCH_INSTRUCTIONS:
+                if instr.mnemonic in parser.arch_config.branch_instructions :
                     # Branch is taken if next PC is not sequential
-                    branch_taken = (next_pc != current_pc + 4)
+                    branch_taken = (next_pc != current_pc + parser.arch_config.word_size )
                     self.branch_list.setdefault(current_pc, []).append(branch_taken)
                 
-                if instr.mnemonic in ['jr', 'jalr']:
+                if instr.mnemonic in parser.arch_config.jump_instructions :
                     self.jump_list.setdefault(current_pc,[]).append(next_pc)
-    
-    def get_trace_row(self, pc: int) -> Optional[Dict]:
-        """Get the full trace row for a specific PC"""
-        for row in self.trace_data:
-            if int(row['PC'], 16) == pc:
-                return row
-        return None
     
     def __repr__(self):
         start = f"0x{self.path[0]:x}" if self.path else "empty"
@@ -73,13 +66,12 @@ class CodePath:
         coverage_pct = (len(self.coverage) / len(self.path) * 100) if self.path else 0
         return f"CodePath(len={len(self.path)}, coverage={coverage_pct:.1f}%, {start}→{end})"
 
-
 class TraceAnalyzer:
     """Analyzes RISC-V execution traces against disassembly"""
-    
-    def __init__(self, input_dir: str):
+
+    def __init__(self, input_dir: str, arch: Optional[str] = None):
         self.input_dir = Path(input_dir)
-        self.parser = RISCVDisassemblyParser()
+        self.parser = DisassemblyParser(arch = arch)
         self.instructions: Dict[int, Instruction] = {}
         self.disassembly_file: Optional[Path] = None
         self.trace_files: List[Path] = []
@@ -117,8 +109,7 @@ class TraceAnalyzer:
         print(f"Loading disassembly: {self.disassembly_file.name}")
         self.parser.disassembly = self.parser.parse_file(str(self.disassembly_file))
         self.instructions = self.parser.disassembly.all_instructions
-        print(f"  Loaded {len(self.instructions)} instructions")
-        
+        print(f"  Loaded {len(self.instructions)} instructions") 
         if self.instructions:
             addresses = self.parser.get_address_list()
             print(f"  Range: 0x{addresses[0]:x} - 0x{addresses[-1]:x}")
@@ -141,18 +132,18 @@ class TraceAnalyzer:
         try:
             with open(trace_file, 'r') as file:
                 reader = csv.DictReader(file)
-                
-                if not reader.fieldnames or 'PC' not in reader.fieldnames:
-                    print(f"  ERROR: 'PC' column not found")
+                pc = self.parser.arch_config.get_pc_trace_id
+                if not reader.fieldnames or pc not in reader.fieldnames:
+                    print(f"  ERROR: PC column not found, expected {pc}")
                     return None
                 
                 for row in reader:
                     try:
-                        pc_value = int(row['PC'], 16)
+                        pc_value = int(row[pc], 16)
                         pc_values.append(pc_value)
                         trace_data.append(row)
                     except ValueError:
-                        print(f"  WARNING: Invalid PC value '{row['PC']}'")
+                        print(f"  WARNING: Invalid PC value '{row[pc]}'")
                         continue
                 
                 if not pc_values:
@@ -160,7 +151,7 @@ class TraceAnalyzer:
                     return None
                 
                 path_obj = CodePath(trace_file.name.split('.')[0], pc_values, 
-                                   trace_data, self.instructions)
+                                   trace_data, self.parser, self.instructions)
                 
                 print(f"  Entries: {len(pc_values)}")
                 print(f"  Path: 0x{path_obj.path[0]:x} → 0x{path_obj.path[-1]:x}")
@@ -182,29 +173,22 @@ class TraceAnalyzer:
     def dumb_branches(self):
         """Output a list of unique branch types in assembly"""
         # Read the top and bottom templates once, not in every loop
-        with open("bin/BranchFormatTop.s") as f:
-            top_lines = f.read()
-        with open("bin/BranchFormatBot.s") as f:
-            bot_lines = f.read()
-
+        top_lines = self.parser.arch_config.get_branch_setup
+        bot_lines = self.parser.arch_config.get_branch_end
+        
         if not top_lines.strip():
-            raise ValueError("Error: 'bin/BranchFormatTop.s' is empty.")
+            raise ValueError("Error: missing branch setup code")
         if not bot_lines.strip():
-            raise ValueError("Error: 'bin/BranchFormatBot.s' is empty.")
-
+            raise ValueError("Error: missing branch cleanup code")
+        
         # Loop through all branches
         for branch, data in self.parser.disassembly.branch_list.items():
-            name = f"branch_{branch.strip()}"
+            name = f"branch_{branch.strip().replace(" ","")}"
             with open(f"output/{name}.s", "w") as f:
+                branch_code = self.parser.arch_config.format_branch_code(branch, data)
                 # Write the top template
                 f.write(top_lines)
-                # Insert your custom assembly instructions
-                f.write(f"\tmv {data[1]}, a0\n")
-                #check if there is a second reg or not
-                if len(data)> 2:
-                    f.write(f"\tmv {data[2]}, a0\n")
-                f.write(f"\t.word 0x{branch}\n")
-                # Write the bottom template
+                f.write(branch_code)
                 f.write(bot_lines)
         
     def run(self):
@@ -235,7 +219,7 @@ class TraceAnalyzer:
         # Step 3: Process traces
 
         # Step 3a - Create a path which is just a copy/unmoddified version the orginal code
-        path_obj = CodePath("orignal", [], [], self.instructions)
+        path_obj = CodePath("orignal", [], [], self.parser, self.instructions)
         if path_obj is not None:
             self.paths.append(path_obj)
 

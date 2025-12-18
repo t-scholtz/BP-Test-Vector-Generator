@@ -1,30 +1,30 @@
 #!/usr/bin/env bash
-set -e  # Exit immediately if a command fails
-set -u  # Treat unset variables as an error
 
-# Compiler flags
-CFLAGS="-nostartfiles -nostdlib -ffreestanding -march=rv32im -mabi=ilp32 -O0"
+# Exit immediately if a command fails
+set -e
 
-# Directories
-INPUT_DIR="input"
-OUTPUT_DIR="output"
-BIN_DIR="bin"
-LINKER_SCRIPT="hw/riscv/memmap.ld"
+# Get the first argument
+TARGET="$1"
 
-# Prepare directories
-rm -rf "$OUTPUT_DIR" "$BIN_DIR"
-mkdir -p "$OUTPUT_DIR" "$BIN_DIR"
+# Check that an argument was provided
+if [[ -z "$TARGET" ]]; then
+    echo "Usage: $0 <target>"
+    echo "Available targets: msp430, riscv"
+    exit 1
+fi
 
-echo ""
-echo "=== Building RISC-V assembly files ==="
-echo ""
-
-for file in "$INPUT_DIR"/*.s; do
-    base=$(basename "$file" .s)
-    echo "→ Assembling $file → bin/$base.elf"
-    riscv64-unknown-elf-gcc $CFLAGS -T "$LINKER_SCRIPT" "$file" -o "$BIN_DIR/$base.elf"
-    riscv64-unknown-elf-objcopy -O verilog "$BIN_DIR/$base.elf" "$OUTPUT_DIR/$base.hex"
-    python3 scripts/mem_format.py "$OUTPUT_DIR/$base.hex"
-done
-
-rm -rf $INPUT_DIR/*
+case "$TARGET" in
+    msp430)
+        echo "Building for MSP430..."
+        ./scripts/build_msp430.sh
+        ;;
+    riscv)
+        echo "Building for RISC-V..."
+        ./scripts/build_riscv.sh
+        ;;
+    *)
+        echo "Unknown target: $TARGET"
+        echo "Available targets: msp430, riscv"
+        exit 1
+        ;;
+esac
