@@ -25,7 +25,7 @@ class MSP430Architecture(ArchitectureBase):
     @property
     def tramp_jmp(self) -> str:
         """returns jmp to trampoline thing"""
-        pass
+        return "TODO NOT WORK RN!!"
 
     @property
     def word_size(size) -> int:
@@ -74,18 +74,14 @@ class MSP430Architecture(ArchitectureBase):
     def get_branch_setup(self) -> str:
         """Setup code for testing branches"""
         return """
+.section .init
 
-.section .resetvec,"ax"
-.word 0x4000
-
-.section .rstjmp,"ax"
-.global rst
-    jmp _start
-
+.globl _start
 .section .text,"ax"
 _start:
-    mov #getchar_uart, r9
-    call r9	
+    mov.b	#2,	r12	
+    mov	2(r12),	r13	
+    mov	@r12,	r12	
     cmp r12,r13
 """
     
@@ -94,19 +90,14 @@ _start:
         """End code for after branch test"""
         return """
 _exit_loop:
-    jmp     _exit_loop          /* Infinite loop */
-
-getchar_uart:
-    mov.b	#2,	r12	
-    mov	2(r12),	r13	
-    mov	@r12,	r12	
-    ret			
+    jmp     _exit_loop          /* Infinite loop */		
 """
     
     @property
     def get_pathcode(self) -> str:
         """Trampoline code used for forcing branches"""
         return """
+        TO DO DOES NOTE WORK :(
     
 .section .inj, "ax"     # executable, alloc
 .global path_cntrl
@@ -144,3 +135,12 @@ jump_table:
         bytes= ", ".join(f"0x{x}" for x in branch.split())
         out = f"\t.byte {bytes}  /* Branch intruction to be run */\n"
         return out
+    
+
+    def should_convert_to_data(self, section_name: str, mnemonic: str) -> bool:
+        """
+        Determine if an instruction in a given section should be treated as data.
+        Override for architecture-specific logic.
+        """
+
+        return "rodata" in section_name or "mov" in mnemonic

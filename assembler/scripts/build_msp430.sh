@@ -2,7 +2,7 @@
 set -e  # Exit immediately if a command fails
 set -u  # Treat unset variables as an error
 
-CFLAGS="-Wall  -nostdlib -nostartfiles -mmcu=msp430f1611 -mhwmult=none -Wl,--gc-sections"
+CFLAGS="-Wall  -nostdlib -nostartfiles -mmcu=msp430f1611 -mhwmult=none -Wl,--no-gc-sections"
 
 # Directories
 INPUT_DIR="input"
@@ -21,7 +21,7 @@ echo ""
 for file in "$INPUT_DIR"/*.s; do
     base=$(basename "$file" .s)
     echo "→ Assembling $file → bin/$base.elf"
-    msp430-elf-gcc $CFLAGS -T "$LINKER_SCRIPT" "$file" -o "$BIN_DIR/$base.elf"
+    msp430-elf-gcc $CFLAGS -T "$LINKER_SCRIPT" "$file" "hw/msp430/boot.s" -o "$BIN_DIR/$base.elf"
     msp430-elf-objcopy -O verilog "$BIN_DIR/$base.elf" "$OUTPUT_DIR/$base.hex"
     python3 scripts/msp_mem_format.py "$OUTPUT_DIR/$base.hex"
 done

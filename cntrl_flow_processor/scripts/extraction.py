@@ -163,6 +163,10 @@ class DisassemblyParser:
             # Check for labels
             label_match = self.arch_config.label_pattern.match(line.strip())
             if label_match:
+
+                #Hardcoded exceptions, not ideal but work
+                if ('L0^A' in line):
+                    continue
                 addr_str, label = label_match.groups()
                 addr = int(addr_str, 16)
                 pending_label = (addr, label)
@@ -228,24 +232,18 @@ class DisassemblyParser:
             address_str, hex_code, mnemonic, operands = match.groups()
             dest = ""
 
-            #MSP EDGE CASE - THIS IS NOT THE WAY TO DO THIS BUT I JUST WANT IT TO WORK
-            if "interrupt service routine" in line:
-                return Instruction(
-                        address=int(address_str, 16),
-                        label = None,
-                        hex_code=" ",
-                        mnemonic=".byte",
-                        operands="0x00, 0x40",
-                        full_instruction=f".byte 0x00, 0x40",
-                        is_data=True
-                    )
-            
+            #TODO - edge case msp340 make better
+            if  "ff 3f" in hex_code :
+                hex_code = "ff 3f"
+                mnemonic = "jmp"
+                operands = "."
             # Check if this should be converted to data based on section
             if current_section and self.arch_config.should_convert_to_data(
                 current_section.name, mnemonic
             ):
-                asm_mnemonic = '.word'
-                asm_operands = f"0x{hex_code}"
+                
+                asm_mnemonic =  '.word' if self.arch_config.word_size == 4 else '.byte'
+                asm_operands = ", ".join(f"0x{val}" for val in hex_code.split())
                 return Instruction(
                     address=int(address_str, 16),
                     hex_code=hex_code,
@@ -256,8 +254,8 @@ class DisassemblyParser:
                 )
             
             # Process branch/jump instructions
-            if (mnemonic in self.arch_config.branch_instructions or 
-                mnemonic in self.arch_config.jump_instructions):
+            if (mnemonic in self.arch_config.branch_instructions):
+                #Commenting out this may need to revert??? -> or mnemonic in self.arch_config.jump_instructions):
                 operands, dest = self.arch_config.process_branch_operands(
                     mnemonic, operands, hex_code, self.disassembly.branch_list
                 )
@@ -271,6 +269,23 @@ class DisassemblyParser:
                 dest=dest
             )
         
+        #TODO CLEAN UP THIS CASE BETTER
+        #Edge cse ofr msp430 - just data no intruction
+
+        match = re.compile(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s)+)\s*').match(line)
+        if match:
+            address_str, hex_code = match.groups()
+            asm_mnemonic =  '.word' if self.arch_config.word_size == 4 else '.byte'
+            asm_operands = ", ".join(f"0x{val}" for val in hex_code.split())
+            return Instruction(
+                address=int(address_str, 16),
+                hex_code=hex_code,
+                mnemonic=asm_mnemonic,
+                operands=asm_operands,
+                full_instruction=f"{asm_mnemonic} {asm_operands}",
+                is_data=True
+            )
+
         return None
     
     def get_instruction_at(self, address: int) -> Optional[Instruction]:

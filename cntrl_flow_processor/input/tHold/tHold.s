@@ -287,19 +287,3 @@ Disassembly of section .stack:
 20000000 <.stack>:
 	...
 
-Disassembly of section __rstjmp:
-
-00004000 <rst>:
-    4000:	17 3c       	jmp	$+48     	;abs 0x4030
-
-00004002 <_fin>:
-    4002:	36 40 ad de 	mov	#-8531,	r6	;#0xdead
-    4006:	03 43       	nop			
-
-00004008 <_fin_loop>:
-    4008:	ff 3f       	jmp	$+0      	;abs 0x4008
-
-Disassembly of section __reset_vector:
-
-0000fffe <__reset_vector>:
-    fffe:	00 40       	interrupt service routine at 0x4000

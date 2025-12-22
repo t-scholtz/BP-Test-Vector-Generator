@@ -1,0 +1,30 @@
+
+bin/branch_0a20.elf:     file format elf32-msp430
+
+
+Disassembly of section __rstjmp:
+
+00004000 <rst>:
+    4000:	17 3c       	jmp	$+48     	;abs 0x4030
+
+Disassembly of section .text:
+
+00004030 <_start>:
+    4030:	39 40 3c 40 	mov	#16444,	r9	;#0x403c
+    4034:	89 12       	call	r9		;
+    4036:	0d 9c       	cmp	r12,	r13	;
+    4038:	0a 20       	jnz	$+22     	;abs 0x404e
+
+0000403a <_exit_loop>:
+    403a:	ff 3f       	jmp	$+0      	;abs 0x403a
+
+0000403c <getchar_uart>:
+    403c:	6c 43       	mov.b	#2,	r12	;r3 As==10
+    403e:	1d 4c 02 00 	mov	2(r12),	r13	;
+    4042:	2c 4c       	mov	@r12,	r12	;
+    4044:	30 41       	ret			
+
+Disassembly of section __reset_vector:
+
+0000fffe <__reset_vector>:
+    fffe:	00 40       	interrupt service routine at 0x4000
