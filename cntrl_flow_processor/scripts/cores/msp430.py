@@ -143,4 +143,6 @@ jump_table:
         Override for architecture-specific logic.
         """
 
-        return "rodata" in section_name or "mov" in mnemonic
+        edge_case = {"mov", "add", "sub", "mova"}
+
+        return "rodata" in section_name or mnemonic in edge_case
