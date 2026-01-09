@@ -79,9 +79,10 @@ def gen_mutant(filename:str ,path : CodePath, parser: DisassemblyParser  ):
                     print(path.branch_list[pc])
                     if path.branch_list[pc].pop(0):
                         #TODO NEED TO GET RESTURN DEST FOR MSP430 stuff !!
+                        print(parser.disassembly.all_instructions[pc])
                         point = int(parser.disassembly.all_instructions[pc].dest, 16)
                     else:
-                        point = pc + 4
+                        point = pc + parser.arch_config.word_size
                     path.crit_path.append(int(point))
 
             inj_lines = parser.arch_config.get_pathcode

@@ -8,7 +8,7 @@ _start:
     mov	2(r12),	r13	
     mov	@r12,	r12	
     cmp r12,r13
-	.byte 0x05, 0x24  /* Branch intruction to be run */
+	.byte 0x06, 0x2c  /* Branch intruction to be run */
 
 _exit_loop:
     jmp     _exit_loop          /* Infinite loop */		

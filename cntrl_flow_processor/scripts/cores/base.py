@@ -152,7 +152,6 @@ class ArchitectureBase(ABC):
                     branch_list[hex_code] = [mnemonic, operand_bits[0], operand_bits[1]]
                 else:
                     branch_list[hex_code] = [mnemonic, operand_bits[0]]
-        
         return processed_operands, dest
     
 

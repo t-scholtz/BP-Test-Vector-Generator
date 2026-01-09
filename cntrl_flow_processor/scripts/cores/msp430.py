@@ -25,7 +25,7 @@ class MSP430Architecture(ArchitectureBase):
     @property
     def tramp_jmp(self) -> str:
         """returns jmp to trampoline thing"""
-        return "TODO NOT WORK RN!!"
+        return "jmp path_cntrl"
 
     @property
     def word_size(size) -> int:
@@ -97,36 +97,29 @@ _exit_loop:
     def get_pathcode(self) -> str:
         """Trampoline code used for forcing branches"""
         return """
-        TO DO DOES NOTE WORK :(
-    
-.section .inj, "ax"     # executable, alloc
+.section .inj, "ax"     ; executable, allocatable
 .global path_cntrl
 path_cntrl:
-    addi  sp, sp, -16       # allocate stack frame (multiple of 4)
-    sw    ra, 12(sp)        # save return address (if needed)
-    sw    t1, 8(sp)
-    sw    t2, 4(sp)
+    push r4                 ; save r4 (t1 equivalent)
+    push r5                 ; save r5 (t2 equivalent)
 
-    la    t1, counter       # t1 <- address of counter
-    lw    t0, 0(t1)         # t0 <- counter
-    addi  t2, t0, 1         # t0 <- t0 + 1
-    sw    t2, 0(t1)         # store updated counter back
+    mov.w #counter, r4      ; r4 <- address of counter
+    mov.w @r4, r6           ; r6 <- counter value
+    add.w #1, r6            ; r6 <- r6 + 1
+    mov.w r6, 0(r4)         ; store updated counter back
 
-    slli  t0, t0, 2         # index * 4 (word size)
-    la    t1, jump_table    # base address of table
-    add   t1, t1, t0        # t1 <- &jump_table[index]
-    lw    t0, 0(t1)         # t0 <- target_address (t0 now holds the jump target)
+    rla.w r6                ; shift left by 1 (index * 2 for 16-bit addresses)
+    mov.w #jump_table, r4   ; r4 <- base address of jump_table
+    add.w r6, r4            ; r4 <- &jump_table[index]
+    mov.w @r4, r6           ; r6 <- target_address
 
-    lw    t2, 4(sp)
-    lw    t1, 8(sp)
-    lw    ra, 12(sp)
+    pop r5                  ; restore r5
+    pop r4                  ; restore r4
+    br r6                   ; jump to target address
 
-    addi  sp, sp, 16        # deallocate stack frame
-    jalr  x0, 0(t0)
-
-.section .inj_path, "aw"      # make data allocatable, writable (may need exec+write for some setups)
+.section .inj_path, "aw"   ; allocatable, writable
 counter:
-    .word 0x00000000
+    .word 0x0000
 
 jump_table:
 """
@@ -146,3 +139,26 @@ jump_table:
         edge_case = {"mov", "add", "sub", "mova"}
 
         return "rodata" in section_name or mnemonic in edge_case
+    
+    def process_branch_operands(self, mnemonic: str, operands: str, hex_code: str, 
+                                branch_list: Dict[str, list]) -> tuple[str, str]:
+        """
+        Process branch/jump instruction operands and update branch_list.
+        Returns: (processed_operands, destination_string)
+        """
+        operand_bits, dest = (operands.split(";"))
+        processed_operands = operand_bits.strip()
+
+        match = re.search(r'0x[0-9a-fA-F]+', dest)
+        if match:
+            dest = match.group().replace("0x", "")
+        else:
+            print(f"Could not find destination in operand: {dest}")
+        # Add to branch list if needed
+        if mnemonic in self.branch_instructions:
+            if hex_code not in branch_list:
+                if len(operand_bits) > 2:
+                    branch_list[hex_code] = [mnemonic, operand_bits[0], operand_bits[1]]
+                else:
+                    branch_list[hex_code] = [mnemonic, operand_bits[0]]
+        return processed_operands, dest

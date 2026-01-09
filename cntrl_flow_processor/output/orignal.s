@@ -4,7 +4,7 @@
 .globl _start
 _start:
 	.byte 0x31, 0x40, 0x00, 0x2a
-	jmp $+4      	;abs 0x4038
+	jmp $+4
 	ret
 
 .section .text
@@ -13,48 +13,146 @@ _cstart:
 	.byte 0x3e, 0x40, 0x00, 0x00
 	.byte 0x3d, 0x40, 0x00, 0x00
 	.byte 0x3c, 0x40, 0x00, 0x00
-	call #16626		;#0x40f2
+	call 16898		;0x4202
 	.byte 0x3e, 0x40, 0x00, 0x00
 	clr.b r13		;
 	.byte 0x3c, 0x40, 0x00, 0x02
-	call #16644		;#0x4104
-	call #16608		;#0x40e0
+	call 16916		;0x4214
+	call 16880		;0x41f0
 	clr.b r13		;
 	clr.b r12		;
-	call #16560		;#0x40b0
+	call 16832		;0x41c0
 	jmp .
 
 benchmark_main:
-	.byte 0x31, 0x80
-	.byte 0x0c, 0x00
-	call #16568		;#0x40b8
-	.byte 0x81, 0x4c, 0x08, 0x00
-	.byte 0x81, 0x4d, 0x0a, 0x00
-	call #16568		;#0x40b8
-	.byte 0x81, 0x4c, 0x04, 0x00
-	.byte 0x81, 0x4d, 0x06, 0x00
-	.byte 0x1e, 0x41, 0x04, 0x00
-	.byte 0x1f, 0x41, 0x06, 0x00
-	.byte 0x1c, 0x41, 0x08, 0x00
-	.byte 0x1d, 0x41, 0x0a, 0x00
-	call #16662		;#0x4116
+	.byte 0x21, 0x82
+	call 16840		;0x41c8
 	.byte 0x81, 0x4c, 0x00, 0x00
 	.byte 0x81, 0x4d, 0x02, 0x00
-	.byte 0x2c, 0x41
-	.byte 0x1d, 0x41, 0x02, 0x00
-	call #16578		;#0x40c2
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 99,	r12	;0x0063
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 100,	r12	;0x0064
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+300
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 89,	r12	;0x0059
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 90,	r12	;0x005a
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+268
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 79,	r12	;0x004f
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 80,	r12	;0x0050
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+236
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 69,	r12	;0x0045
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 70,	r12	;0x0046
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+204
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 59,	r12	;0x003b
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 60,	r12	;0x003c
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+172
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 49,	r12	;0x0031
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 50,	r12	;0x0032
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+140
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 39,	r12	;0x0027
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 40,	r12	;0x0028
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+108
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 29,	r12	;0x001d
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 30,	r12	;0x001e
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+76
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 19,	r12	;0x0013
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 20,	r12	;0x0014
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+44
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+16
+	cmp 0,	2(r1)	;r3 As==00
+	jnz $+22
+	mov.b 9,	r12	;
+	cmp @r1,	r12	;
+	jc $+14
+	mov.b 10,	r12	;0x000a
+	clr.b r13		;
+	call 16850		;0x41d2
+	jmp $+12
 	clr.b r12		;
 	clr.b r13		;
-	.byte 0x31, 0x50, 0x0c, 0x00
+	call 16850		;0x41d2
+	nop
+	.byte 0x21, 0x52
 	ret
 
 main:
-	call #16484		;#0x4064
+	call 16484		;0x4064
 	clr.b r12		;
 	ret
 
 getchar_uart:
-	mov.b #2,	r12	;r3 As==10
+	mov.b 2,	r12	;r3 As==10
 	.byte 0x1d, 0x4c, 0x02, 0x00
 	.byte 0x2c, 0x4c
 	ret
@@ -63,7 +161,7 @@ putchar_uart:
 	.byte 0x21, 0x82
 	.byte 0x81, 0x4c, 0x00, 0x00
 	.byte 0x81, 0x4d, 0x02, 0x00
-	mov.b #6,	r12	;
+	mov.b 6,	r12	;
 	.byte 0xac, 0x41, 0x00, 0x00
 	.byte 0x9c, 0x41, 0x02, 0x00
 	.byte 0x02, 0x00
@@ -72,92 +170,32 @@ putchar_uart:
 	ret
 
 __libc_init_array:
-	.byte 0x3c, 0x40, 0x70, 0x41
-	cmp #16752,	r12	;#0x4170
-	jnz $+4      	;abs 0x40ec
+	.byte 0x3c, 0x40, 0x26, 0x42
+	cmp 16934,	r12	;0x4226
+	jnz $+4
 	ret
 	.byte 0x3d, 0x4c
 	call r13		;
-	jmp $-12     	;abs 0x40e4
+	jmp $-12
 
 memcpy:
 	.byte 0x0f, 0x4c
 	.byte 0x0e, 0x5d
 	cmp r14,	r13	;
-	jnz $+4      	;abs 0x40fc
+	jnz $+4
 	ret
 	mov.b @r13+,	0(r15)	;
 	inc r15		;
-	jmp $-12     	;abs 0x40f6
+	jmp $-12
 
 memset:
 	.byte 0x0e, 0x5c
 	.byte 0x0f, 0x4c
 	cmp r14,	r15	;
-	jnz $+4      	;abs 0x410e
+	jnz $+4
 	ret
 	inc r15		;
 	mov.b r13,	-1(r15)	; 0xffff
-	jmp $-12     	;abs 0x4108
-
-__mspabi_mpyl:
-	push r10		;
-	push r9		;
-	push r8		;
-	push r7		;
-	push r6		;
-	.byte 0x0a, 0x4c
-	.byte 0x0b, 0x4d
-	mov.b #33,	r8	;#0x0021
-	clr.b r12		;
-	clr.b r13		;
-	.byte 0x09, 0x4e
-	bis r15,	r9	;
-	cmp #0,	r9	;r3 As==00
-	jz $+12     	;abs 0x413e
-	mov.b r8,	r9	;
-	add.b #-1,	r9	;r3 As==11
-	mov.b r9,	r8	;
-	cmp.b #0,	r9	;r3 As==00
-	jnz $+4      	;abs 0x4140
-	jmp $+38     	;abs 0x4164
-	.byte 0x09, 0x4e
-	and.b #1,	r9	;r3 As==01
-	cmp #0,	r9	;r3 As==00
-	jz $+6      	;abs 0x414c
-	.byte 0x0c, 0x5a
-	addc r11,	r13	;
-	.byte 0x06, 0x4a
-	.byte 0x07, 0x4b
-	.byte 0x06, 0x5a
-	addc r11,	r7	;
-	.byte 0x0a, 0x46
-	.byte 0x0b, 0x47
-	clrc
-	rrc r15		;
-	rrc r14		;
-	jmp $-50     	;abs 0x412c
-
-__mspabi_func_epilog_7:
-	pop r4		;
-
-__mspabi_func_epilog_6:
-	pop r5		;
-
-__mspabi_func_epilog_5:
-	pop r6		;
-
-__mspabi_func_epilog_4:
-	pop r7		;
-
-__mspabi_func_epilog_3:
-	pop r8		;
-
-__mspabi_func_epilog_2:
-	pop r9		;
-
-__mspabi_func_epilog_1:
-	pop r10		;
-	ret
+	jmp $-12
 
 .section .stack

@@ -227,7 +227,8 @@ class DisassemblyParser:
             )
         
         # Try regular instructions
-        match = self.arch_config.instruction_pattern.match(line)
+        # TODO - May need to fix this, not sure if # is good or bad overall - Keep in mind, 
+        match = self.arch_config.instruction_pattern.match(line.replace("#",""))
         if match:
             address_str, hex_code, mnemonic, operands = match.groups()
             dest = ""
@@ -237,10 +238,18 @@ class DisassemblyParser:
                 hex_code = "ff 3f"
                 mnemonic = "jmp"
                 operands = "."
+                return Instruction(
+                    address=int(address_str, 16),
+                    hex_code=hex_code,
+                    mnemonic=mnemonic,
+                    operands=operands,
+                    full_instruction=f"{mnemonic} {operands}",
+                    is_data=True
+                )
+            
             # Check if this should be converted to data based on section
             if current_section and self.arch_config.should_convert_to_data(
-                current_section.name, mnemonic
-            ):
+                current_section.name, mnemonic):
                 
                 asm_mnemonic =  '.word' if self.arch_config.word_size == 4 else '.byte'
                 asm_operands = ", ".join(f"0x{val}" for val in hex_code.split())
@@ -254,11 +263,12 @@ class DisassemblyParser:
                 )
             
             # Process branch/jump instructions
-            if (mnemonic in self.arch_config.branch_instructions):
-                #Commenting out this may need to revert??? -> or mnemonic in self.arch_config.jump_instructions):
+            if (mnemonic in self.arch_config.branch_instructions or mnemonic in self.arch_config.jump_instructions):
                 operands, dest = self.arch_config.process_branch_operands(
                     mnemonic, operands, hex_code, self.disassembly.branch_list
                 )
+
+            print(f"Parsed instruction at 0x{address_str}: {mnemonic} {operands} (dest: {dest})")
             
             return Instruction(
                 address=int(address_str, 16),
