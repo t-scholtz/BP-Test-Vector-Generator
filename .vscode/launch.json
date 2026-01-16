@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug MSP430 Symbolic Execution",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/path_generation/cfg/run.py",
+            "args": ["riscv", "${workspaceFolder}/path_generation/cfg/Tests/tHold/tHold_risc.elf"],
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "pythonPath": "${workspaceFolder}/path_generation/cfg/venv/bin/python"
+        }
+    ]
+}

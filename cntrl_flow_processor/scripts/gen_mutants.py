@@ -70,16 +70,12 @@ def gen_mutant(filename:str ,path : CodePath, parser: DisassemblyParser  ):
                 else:
                     f.write(f"\t{inst.full_instruction}\n")
         if len(left_over)>0:
-            print(left_over)
             #extract all data for rest of path re-creation
             for line in path.trace_data:
                 pc = int(line[parser.arch_config.get_pc_trace_id], 16)
                 if pc in left_over:
-                    print(pc)
-                    print(path.branch_list[pc])
                     if path.branch_list[pc].pop(0):
                         #TODO NEED TO GET RESTURN DEST FOR MSP430 stuff !!
-                        print(parser.disassembly.all_instructions[pc])
                         point = int(parser.disassembly.all_instructions[pc].dest, 16)
                     else:
                         point = pc + parser.arch_config.word_size
@@ -87,9 +83,11 @@ def gen_mutant(filename:str ,path : CodePath, parser: DisassemblyParser  ):
 
             inj_lines = parser.arch_config.get_pathcode
             f.write(inj_lines)
-            
             for item in path.crit_path:
-                f.write(f"\t.word 0x{item:08x}\n")
+                f.write(f"\t.word 0x{item:0{parser.arch_config.word_size*2}x}\n")
+
+            file_end = parser.arch_config.get_fileEnd
+            f.write(file_end)
 
 
 def gen_mutants( output_folder: str = "output",analyzer: TraceAnalyzer = None,):

@@ -1,0 +1,75 @@
+
+./build/programs/Div/Div.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00060137          	lui	x2,0x60
+   4:	00010113          	mv	x2,x2
+   8:	060000ef          	jal	68 <main>
+   c:	0040006f          	j	10 <_exit>
+
+00000010 <_exit>:
+  10:	00100073          	ebreak
+  14:	0000006f          	j	14 <_exit+0x4>
+
+00000018 <benchmark_main>:
+  18:	fe010113          	addi	x2,x2,-32 # 5ffe0 <__heap_start+0x1ffe0>
+  1c:	00112e23          	sw	x1,28(x2)
+  20:	00812c23          	sw	x8,24(x2)
+  24:	02010413          	addi	x8,x2,32
+  28:	06c000ef          	jal	94 <getchar_uart>
+  2c:	fea42623          	sw	x10,-20(x8)
+  30:	064000ef          	jal	94 <getchar_uart>
+  34:	fea42423          	sw	x10,-24(x8)
+  38:	fec42703          	lw	x14,-20(x8)
+  3c:	fe842783          	lw	x15,-24(x8)
+  40:	02f747b3          	div	x15,x14,x15
+  44:	fef42223          	sw	x15,-28(x8)
+  48:	fe442503          	lw	x10,-28(x8)
+  4c:	06c000ef          	jal	b8 <putchar_uart>
+  50:	00000793          	li	x15,0
+  54:	00078513          	mv	x10,x15
+  58:	01c12083          	lw	x1,28(x2)
+  5c:	01812403          	lw	x8,24(x2)
+  60:	02010113          	addi	x2,x2,32
+  64:	00008067          	ret
+
+00000068 <main>:
+  68:	ff010113          	addi	x2,x2,-16
+  6c:	00112623          	sw	x1,12(x2)
+  70:	00812423          	sw	x8,8(x2)
+  74:	01010413          	addi	x8,x2,16
+  78:	fa1ff0ef          	jal	18 <benchmark_main>
+  7c:	00000793          	li	x15,0
+  80:	00078513          	mv	x10,x15
+  84:	00c12083          	lw	x1,12(x2)
+  88:	00812403          	lw	x8,8(x2)
+  8c:	01010113          	addi	x2,x2,16
+  90:	00008067          	ret
+
+00000094 <getchar_uart>:
+  94:	ff010113          	addi	x2,x2,-16
+  98:	00812623          	sw	x8,12(x2)
+  9c:	01010413          	addi	x8,x2,16
+  a0:	400007b7          	lui	x15,0x40000
+  a4:	0007a783          	lw	x15,0(x15) # 40000000 <IO_BASE>
+  a8:	00078513          	mv	x10,x15
+  ac:	00c12403          	lw	x8,12(x2)
+  b0:	01010113          	addi	x2,x2,16
+  b4:	00008067          	ret
+
+000000b8 <putchar_uart>:
+  b8:	fe010113          	addi	x2,x2,-32
+  bc:	00812e23          	sw	x8,28(x2)
+  c0:	02010413          	addi	x8,x2,32
+  c4:	fea42623          	sw	x10,-20(x8)
+  c8:	400007b7          	lui	x15,0x40000
+  cc:	00478793          	addi	x15,x15,4 # 40000004 <IO_BASE+0x4>
+  d0:	fec42703          	lw	x14,-20(x8)
+  d4:	00e7a023          	sw	x14,0(x15)
+  d8:	00000013          	nop
+  dc:	01c12403          	lw	x8,28(x2)
+  e0:	02010113          	addi	x2,x2,32
+  e4:	00008067          	ret

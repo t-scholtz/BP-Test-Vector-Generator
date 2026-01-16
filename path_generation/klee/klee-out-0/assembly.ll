@@ -10,6 +10,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @.str.1 = private unnamed_addr constant [14 x i8] c"Ouput value: \00", align 1
 @K = internal constant [64 x i32] [i32 1116352408, i32 1899447441, i32 -1245643825, i32 -373957723, i32 961987163, i32 1508970993, i32 -1841331548, i32 -1424204075, i32 -670586216, i32 310598401, i32 607225278, i32 1426881987, i32 1925078388, i32 -2132889090, i32 -1680079193, i32 -1046744716, i32 -459576895, i32 -272742522, i32 264347078, i32 604807628, i32 770255983, i32 1249150122, i32 1555081692, i32 1996064986, i32 -1740746414, i32 -1473132947, i32 -1341970488, i32 -1084653625, i32 -958395405, i32 -710438585, i32 113926993, i32 338241895, i32 666307205, i32 773529912, i32 1294757372, i32 1396182291, i32 1695183700, i32 1986661051, i32 -2117940946, i32 -1838011259, i32 -1564481375, i32 -1474664885, i32 -1035236496, i32 -949202525, i32 -778901479, i32 -694614492, i32 -200395387, i32 275423344, i32 430227734, i32 506948616, i32 659060556, i32 883997877, i32 958139571, i32 1322822218, i32 1537002063, i32 1747873779, i32 1955562222, i32 2024104815, i32 -2067236844, i32 -1933114872, i32 -1866530822, i32 -1538233109, i32 -1090935817, i32 -965641998], align 16, !dbg !0
 @padding = internal constant <{ i8, [63 x i8] }> <{ i8 -128, [63 x i8] zeroinitializer }>, align 16, !dbg !20
+@__const.benchmark_main.key = private unnamed_addr constant [4 x i32] [i32 123, i32 456, i32 789, i32 1011], align 16
 
 ; Function Attrs: noinline nounwind uwtable
 define dso_local i32 @getchar_uart() #0 !dbg !41 {
@@ -43,7 +44,7 @@ declare dso_local void @klee_print_expr(i8*, ...) #2
 ; Function Attrs: noinline nounwind uwtable
 define dso_local i32 @main() #0 !dbg !62 {
 entry:
-  %call = call i32 @benchmark_main(), !dbg !65
+  %call = call i32 bitcast (void ()* @benchmark_main to i32 ()*)(), !dbg !65
   ret i32 0, !dbg !66
 }
 
@@ -1051,29 +1052,262 @@ entry:
 }
 
 ; Function Attrs: noinline nounwind uwtable
-define dso_local i32 @benchmark_main() #0 !dbg !499 {
+define dso_local void @code(i32* %v, i32* %k) #0 !dbg !499 {
 entry:
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  %c = alloca i32, align 4
-  call void @llvm.dbg.declare(metadata i32* %a, metadata !500, metadata !DIExpression()), !dbg !501
-  %call = call i32 (...) bitcast (i32 ()* @getchar_uart to i32 (...)*)(), !dbg !502
-  store i32 %call, i32* %a, align 4, !dbg !501
-  call void @llvm.dbg.declare(metadata i32* %b, metadata !503, metadata !DIExpression()), !dbg !504
-  %call1 = call i32 (...) bitcast (i32 ()* @getchar_uart to i32 (...)*)(), !dbg !505
-  store i32 %call1, i32* %b, align 4, !dbg !504
-  call void @llvm.dbg.declare(metadata i32* %c, metadata !506, metadata !DIExpression()), !dbg !507
-  %0 = load i32, i32* %a, align 4, !dbg !508
-  %1 = load i32, i32* %b, align 4, !dbg !509
-  %mul = mul nsw i32 %0, %1, !dbg !510
-  store i32 %mul, i32* %c, align 4, !dbg !507
-  %2 = load i32, i32* %c, align 4, !dbg !511
-  call void @putchar_uart(i32 %2), !dbg !512
-  ret i32 0, !dbg !513
+  %v.addr = alloca i32*, align 8
+  %k.addr = alloca i32*, align 8
+  %v0 = alloca i32, align 4
+  %v1 = alloca i32, align 4
+  %sum = alloca i32, align 4
+  %delta = alloca i32, align 4
+  %i = alloca i32, align 4
+  store i32* %v, i32** %v.addr, align 8
+  call void @llvm.dbg.declare(metadata i32** %v.addr, metadata !502, metadata !DIExpression()), !dbg !503
+  store i32* %k, i32** %k.addr, align 8
+  call void @llvm.dbg.declare(metadata i32** %k.addr, metadata !504, metadata !DIExpression()), !dbg !505
+  call void @llvm.dbg.declare(metadata i32* %v0, metadata !506, metadata !DIExpression()), !dbg !507
+  %0 = load i32*, i32** %v.addr, align 8, !dbg !508
+  %arrayidx = getelementptr inbounds i32, i32* %0, i64 0, !dbg !508
+  %1 = load i32, i32* %arrayidx, align 4, !dbg !508
+  store i32 %1, i32* %v0, align 4, !dbg !507
+  call void @llvm.dbg.declare(metadata i32* %v1, metadata !509, metadata !DIExpression()), !dbg !510
+  %2 = load i32*, i32** %v.addr, align 8, !dbg !511
+  %arrayidx1 = getelementptr inbounds i32, i32* %2, i64 1, !dbg !511
+  %3 = load i32, i32* %arrayidx1, align 4, !dbg !511
+  store i32 %3, i32* %v1, align 4, !dbg !510
+  call void @llvm.dbg.declare(metadata i32* %sum, metadata !512, metadata !DIExpression()), !dbg !513
+  store i32 0, i32* %sum, align 4, !dbg !513
+  call void @llvm.dbg.declare(metadata i32* %delta, metadata !514, metadata !DIExpression()), !dbg !515
+  store i32 -1640531527, i32* %delta, align 4, !dbg !515
+  call void @llvm.dbg.declare(metadata i32* %i, metadata !516, metadata !DIExpression()), !dbg !518
+  store i32 0, i32* %i, align 4, !dbg !518
+  br label %for.cond, !dbg !519
+
+for.cond:                                         ; preds = %for.body, %entry
+  %4 = load i32, i32* %i, align 4, !dbg !520
+  %cmp = icmp slt i32 %4, 32, !dbg !522
+  br i1 %cmp, label %for.body, label %for.end, !dbg !523
+
+for.body:                                         ; preds = %for.cond
+  %5 = load i32, i32* %delta, align 4, !dbg !524
+  %6 = load i32, i32* %sum, align 4, !dbg !526
+  %add = add i32 %6, %5, !dbg !526
+  store i32 %add, i32* %sum, align 4, !dbg !526
+  %7 = load i32, i32* %v1, align 4, !dbg !527
+  %shl = shl i32 %7, 4, !dbg !528
+  %8 = load i32*, i32** %k.addr, align 8, !dbg !529
+  %arrayidx2 = getelementptr inbounds i32, i32* %8, i64 0, !dbg !529
+  %9 = load i32, i32* %arrayidx2, align 4, !dbg !529
+  %add3 = add i32 %shl, %9, !dbg !530
+  %10 = load i32, i32* %v1, align 4, !dbg !531
+  %11 = load i32, i32* %sum, align 4, !dbg !532
+  %add4 = add i32 %10, %11, !dbg !533
+  %xor = xor i32 %add3, %add4, !dbg !534
+  %12 = load i32, i32* %v1, align 4, !dbg !535
+  %shr = lshr i32 %12, 5, !dbg !536
+  %13 = load i32*, i32** %k.addr, align 8, !dbg !537
+  %arrayidx5 = getelementptr inbounds i32, i32* %13, i64 1, !dbg !537
+  %14 = load i32, i32* %arrayidx5, align 4, !dbg !537
+  %add6 = add i32 %shr, %14, !dbg !538
+  %xor7 = xor i32 %xor, %add6, !dbg !539
+  %15 = load i32, i32* %v0, align 4, !dbg !540
+  %add8 = add i32 %15, %xor7, !dbg !540
+  store i32 %add8, i32* %v0, align 4, !dbg !540
+  %16 = load i32, i32* %v0, align 4, !dbg !541
+  %shl9 = shl i32 %16, 4, !dbg !542
+  %17 = load i32*, i32** %k.addr, align 8, !dbg !543
+  %arrayidx10 = getelementptr inbounds i32, i32* %17, i64 2, !dbg !543
+  %18 = load i32, i32* %arrayidx10, align 4, !dbg !543
+  %add11 = add i32 %shl9, %18, !dbg !544
+  %19 = load i32, i32* %v0, align 4, !dbg !545
+  %20 = load i32, i32* %sum, align 4, !dbg !546
+  %add12 = add i32 %19, %20, !dbg !547
+  %xor13 = xor i32 %add11, %add12, !dbg !548
+  %21 = load i32, i32* %v0, align 4, !dbg !549
+  %shr14 = lshr i32 %21, 5, !dbg !550
+  %22 = load i32*, i32** %k.addr, align 8, !dbg !551
+  %arrayidx15 = getelementptr inbounds i32, i32* %22, i64 3, !dbg !551
+  %23 = load i32, i32* %arrayidx15, align 4, !dbg !551
+  %add16 = add i32 %shr14, %23, !dbg !552
+  %xor17 = xor i32 %xor13, %add16, !dbg !553
+  %24 = load i32, i32* %v1, align 4, !dbg !554
+  %add18 = add i32 %24, %xor17, !dbg !554
+  store i32 %add18, i32* %v1, align 4, !dbg !554
+  %25 = load i32, i32* %i, align 4, !dbg !555
+  %inc = add nsw i32 %25, 1, !dbg !555
+  store i32 %inc, i32* %i, align 4, !dbg !555
+  br label %for.cond, !dbg !556, !llvm.loop !557
+
+for.end:                                          ; preds = %for.cond
+  %26 = load i32, i32* %v0, align 4, !dbg !559
+  %27 = load i32*, i32** %v.addr, align 8, !dbg !560
+  %arrayidx19 = getelementptr inbounds i32, i32* %27, i64 0, !dbg !560
+  store i32 %26, i32* %arrayidx19, align 4, !dbg !561
+  %28 = load i32, i32* %v1, align 4, !dbg !562
+  %29 = load i32*, i32** %v.addr, align 8, !dbg !563
+  %arrayidx20 = getelementptr inbounds i32, i32* %29, i64 1, !dbg !563
+  store i32 %28, i32* %arrayidx20, align 4, !dbg !564
+  ret void, !dbg !565
 }
 
 ; Function Attrs: noinline nounwind uwtable
-define dso_local i8* @memcpy(i8* %destaddr, i8* %srcaddr, i64 %len) #0 !dbg !514 {
+define dso_local void @decode(i32* %v, i32* %k) #0 !dbg !566 {
+entry:
+  %v.addr = alloca i32*, align 8
+  %k.addr = alloca i32*, align 8
+  %v0 = alloca i32, align 4
+  %v1 = alloca i32, align 4
+  %sum = alloca i32, align 4
+  %delta = alloca i32, align 4
+  %i = alloca i32, align 4
+  store i32* %v, i32** %v.addr, align 8
+  call void @llvm.dbg.declare(metadata i32** %v.addr, metadata !567, metadata !DIExpression()), !dbg !568
+  store i32* %k, i32** %k.addr, align 8
+  call void @llvm.dbg.declare(metadata i32** %k.addr, metadata !569, metadata !DIExpression()), !dbg !570
+  call void @llvm.dbg.declare(metadata i32* %v0, metadata !571, metadata !DIExpression()), !dbg !572
+  %0 = load i32*, i32** %v.addr, align 8, !dbg !573
+  %arrayidx = getelementptr inbounds i32, i32* %0, i64 0, !dbg !573
+  %1 = load i32, i32* %arrayidx, align 4, !dbg !573
+  store i32 %1, i32* %v0, align 4, !dbg !572
+  call void @llvm.dbg.declare(metadata i32* %v1, metadata !574, metadata !DIExpression()), !dbg !575
+  %2 = load i32*, i32** %v.addr, align 8, !dbg !576
+  %arrayidx1 = getelementptr inbounds i32, i32* %2, i64 1, !dbg !576
+  %3 = load i32, i32* %arrayidx1, align 4, !dbg !576
+  store i32 %3, i32* %v1, align 4, !dbg !575
+  call void @llvm.dbg.declare(metadata i32* %sum, metadata !577, metadata !DIExpression()), !dbg !578
+  store i32 -957401312, i32* %sum, align 4, !dbg !578
+  call void @llvm.dbg.declare(metadata i32* %delta, metadata !579, metadata !DIExpression()), !dbg !580
+  store i32 -1640531527, i32* %delta, align 4, !dbg !580
+  call void @llvm.dbg.declare(metadata i32* %i, metadata !581, metadata !DIExpression()), !dbg !583
+  store i32 0, i32* %i, align 4, !dbg !583
+  br label %for.cond, !dbg !584
+
+for.cond:                                         ; preds = %for.body, %entry
+  %4 = load i32, i32* %i, align 4, !dbg !585
+  %cmp = icmp slt i32 %4, 32, !dbg !587
+  br i1 %cmp, label %for.body, label %for.end, !dbg !588
+
+for.body:                                         ; preds = %for.cond
+  %5 = load i32, i32* %v0, align 4, !dbg !589
+  %shl = shl i32 %5, 4, !dbg !591
+  %6 = load i32*, i32** %k.addr, align 8, !dbg !592
+  %arrayidx2 = getelementptr inbounds i32, i32* %6, i64 2, !dbg !592
+  %7 = load i32, i32* %arrayidx2, align 4, !dbg !592
+  %add = add i32 %shl, %7, !dbg !593
+  %8 = load i32, i32* %v0, align 4, !dbg !594
+  %9 = load i32, i32* %sum, align 4, !dbg !595
+  %add3 = add i32 %8, %9, !dbg !596
+  %xor = xor i32 %add, %add3, !dbg !597
+  %10 = load i32, i32* %v0, align 4, !dbg !598
+  %shr = lshr i32 %10, 5, !dbg !599
+  %11 = load i32*, i32** %k.addr, align 8, !dbg !600
+  %arrayidx4 = getelementptr inbounds i32, i32* %11, i64 3, !dbg !600
+  %12 = load i32, i32* %arrayidx4, align 4, !dbg !600
+  %add5 = add i32 %shr, %12, !dbg !601
+  %xor6 = xor i32 %xor, %add5, !dbg !602
+  %13 = load i32, i32* %v1, align 4, !dbg !603
+  %sub = sub i32 %13, %xor6, !dbg !603
+  store i32 %sub, i32* %v1, align 4, !dbg !603
+  %14 = load i32, i32* %v1, align 4, !dbg !604
+  %shl7 = shl i32 %14, 4, !dbg !605
+  %15 = load i32*, i32** %k.addr, align 8, !dbg !606
+  %arrayidx8 = getelementptr inbounds i32, i32* %15, i64 0, !dbg !606
+  %16 = load i32, i32* %arrayidx8, align 4, !dbg !606
+  %add9 = add i32 %shl7, %16, !dbg !607
+  %17 = load i32, i32* %v1, align 4, !dbg !608
+  %18 = load i32, i32* %sum, align 4, !dbg !609
+  %add10 = add i32 %17, %18, !dbg !610
+  %xor11 = xor i32 %add9, %add10, !dbg !611
+  %19 = load i32, i32* %v1, align 4, !dbg !612
+  %shr12 = lshr i32 %19, 5, !dbg !613
+  %20 = load i32*, i32** %k.addr, align 8, !dbg !614
+  %arrayidx13 = getelementptr inbounds i32, i32* %20, i64 1, !dbg !614
+  %21 = load i32, i32* %arrayidx13, align 4, !dbg !614
+  %add14 = add i32 %shr12, %21, !dbg !615
+  %xor15 = xor i32 %xor11, %add14, !dbg !616
+  %22 = load i32, i32* %v0, align 4, !dbg !617
+  %sub16 = sub i32 %22, %xor15, !dbg !617
+  store i32 %sub16, i32* %v0, align 4, !dbg !617
+  %23 = load i32, i32* %delta, align 4, !dbg !618
+  %24 = load i32, i32* %sum, align 4, !dbg !619
+  %sub17 = sub i32 %24, %23, !dbg !619
+  store i32 %sub17, i32* %sum, align 4, !dbg !619
+  %25 = load i32, i32* %i, align 4, !dbg !620
+  %inc = add nsw i32 %25, 1, !dbg !620
+  store i32 %inc, i32* %i, align 4, !dbg !620
+  br label %for.cond, !dbg !621, !llvm.loop !622
+
+for.end:                                          ; preds = %for.cond
+  %26 = load i32, i32* %v0, align 4, !dbg !624
+  %27 = load i32*, i32** %v.addr, align 8, !dbg !625
+  %arrayidx18 = getelementptr inbounds i32, i32* %27, i64 0, !dbg !625
+  store i32 %26, i32* %arrayidx18, align 4, !dbg !626
+  %28 = load i32, i32* %v1, align 4, !dbg !627
+  %29 = load i32*, i32** %v.addr, align 8, !dbg !628
+  %arrayidx19 = getelementptr inbounds i32, i32* %29, i64 1, !dbg !628
+  store i32 %28, i32* %arrayidx19, align 4, !dbg !629
+  ret void, !dbg !630
+}
+
+; Function Attrs: noinline nounwind uwtable
+define dso_local void @benchmark_main() #0 !dbg !631 {
+entry:
+  %key = alloca [4 x i32], align 16
+  %num_blocks = alloca i32, align 4
+  %i = alloca i32, align 4
+  %block = alloca [2 x i32], align 4
+  call void @llvm.dbg.declare(metadata [4 x i32]* %key, metadata !634, metadata !DIExpression()), !dbg !638
+  %0 = bitcast [4 x i32]* %key to i8*, !dbg !638
+  %1 = call i8* @memcpy(i8* %0, i8* bitcast ([4 x i32]* @__const.benchmark_main.key to i8*), i64 16), !dbg !638
+  call void @llvm.dbg.declare(metadata i32* %num_blocks, metadata !639, metadata !DIExpression()), !dbg !640
+  store i32 2, i32* %num_blocks, align 4, !dbg !640
+  call void @llvm.dbg.declare(metadata i32* %i, metadata !641, metadata !DIExpression()), !dbg !643
+  store i32 0, i32* %i, align 4, !dbg !643
+  br label %for.cond, !dbg !644
+
+for.cond:                                         ; preds = %for.body, %entry
+  %2 = load i32, i32* %i, align 4, !dbg !645
+  %3 = load i32, i32* %num_blocks, align 4, !dbg !647
+  %cmp = icmp slt i32 %2, %3, !dbg !648
+  br i1 %cmp, label %for.body, label %for.end, !dbg !649
+
+for.body:                                         ; preds = %for.cond
+  call void @llvm.dbg.declare(metadata [2 x i32]* %block, metadata !650, metadata !DIExpression()), !dbg !655
+  %call = call i32 (...) bitcast (i32 ()* @getchar_uart to i32 (...)*)(), !dbg !656
+  %arrayidx = getelementptr inbounds [2 x i32], [2 x i32]* %block, i64 0, i64 0, !dbg !657
+  store i32 %call, i32* %arrayidx, align 4, !dbg !658
+  %call1 = call i32 (...) bitcast (i32 ()* @getchar_uart to i32 (...)*)(), !dbg !659
+  %arrayidx2 = getelementptr inbounds [2 x i32], [2 x i32]* %block, i64 0, i64 1, !dbg !660
+  store i32 %call1, i32* %arrayidx2, align 4, !dbg !661
+  %arraydecay = getelementptr inbounds [2 x i32], [2 x i32]* %block, i64 0, i64 0, !dbg !662
+  %arraydecay3 = getelementptr inbounds [4 x i32], [4 x i32]* %key, i64 0, i64 0, !dbg !663
+  call void @code(i32* %arraydecay, i32* %arraydecay3), !dbg !664
+  %arrayidx4 = getelementptr inbounds [2 x i32], [2 x i32]* %block, i64 0, i64 0, !dbg !665
+  %4 = load i32, i32* %arrayidx4, align 4, !dbg !665
+  call void @putchar_uart(i32 %4), !dbg !666
+  %arrayidx5 = getelementptr inbounds [2 x i32], [2 x i32]* %block, i64 0, i64 1, !dbg !667
+  %5 = load i32, i32* %arrayidx5, align 4, !dbg !667
+  call void @putchar_uart(i32 %5), !dbg !668
+  %arraydecay6 = getelementptr inbounds [2 x i32], [2 x i32]* %block, i64 0, i64 0, !dbg !669
+  %arraydecay7 = getelementptr inbounds [4 x i32], [4 x i32]* %key, i64 0, i64 0, !dbg !670
+  call void @decode(i32* %arraydecay6, i32* %arraydecay7), !dbg !671
+  %arrayidx8 = getelementptr inbounds [2 x i32], [2 x i32]* %block, i64 0, i64 0, !dbg !672
+  %6 = load i32, i32* %arrayidx8, align 4, !dbg !672
+  call void @putchar_uart(i32 %6), !dbg !673
+  %arrayidx9 = getelementptr inbounds [2 x i32], [2 x i32]* %block, i64 0, i64 1, !dbg !674
+  %7 = load i32, i32* %arrayidx9, align 4, !dbg !674
+  call void @putchar_uart(i32 %7), !dbg !675
+  %8 = load i32, i32* %i, align 4, !dbg !676
+  %inc = add nsw i32 %8, 1, !dbg !676
+  store i32 %inc, i32* %i, align 4, !dbg !676
+  br label %for.cond, !dbg !677, !llvm.loop !678
+
+for.end:                                          ; preds = %for.cond
+  ret void, !dbg !680
+}
+
+; Function Attrs: noinline nounwind uwtable
+define dso_local i8* @memcpy(i8* %destaddr, i8* %srcaddr, i64 %len) #0 !dbg !681 {
 entry:
   %destaddr.addr = alloca i8*, align 8
   %srcaddr.addr = alloca i8*, align 8
@@ -1081,79 +1315,79 @@ entry:
   %dest = alloca i8*, align 8
   %src = alloca i8*, align 8
   store i8* %destaddr, i8** %destaddr.addr, align 8
-  call void @llvm.dbg.declare(metadata i8** %destaddr.addr, metadata !521, metadata !DIExpression()), !dbg !522
+  call void @llvm.dbg.declare(metadata i8** %destaddr.addr, metadata !688, metadata !DIExpression()), !dbg !689
   store i8* %srcaddr, i8** %srcaddr.addr, align 8
-  call void @llvm.dbg.declare(metadata i8** %srcaddr.addr, metadata !523, metadata !DIExpression()), !dbg !524
+  call void @llvm.dbg.declare(metadata i8** %srcaddr.addr, metadata !690, metadata !DIExpression()), !dbg !691
   store i64 %len, i64* %len.addr, align 8
-  call void @llvm.dbg.declare(metadata i64* %len.addr, metadata !525, metadata !DIExpression()), !dbg !526
-  call void @llvm.dbg.declare(metadata i8** %dest, metadata !527, metadata !DIExpression()), !dbg !529
-  %0 = load i8*, i8** %destaddr.addr, align 8, !dbg !530
-  store i8* %0, i8** %dest, align 8, !dbg !529
-  call void @llvm.dbg.declare(metadata i8** %src, metadata !531, metadata !DIExpression()), !dbg !534
-  %1 = load i8*, i8** %srcaddr.addr, align 8, !dbg !535
-  store i8* %1, i8** %src, align 8, !dbg !534
-  br label %while.cond, !dbg !536
+  call void @llvm.dbg.declare(metadata i64* %len.addr, metadata !692, metadata !DIExpression()), !dbg !693
+  call void @llvm.dbg.declare(metadata i8** %dest, metadata !694, metadata !DIExpression()), !dbg !696
+  %0 = load i8*, i8** %destaddr.addr, align 8, !dbg !697
+  store i8* %0, i8** %dest, align 8, !dbg !696
+  call void @llvm.dbg.declare(metadata i8** %src, metadata !698, metadata !DIExpression()), !dbg !701
+  %1 = load i8*, i8** %srcaddr.addr, align 8, !dbg !702
+  store i8* %1, i8** %src, align 8, !dbg !701
+  br label %while.cond, !dbg !703
 
 while.cond:                                       ; preds = %while.body, %entry
-  %2 = load i64, i64* %len.addr, align 8, !dbg !537
-  %dec = add i64 %2, -1, !dbg !537
-  store i64 %dec, i64* %len.addr, align 8, !dbg !537
-  %cmp = icmp ugt i64 %2, 0, !dbg !538
-  br i1 %cmp, label %while.body, label %while.end, !dbg !536
+  %2 = load i64, i64* %len.addr, align 8, !dbg !704
+  %dec = add i64 %2, -1, !dbg !704
+  store i64 %dec, i64* %len.addr, align 8, !dbg !704
+  %cmp = icmp ugt i64 %2, 0, !dbg !705
+  br i1 %cmp, label %while.body, label %while.end, !dbg !703
 
 while.body:                                       ; preds = %while.cond
-  %3 = load i8*, i8** %src, align 8, !dbg !539
-  %incdec.ptr = getelementptr inbounds i8, i8* %3, i32 1, !dbg !539
-  store i8* %incdec.ptr, i8** %src, align 8, !dbg !539
-  %4 = load i8, i8* %3, align 1, !dbg !540
-  %5 = load i8*, i8** %dest, align 8, !dbg !541
-  %incdec.ptr1 = getelementptr inbounds i8, i8* %5, i32 1, !dbg !541
-  store i8* %incdec.ptr1, i8** %dest, align 8, !dbg !541
-  store i8 %4, i8* %5, align 1, !dbg !542
-  br label %while.cond, !dbg !536, !llvm.loop !543
+  %3 = load i8*, i8** %src, align 8, !dbg !706
+  %incdec.ptr = getelementptr inbounds i8, i8* %3, i32 1, !dbg !706
+  store i8* %incdec.ptr, i8** %src, align 8, !dbg !706
+  %4 = load i8, i8* %3, align 1, !dbg !707
+  %5 = load i8*, i8** %dest, align 8, !dbg !708
+  %incdec.ptr1 = getelementptr inbounds i8, i8* %5, i32 1, !dbg !708
+  store i8* %incdec.ptr1, i8** %dest, align 8, !dbg !708
+  store i8 %4, i8* %5, align 1, !dbg !709
+  br label %while.cond, !dbg !703, !llvm.loop !710
 
 while.end:                                        ; preds = %while.cond
-  %6 = load i8*, i8** %destaddr.addr, align 8, !dbg !544
-  ret i8* %6, !dbg !545
+  %6 = load i8*, i8** %destaddr.addr, align 8, !dbg !711
+  ret i8* %6, !dbg !712
 }
 
 ; Function Attrs: noinline nounwind uwtable
-define dso_local i8* @memset(i8* %dst, i32 %s, i64 %count) #0 !dbg !546 {
+define dso_local i8* @memset(i8* %dst, i32 %s, i64 %count) #0 !dbg !713 {
 entry:
   %dst.addr = alloca i8*, align 8
   %s.addr = alloca i32, align 4
   %count.addr = alloca i64, align 8
   %a = alloca i8*, align 8
   store i8* %dst, i8** %dst.addr, align 8
-  call void @llvm.dbg.declare(metadata i8** %dst.addr, metadata !550, metadata !DIExpression()), !dbg !551
+  call void @llvm.dbg.declare(metadata i8** %dst.addr, metadata !717, metadata !DIExpression()), !dbg !718
   store i32 %s, i32* %s.addr, align 4
-  call void @llvm.dbg.declare(metadata i32* %s.addr, metadata !552, metadata !DIExpression()), !dbg !553
+  call void @llvm.dbg.declare(metadata i32* %s.addr, metadata !719, metadata !DIExpression()), !dbg !720
   store i64 %count, i64* %count.addr, align 8
-  call void @llvm.dbg.declare(metadata i64* %count.addr, metadata !554, metadata !DIExpression()), !dbg !555
-  call void @llvm.dbg.declare(metadata i8** %a, metadata !556, metadata !DIExpression()), !dbg !557
-  %0 = load i8*, i8** %dst.addr, align 8, !dbg !558
-  store i8* %0, i8** %a, align 8, !dbg !557
-  br label %while.cond, !dbg !559
+  call void @llvm.dbg.declare(metadata i64* %count.addr, metadata !721, metadata !DIExpression()), !dbg !722
+  call void @llvm.dbg.declare(metadata i8** %a, metadata !723, metadata !DIExpression()), !dbg !724
+  %0 = load i8*, i8** %dst.addr, align 8, !dbg !725
+  store i8* %0, i8** %a, align 8, !dbg !724
+  br label %while.cond, !dbg !726
 
 while.cond:                                       ; preds = %while.body, %entry
-  %1 = load i64, i64* %count.addr, align 8, !dbg !560
-  %dec = add i64 %1, -1, !dbg !560
-  store i64 %dec, i64* %count.addr, align 8, !dbg !560
-  %cmp = icmp ugt i64 %1, 0, !dbg !561
-  br i1 %cmp, label %while.body, label %while.end, !dbg !559
+  %1 = load i64, i64* %count.addr, align 8, !dbg !727
+  %dec = add i64 %1, -1, !dbg !727
+  store i64 %dec, i64* %count.addr, align 8, !dbg !727
+  %cmp = icmp ugt i64 %1, 0, !dbg !728
+  br i1 %cmp, label %while.body, label %while.end, !dbg !726
 
 while.body:                                       ; preds = %while.cond
-  %2 = load i32, i32* %s.addr, align 4, !dbg !562
-  %conv = trunc i32 %2 to i8, !dbg !562
-  %3 = load i8*, i8** %a, align 8, !dbg !563
-  %incdec.ptr = getelementptr inbounds i8, i8* %3, i32 1, !dbg !563
-  store i8* %incdec.ptr, i8** %a, align 8, !dbg !563
-  store i8 %conv, i8* %3, align 1, !dbg !564
-  br label %while.cond, !dbg !559, !llvm.loop !565
+  %2 = load i32, i32* %s.addr, align 4, !dbg !729
+  %conv = trunc i32 %2 to i8, !dbg !729
+  %3 = load i8*, i8** %a, align 8, !dbg !730
+  %incdec.ptr = getelementptr inbounds i8, i8* %3, i32 1, !dbg !730
+  store i8* %incdec.ptr, i8** %a, align 8, !dbg !730
+  store i8 %conv, i8* %3, align 1, !dbg !731
+  br label %while.cond, !dbg !726, !llvm.loop !732
 
 while.end:                                        ; preds = %while.cond
-  %4 = load i8*, i8** %dst.addr, align 8, !dbg !566
-  ret i8* %4, !dbg !567
+  %4 = load i8*, i8** %dst.addr, align 8, !dbg !733
+  ret i8* %4, !dbg !734
 }
 
 attributes #0 = { noinline nounwind uwtable "frame-pointer"="all" "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -1665,72 +1899,239 @@ attributes #4 = { argmemonly nofree nounwind willreturn writeonly }
 !496 = !DILocation(line: 106, column: 54, scope: !481)
 !497 = !DILocation(line: 106, column: 42, scope: !481)
 !498 = !DILocation(line: 106, column: 5, scope: !481)
-!499 = distinct !DISubprogram(name: "benchmark_main", scope: !30, file: !30, line: 7, type: !42, scopeLine: 7, spFlags: DISPFlagDefinition, unit: !29, retainedNodes: !4)
-!500 = !DILocalVariable(name: "a", scope: !499, file: !30, line: 8, type: !44)
-!501 = !DILocation(line: 8, column: 13, scope: !499)
-!502 = !DILocation(line: 8, column: 17, scope: !499)
-!503 = !DILocalVariable(name: "b", scope: !499, file: !30, line: 9, type: !44)
-!504 = !DILocation(line: 9, column: 13, scope: !499)
-!505 = !DILocation(line: 9, column: 17, scope: !499)
-!506 = !DILocalVariable(name: "c", scope: !499, file: !30, line: 10, type: !44)
-!507 = !DILocation(line: 10, column: 13, scope: !499)
-!508 = !DILocation(line: 10, column: 17, scope: !499)
-!509 = !DILocation(line: 10, column: 21, scope: !499)
-!510 = !DILocation(line: 10, column: 19, scope: !499)
-!511 = !DILocation(line: 11, column: 18, scope: !499)
-!512 = !DILocation(line: 11, column: 5, scope: !499)
-!513 = !DILocation(line: 12, column: 5, scope: !499)
-!514 = distinct !DISubprogram(name: "memcpy", scope: !515, file: !515, line: 12, type: !516, scopeLine: 12, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !4)
-!515 = !DIFile(filename: "klee_src/runtime/Freestanding/memcpy.c", directory: "/tmp")
-!516 = !DISubroutineType(types: !517)
-!517 = !{!518, !518, !126, !519}
-!518 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
-!519 = !DIDerivedType(tag: DW_TAG_typedef, name: "size_t", file: !520, line: 46, baseType: !18)
-!520 = !DIFile(filename: "llvm-130-install_O_D_A/lib/clang/13.0.1/include/stddef.h", directory: "/tmp")
-!521 = !DILocalVariable(name: "destaddr", arg: 1, scope: !514, file: !515, line: 12, type: !518)
-!522 = !DILocation(line: 12, column: 20, scope: !514)
-!523 = !DILocalVariable(name: "srcaddr", arg: 2, scope: !514, file: !515, line: 12, type: !126)
-!524 = !DILocation(line: 12, column: 42, scope: !514)
-!525 = !DILocalVariable(name: "len", arg: 3, scope: !514, file: !515, line: 12, type: !519)
-!526 = !DILocation(line: 12, column: 58, scope: !514)
-!527 = !DILocalVariable(name: "dest", scope: !514, file: !515, line: 13, type: !528)
-!528 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !390, size: 64)
-!529 = !DILocation(line: 13, column: 9, scope: !514)
-!530 = !DILocation(line: 13, column: 16, scope: !514)
-!531 = !DILocalVariable(name: "src", scope: !514, file: !515, line: 14, type: !532)
-!532 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !533, size: 64)
-!533 = !DIDerivedType(tag: DW_TAG_const_type, baseType: !390)
-!534 = !DILocation(line: 14, column: 15, scope: !514)
-!535 = !DILocation(line: 14, column: 21, scope: !514)
-!536 = !DILocation(line: 16, column: 3, scope: !514)
-!537 = !DILocation(line: 16, column: 13, scope: !514)
-!538 = !DILocation(line: 16, column: 16, scope: !514)
-!539 = !DILocation(line: 17, column: 19, scope: !514)
-!540 = !DILocation(line: 17, column: 15, scope: !514)
-!541 = !DILocation(line: 17, column: 10, scope: !514)
-!542 = !DILocation(line: 17, column: 13, scope: !514)
-!543 = distinct !{!543, !536, !539, !200}
-!544 = !DILocation(line: 18, column: 10, scope: !514)
-!545 = !DILocation(line: 18, column: 3, scope: !514)
-!546 = distinct !DISubprogram(name: "memset", scope: !547, file: !547, line: 12, type: !548, scopeLine: 12, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !4)
-!547 = !DIFile(filename: "klee_src/runtime/Freestanding/memset.c", directory: "/tmp")
-!548 = !DISubroutineType(types: !549)
-!549 = !{!518, !518, !47, !519}
-!550 = !DILocalVariable(name: "dst", arg: 1, scope: !546, file: !547, line: 12, type: !518)
-!551 = !DILocation(line: 12, column: 20, scope: !546)
-!552 = !DILocalVariable(name: "s", arg: 2, scope: !546, file: !547, line: 12, type: !47)
-!553 = !DILocation(line: 12, column: 29, scope: !546)
-!554 = !DILocalVariable(name: "count", arg: 3, scope: !546, file: !547, line: 12, type: !519)
-!555 = !DILocation(line: 12, column: 39, scope: !546)
-!556 = !DILocalVariable(name: "a", scope: !546, file: !547, line: 13, type: !528)
-!557 = !DILocation(line: 13, column: 9, scope: !546)
-!558 = !DILocation(line: 13, column: 13, scope: !546)
-!559 = !DILocation(line: 14, column: 3, scope: !546)
-!560 = !DILocation(line: 14, column: 15, scope: !546)
-!561 = !DILocation(line: 14, column: 18, scope: !546)
-!562 = !DILocation(line: 15, column: 12, scope: !546)
-!563 = !DILocation(line: 15, column: 7, scope: !546)
-!564 = !DILocation(line: 15, column: 10, scope: !546)
-!565 = distinct !{!565, !559, !562, !200}
-!566 = !DILocation(line: 16, column: 10, scope: !546)
-!567 = !DILocation(line: 16, column: 3, scope: !546)
+!499 = distinct !DISubprogram(name: "code", scope: !30, file: !30, line: 10, type: !500, scopeLine: 10, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !29, retainedNodes: !4)
+!500 = !DISubroutineType(types: !501)
+!501 = !{null, !218, !218}
+!502 = !DILocalVariable(name: "v", arg: 1, scope: !499, file: !30, line: 10, type: !218)
+!503 = !DILocation(line: 10, column: 21, scope: !499)
+!504 = !DILocalVariable(name: "k", arg: 2, scope: !499, file: !30, line: 10, type: !218)
+!505 = !DILocation(line: 10, column: 34, scope: !499)
+!506 = !DILocalVariable(name: "v0", scope: !499, file: !30, line: 11, type: !13)
+!507 = !DILocation(line: 11, column: 14, scope: !499)
+!508 = !DILocation(line: 11, column: 19, scope: !499)
+!509 = !DILocalVariable(name: "v1", scope: !499, file: !30, line: 11, type: !13)
+!510 = !DILocation(line: 11, column: 25, scope: !499)
+!511 = !DILocation(line: 11, column: 30, scope: !499)
+!512 = !DILocalVariable(name: "sum", scope: !499, file: !30, line: 12, type: !13)
+!513 = !DILocation(line: 12, column: 14, scope: !499)
+!514 = !DILocalVariable(name: "delta", scope: !499, file: !30, line: 12, type: !13)
+!515 = !DILocation(line: 12, column: 23, scope: !499)
+!516 = !DILocalVariable(name: "i", scope: !517, file: !30, line: 13, type: !47)
+!517 = distinct !DILexicalBlock(scope: !499, file: !30, line: 13, column: 5)
+!518 = !DILocation(line: 13, column: 14, scope: !517)
+!519 = !DILocation(line: 13, column: 10, scope: !517)
+!520 = !DILocation(line: 13, column: 21, scope: !521)
+!521 = distinct !DILexicalBlock(scope: !517, file: !30, line: 13, column: 5)
+!522 = !DILocation(line: 13, column: 23, scope: !521)
+!523 = !DILocation(line: 13, column: 5, scope: !517)
+!524 = !DILocation(line: 14, column: 16, scope: !525)
+!525 = distinct !DILexicalBlock(scope: !521, file: !30, line: 13, column: 34)
+!526 = !DILocation(line: 14, column: 13, scope: !525)
+!527 = !DILocation(line: 15, column: 17, scope: !525)
+!528 = !DILocation(line: 15, column: 20, scope: !525)
+!529 = !DILocation(line: 15, column: 28, scope: !525)
+!530 = !DILocation(line: 15, column: 26, scope: !525)
+!531 = !DILocation(line: 15, column: 37, scope: !525)
+!532 = !DILocation(line: 15, column: 42, scope: !525)
+!533 = !DILocation(line: 15, column: 40, scope: !525)
+!534 = !DILocation(line: 15, column: 34, scope: !525)
+!535 = !DILocation(line: 15, column: 51, scope: !525)
+!536 = !DILocation(line: 15, column: 54, scope: !525)
+!537 = !DILocation(line: 15, column: 62, scope: !525)
+!538 = !DILocation(line: 15, column: 60, scope: !525)
+!539 = !DILocation(line: 15, column: 47, scope: !525)
+!540 = !DILocation(line: 15, column: 12, scope: !525)
+!541 = !DILocation(line: 16, column: 17, scope: !525)
+!542 = !DILocation(line: 16, column: 20, scope: !525)
+!543 = !DILocation(line: 16, column: 28, scope: !525)
+!544 = !DILocation(line: 16, column: 26, scope: !525)
+!545 = !DILocation(line: 16, column: 37, scope: !525)
+!546 = !DILocation(line: 16, column: 42, scope: !525)
+!547 = !DILocation(line: 16, column: 40, scope: !525)
+!548 = !DILocation(line: 16, column: 34, scope: !525)
+!549 = !DILocation(line: 16, column: 51, scope: !525)
+!550 = !DILocation(line: 16, column: 54, scope: !525)
+!551 = !DILocation(line: 16, column: 62, scope: !525)
+!552 = !DILocation(line: 16, column: 60, scope: !525)
+!553 = !DILocation(line: 16, column: 47, scope: !525)
+!554 = !DILocation(line: 16, column: 12, scope: !525)
+!555 = !DILocation(line: 13, column: 30, scope: !521)
+!556 = !DILocation(line: 13, column: 5, scope: !521)
+!557 = distinct !{!557, !523, !558, !200}
+!558 = !DILocation(line: 17, column: 5, scope: !517)
+!559 = !DILocation(line: 18, column: 12, scope: !499)
+!560 = !DILocation(line: 18, column: 5, scope: !499)
+!561 = !DILocation(line: 18, column: 10, scope: !499)
+!562 = !DILocation(line: 19, column: 12, scope: !499)
+!563 = !DILocation(line: 19, column: 5, scope: !499)
+!564 = !DILocation(line: 19, column: 10, scope: !499)
+!565 = !DILocation(line: 20, column: 1, scope: !499)
+!566 = distinct !DISubprogram(name: "decode", scope: !30, file: !30, line: 22, type: !500, scopeLine: 22, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !29, retainedNodes: !4)
+!567 = !DILocalVariable(name: "v", arg: 1, scope: !566, file: !30, line: 22, type: !218)
+!568 = !DILocation(line: 22, column: 23, scope: !566)
+!569 = !DILocalVariable(name: "k", arg: 2, scope: !566, file: !30, line: 22, type: !218)
+!570 = !DILocation(line: 22, column: 36, scope: !566)
+!571 = !DILocalVariable(name: "v0", scope: !566, file: !30, line: 23, type: !13)
+!572 = !DILocation(line: 23, column: 14, scope: !566)
+!573 = !DILocation(line: 23, column: 19, scope: !566)
+!574 = !DILocalVariable(name: "v1", scope: !566, file: !30, line: 23, type: !13)
+!575 = !DILocation(line: 23, column: 25, scope: !566)
+!576 = !DILocation(line: 23, column: 30, scope: !566)
+!577 = !DILocalVariable(name: "sum", scope: !566, file: !30, line: 24, type: !13)
+!578 = !DILocation(line: 24, column: 14, scope: !566)
+!579 = !DILocalVariable(name: "delta", scope: !566, file: !30, line: 24, type: !13)
+!580 = !DILocation(line: 24, column: 37, scope: !566)
+!581 = !DILocalVariable(name: "i", scope: !582, file: !30, line: 25, type: !47)
+!582 = distinct !DILexicalBlock(scope: !566, file: !30, line: 25, column: 5)
+!583 = !DILocation(line: 25, column: 14, scope: !582)
+!584 = !DILocation(line: 25, column: 10, scope: !582)
+!585 = !DILocation(line: 25, column: 21, scope: !586)
+!586 = distinct !DILexicalBlock(scope: !582, file: !30, line: 25, column: 5)
+!587 = !DILocation(line: 25, column: 23, scope: !586)
+!588 = !DILocation(line: 25, column: 5, scope: !582)
+!589 = !DILocation(line: 26, column: 17, scope: !590)
+!590 = distinct !DILexicalBlock(scope: !586, file: !30, line: 25, column: 34)
+!591 = !DILocation(line: 26, column: 20, scope: !590)
+!592 = !DILocation(line: 26, column: 28, scope: !590)
+!593 = !DILocation(line: 26, column: 26, scope: !590)
+!594 = !DILocation(line: 26, column: 37, scope: !590)
+!595 = !DILocation(line: 26, column: 42, scope: !590)
+!596 = !DILocation(line: 26, column: 40, scope: !590)
+!597 = !DILocation(line: 26, column: 34, scope: !590)
+!598 = !DILocation(line: 26, column: 51, scope: !590)
+!599 = !DILocation(line: 26, column: 54, scope: !590)
+!600 = !DILocation(line: 26, column: 62, scope: !590)
+!601 = !DILocation(line: 26, column: 60, scope: !590)
+!602 = !DILocation(line: 26, column: 47, scope: !590)
+!603 = !DILocation(line: 26, column: 12, scope: !590)
+!604 = !DILocation(line: 27, column: 17, scope: !590)
+!605 = !DILocation(line: 27, column: 20, scope: !590)
+!606 = !DILocation(line: 27, column: 28, scope: !590)
+!607 = !DILocation(line: 27, column: 26, scope: !590)
+!608 = !DILocation(line: 27, column: 37, scope: !590)
+!609 = !DILocation(line: 27, column: 42, scope: !590)
+!610 = !DILocation(line: 27, column: 40, scope: !590)
+!611 = !DILocation(line: 27, column: 34, scope: !590)
+!612 = !DILocation(line: 27, column: 51, scope: !590)
+!613 = !DILocation(line: 27, column: 54, scope: !590)
+!614 = !DILocation(line: 27, column: 62, scope: !590)
+!615 = !DILocation(line: 27, column: 60, scope: !590)
+!616 = !DILocation(line: 27, column: 47, scope: !590)
+!617 = !DILocation(line: 27, column: 12, scope: !590)
+!618 = !DILocation(line: 28, column: 16, scope: !590)
+!619 = !DILocation(line: 28, column: 13, scope: !590)
+!620 = !DILocation(line: 25, column: 30, scope: !586)
+!621 = !DILocation(line: 25, column: 5, scope: !586)
+!622 = distinct !{!622, !588, !623, !200}
+!623 = !DILocation(line: 29, column: 5, scope: !582)
+!624 = !DILocation(line: 30, column: 12, scope: !566)
+!625 = !DILocation(line: 30, column: 5, scope: !566)
+!626 = !DILocation(line: 30, column: 10, scope: !566)
+!627 = !DILocation(line: 31, column: 12, scope: !566)
+!628 = !DILocation(line: 31, column: 5, scope: !566)
+!629 = !DILocation(line: 31, column: 10, scope: !566)
+!630 = !DILocation(line: 32, column: 1, scope: !566)
+!631 = distinct !DISubprogram(name: "benchmark_main", scope: !30, file: !30, line: 35, type: !632, scopeLine: 35, spFlags: DISPFlagDefinition, unit: !29, retainedNodes: !4)
+!632 = !DISubroutineType(types: !633)
+!633 = !{null}
+!634 = !DILocalVariable(name: "key", scope: !631, file: !30, line: 36, type: !635)
+!635 = !DICompositeType(tag: DW_TAG_array_type, baseType: !13, size: 128, elements: !636)
+!636 = !{!637}
+!637 = !DISubrange(count: 4)
+!638 = !DILocation(line: 36, column: 14, scope: !631)
+!639 = !DILocalVariable(name: "num_blocks", scope: !631, file: !30, line: 37, type: !47)
+!640 = !DILocation(line: 37, column: 9, scope: !631)
+!641 = !DILocalVariable(name: "i", scope: !642, file: !30, line: 39, type: !47)
+!642 = distinct !DILexicalBlock(scope: !631, file: !30, line: 39, column: 5)
+!643 = !DILocation(line: 39, column: 14, scope: !642)
+!644 = !DILocation(line: 39, column: 10, scope: !642)
+!645 = !DILocation(line: 39, column: 21, scope: !646)
+!646 = distinct !DILexicalBlock(scope: !642, file: !30, line: 39, column: 5)
+!647 = !DILocation(line: 39, column: 25, scope: !646)
+!648 = !DILocation(line: 39, column: 23, scope: !646)
+!649 = !DILocation(line: 39, column: 5, scope: !642)
+!650 = !DILocalVariable(name: "block", scope: !651, file: !30, line: 40, type: !652)
+!651 = distinct !DILexicalBlock(scope: !646, file: !30, line: 39, column: 42)
+!652 = !DICompositeType(tag: DW_TAG_array_type, baseType: !13, size: 64, elements: !653)
+!653 = !{!654}
+!654 = !DISubrange(count: 2)
+!655 = !DILocation(line: 40, column: 18, scope: !651)
+!656 = !DILocation(line: 43, column: 20, scope: !651)
+!657 = !DILocation(line: 43, column: 9, scope: !651)
+!658 = !DILocation(line: 43, column: 18, scope: !651)
+!659 = !DILocation(line: 44, column: 20, scope: !651)
+!660 = !DILocation(line: 44, column: 9, scope: !651)
+!661 = !DILocation(line: 44, column: 18, scope: !651)
+!662 = !DILocation(line: 46, column: 14, scope: !651)
+!663 = !DILocation(line: 46, column: 21, scope: !651)
+!664 = !DILocation(line: 46, column: 9, scope: !651)
+!665 = !DILocation(line: 48, column: 22, scope: !651)
+!666 = !DILocation(line: 48, column: 9, scope: !651)
+!667 = !DILocation(line: 49, column: 22, scope: !651)
+!668 = !DILocation(line: 49, column: 9, scope: !651)
+!669 = !DILocation(line: 51, column: 16, scope: !651)
+!670 = !DILocation(line: 51, column: 23, scope: !651)
+!671 = !DILocation(line: 51, column: 9, scope: !651)
+!672 = !DILocation(line: 53, column: 22, scope: !651)
+!673 = !DILocation(line: 53, column: 9, scope: !651)
+!674 = !DILocation(line: 54, column: 22, scope: !651)
+!675 = !DILocation(line: 54, column: 9, scope: !651)
+!676 = !DILocation(line: 39, column: 38, scope: !646)
+!677 = !DILocation(line: 39, column: 5, scope: !646)
+!678 = distinct !{!678, !649, !679, !200}
+!679 = !DILocation(line: 55, column: 5, scope: !642)
+!680 = !DILocation(line: 56, column: 5, scope: !631)
+!681 = distinct !DISubprogram(name: "memcpy", scope: !682, file: !682, line: 12, type: !683, scopeLine: 12, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !4)
+!682 = !DIFile(filename: "klee_src/runtime/Freestanding/memcpy.c", directory: "/tmp")
+!683 = !DISubroutineType(types: !684)
+!684 = !{!685, !685, !126, !686}
+!685 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+!686 = !DIDerivedType(tag: DW_TAG_typedef, name: "size_t", file: !687, line: 46, baseType: !18)
+!687 = !DIFile(filename: "llvm-130-install_O_D_A/lib/clang/13.0.1/include/stddef.h", directory: "/tmp")
+!688 = !DILocalVariable(name: "destaddr", arg: 1, scope: !681, file: !682, line: 12, type: !685)
+!689 = !DILocation(line: 12, column: 20, scope: !681)
+!690 = !DILocalVariable(name: "srcaddr", arg: 2, scope: !681, file: !682, line: 12, type: !126)
+!691 = !DILocation(line: 12, column: 42, scope: !681)
+!692 = !DILocalVariable(name: "len", arg: 3, scope: !681, file: !682, line: 12, type: !686)
+!693 = !DILocation(line: 12, column: 58, scope: !681)
+!694 = !DILocalVariable(name: "dest", scope: !681, file: !682, line: 13, type: !695)
+!695 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !390, size: 64)
+!696 = !DILocation(line: 13, column: 9, scope: !681)
+!697 = !DILocation(line: 13, column: 16, scope: !681)
+!698 = !DILocalVariable(name: "src", scope: !681, file: !682, line: 14, type: !699)
+!699 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !700, size: 64)
+!700 = !DIDerivedType(tag: DW_TAG_const_type, baseType: !390)
+!701 = !DILocation(line: 14, column: 15, scope: !681)
+!702 = !DILocation(line: 14, column: 21, scope: !681)
+!703 = !DILocation(line: 16, column: 3, scope: !681)
+!704 = !DILocation(line: 16, column: 13, scope: !681)
+!705 = !DILocation(line: 16, column: 16, scope: !681)
+!706 = !DILocation(line: 17, column: 19, scope: !681)
+!707 = !DILocation(line: 17, column: 15, scope: !681)
+!708 = !DILocation(line: 17, column: 10, scope: !681)
+!709 = !DILocation(line: 17, column: 13, scope: !681)
+!710 = distinct !{!710, !703, !706, !200}
+!711 = !DILocation(line: 18, column: 10, scope: !681)
+!712 = !DILocation(line: 18, column: 3, scope: !681)
+!713 = distinct !DISubprogram(name: "memset", scope: !714, file: !714, line: 12, type: !715, scopeLine: 12, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !33, retainedNodes: !4)
+!714 = !DIFile(filename: "klee_src/runtime/Freestanding/memset.c", directory: "/tmp")
+!715 = !DISubroutineType(types: !716)
+!716 = !{!685, !685, !47, !686}
+!717 = !DILocalVariable(name: "dst", arg: 1, scope: !713, file: !714, line: 12, type: !685)
+!718 = !DILocation(line: 12, column: 20, scope: !713)
+!719 = !DILocalVariable(name: "s", arg: 2, scope: !713, file: !714, line: 12, type: !47)
+!720 = !DILocation(line: 12, column: 29, scope: !713)
+!721 = !DILocalVariable(name: "count", arg: 3, scope: !713, file: !714, line: 12, type: !686)
+!722 = !DILocation(line: 12, column: 39, scope: !713)
+!723 = !DILocalVariable(name: "a", scope: !713, file: !714, line: 13, type: !695)
+!724 = !DILocation(line: 13, column: 9, scope: !713)
+!725 = !DILocation(line: 13, column: 13, scope: !713)
+!726 = !DILocation(line: 14, column: 3, scope: !713)
+!727 = !DILocation(line: 14, column: 15, scope: !713)
+!728 = !DILocation(line: 14, column: 18, scope: !713)
+!729 = !DILocation(line: 15, column: 12, scope: !713)
+!730 = !DILocation(line: 15, column: 7, scope: !713)
+!731 = !DILocation(line: 15, column: 10, scope: !713)
+!732 = distinct !{!732, !726, !729, !200}
+!733 = !DILocation(line: 16, column: 10, scope: !713)
+!734 = !DILocation(line: 16, column: 3, scope: !713)

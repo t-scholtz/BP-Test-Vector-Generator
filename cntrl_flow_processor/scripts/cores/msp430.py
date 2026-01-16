@@ -63,12 +63,17 @@ class MSP430Architecture(ArchitectureBase):
     @property
     def instruction_pattern(self) -> Pattern:
         """Regex pattern for regular instructions"""
-        return re.compile(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s)+)\s*([a-z][a-z0-9\.]*)\s*(.*)$')
+        return re.compile(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s)+)\s*([\t][a-z0-9\.]*)\s*(.*)$')
     
     @property
     def get_pc_trace_id(self) -> str:
         """Trace PC counter line name"""
         return "r0"
+
+    @property
+    def data_only_pattern(self) -> Pattern:
+        """Regex pattern for lines with only address and hex bytes (no mnemonic)"""
+        return re.compile(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s)+)\s*$')
 
     @property
     def get_branch_setup(self) -> str:
@@ -102,26 +107,28 @@ _exit_loop:
 path_cntrl:
     push r4                 ; save r4 (t1 equivalent)
     push r5                 ; save r5 (t2 equivalent)
-
     mov.w #counter, r4      ; r4 <- address of counter
-    mov.w @r4, r6           ; r6 <- counter value
+    mov.w @r4, r6           ; r6 <- load counter value
+    mov.w r6, r5            ; copy value of r6 to r5
     add.w #1, r6            ; r6 <- r6 + 1
     mov.w r6, 0(r4)         ; store updated counter back
-
-    rla.w r6                ; shift left by 1 (index * 2 for 16-bit addresses)
+    rla.w r5                ; shift left by 1 (index * 2 for 16-bit addresses)
     mov.w #jump_table, r4   ; r4 <- base address of jump_table
-    add.w r6, r4            ; r4 <- &jump_table[index]
+    add.w r5, r4            ; r4 <- &jump_table[index]
     mov.w @r4, r6           ; r6 <- target_address
-
     pop r5                  ; restore r5
     pop r4                  ; restore r4
     br r6                   ; jump to target address
 
-.section .inj_path, "aw"   ; allocatable, writable
+jump_table:
+"""
+
+    @property
+    def get_fileEnd(self) -> str:
+        return """
+.section .bss
 counter:
     .word 0x0000
-
-jump_table:
 """
 
     def format_branch_code(self, branch: str, data: List[str]) -> str:
@@ -136,9 +143,10 @@ jump_table:
         Override for architecture-specific logic.
         """
 
-        edge_case = {"mov", "add", "sub", "mova"}
+        # edge_case = {"mov", "add", "sub", "mova", "mov.b", "add.b", "cmp.b", "cmp", "call", "and.b"}
 
-        return "rodata" in section_name or mnemonic in edge_case
+        # return "rodata" in section_name or mnemonic in edge_case
+        return not mnemonic in { 'jc', 'jlo', 'jnc', 'jhc', 'jz', 'jeq', 'jnz', 'jne', 'jn', 'jge', 'jl', 'jmp' }
     
     def process_branch_operands(self, mnemonic: str, operands: str, hex_code: str, 
                                 branch_list: Dict[str, list]) -> tuple[str, str]:

@@ -218,6 +218,8 @@ class DisassemblyParser:
         match = self.arch_config.directive_pattern.match(line)
         if match:
             address_str, hex_code, mnemonic, operands = match.groups()
+            mnemonic = mnemonic.strip()
+
             return Instruction(
                 address=int(address_str, 16),
                 hex_code=hex_code,
@@ -231,6 +233,7 @@ class DisassemblyParser:
         match = self.arch_config.instruction_pattern.match(line.replace("#",""))
         if match:
             address_str, hex_code, mnemonic, operands = match.groups()
+            mnemonic = mnemonic.strip()
             dest = ""
 
             #TODO - edge case msp340 make better
@@ -281,8 +284,7 @@ class DisassemblyParser:
         
         #TODO CLEAN UP THIS CASE BETTER
         #Edge cse ofr msp430 - just data no intruction
-
-        match = re.compile(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s)+)\s*').match(line)
+        match = self.arch_config.data_only_pattern.match(line)
         if match:
             address_str, hex_code = match.groups()
             asm_mnemonic =  '.word' if self.arch_config.word_size == 4 else '.byte'

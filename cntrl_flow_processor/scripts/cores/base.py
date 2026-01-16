@@ -75,7 +75,13 @@ class ArchitectureBase(ABC):
     def instruction_pattern(self) -> Pattern:
         """Regex pattern for regular instructions"""
         return re.compile(r'^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+([a-z][a-z0-9\.]*)\s*(.*)$')
-    
+
+    @property
+    def data_only_pattern(self) -> Pattern:
+        """Regex pattern for lines with only address and hex bytes (no mnemonic)"""
+        return re.compile(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s)+)\s*')
+
+
     @property
     def label_pattern(self) -> Pattern:
         """Regex pattern for labels"""
@@ -99,6 +105,11 @@ class ArchitectureBase(ABC):
     @property
     def get_pathcode(self) -> str:
         """Trampoline code used for forcing branches"""
+        return ""
+    
+
+    @property
+    def get_fileEnd(self) -> str:
         return ""
     
     @property

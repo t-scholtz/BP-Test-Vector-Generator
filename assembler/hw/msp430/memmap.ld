@@ -79,6 +79,13 @@ SECTIONS {
     . = ALIGN(2);
   } > PMEM
 
+.inj : {
+    . = ALIGN(2);  /* Align the start of the section */
+    *(.inj)
+    *(.inj.*)
+    . = ALIGN(2);  /* Align the end of the section */
+} > PMEM
+
   /* BSS section (uninitialized variables) */
   .bss : {
     __bss_start = .;
