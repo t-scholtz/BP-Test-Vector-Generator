@@ -72,9 +72,7 @@ class UARTGetChar(angr.SimProcedure):
         # Create symbolic input
         sym = claripy.BVS(f"uart_input_{idx}", bit_width)
         
-        # Add reasonable constraints
-        self.state.add_constraints(sym >= 0)
-        self.state.add_constraints(sym <= (2**bit_width - 1) // 2)
+      
         
         # Track symbolic inputs
         self.state.globals["uart_syms"].append(sym)
