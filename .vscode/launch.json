@@ -5,14 +5,14 @@
             "name": "Debug MSP430 Symbolic Execution",
             "type": "python",
             "request": "launch",
-            "program": "${workspaceFolder}/path_generation/cfg/run.py",
-            "args": ["riscv", "${workspaceFolder}/path_generation/cfg/Tests/tHold/tHold_risc.elf"],
+            "program": "${workspaceFolder}/path_generation/angr_path_gen/run.py",
+            "args": ["msp430", "${workspaceFolder}/path_generation/angr_path_gen/Tests/msp430/InSort/InSort.elf"],
             "console": "integratedTerminal",
             "justMyCode": false,
             "env": {
                 "PYTHONUNBUFFERED": "1"
             },
-            "pythonPath": "${workspaceFolder}/path_generation/cfg/venv/bin/python"
+            "pythonPath": "${workspaceFolder}/path_generation/angr_path_gen/venv/bin/python"
         }
     ]
 }
