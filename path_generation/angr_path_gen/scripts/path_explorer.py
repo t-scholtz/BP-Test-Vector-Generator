@@ -1,10 +1,10 @@
 import angr
 from angr.analyses.loopfinder import Loop
-
 from typing import List, Optional, Dict
 from .cores import ArchitectureConfig, PathInfo
 import networkx as nx
 import subprocess
+import sys
 
 class PathExplorer:
     """Explores execution paths in a binary using symbolic execution"""
@@ -120,8 +120,9 @@ class PathExplorer:
     def find_paths(self, simgr, max_steps: int = 2000, max_active_states: int = 50):
 
         print("\nStarting exploration\n")
-        simgr.stashes['stash'] = []  # States stashed whilst exploring a loop region
-        simgr.stashes['loop'] = []  # States stashed whilst exploring a loop region
+        simgr.stashes['stash'] = []  # To hold Whilst exploring a loop
+        simgr.stashes['loop'] = []  # States that have exited the loop and should be paused
+        simgr.stashes['bag'] = []  # generated states that we don't want to add to the pot just yet
         simgr.stashes['paused_states'] = []  # States paused to prevent explosion
         step_count = 0
 
@@ -149,25 +150,13 @@ class PathExplorer:
             # Step all active states one instruction
             if simgr.active:
                 try:
-                    print(f"Pre-step {simgr.active}")
-                    print("Errored:", [simgr.errored])
-                    print("Unsat:", [simgr.unsat])
-                    print("Unconstrained:", [simgr.pruned])
-                    print("deadended:", [simgr.deadended])
-
                     simgr.step()
-                    print(f"Post-step {simgr.active}")
-                    print("Errored:", [simgr.errored])
-                    print("Unsat:", [simgr.unsat])
-                    print("Unconstrained:", [simgr.pruned])
-                    print("deadended:", [simgr.deadended])
                 except Exception as e:
                     print(f"  ⚠ Error during step: {e}")
                     # Move errored states out and continue
                     continue
             
-            #self._detect_and_explore_loops(simgr)
-            
+            self._detect_and_explore_loops(simgr)
             
             # If no active states but we have loop states, try to activate some
             if not simgr.active and simgr.stashes['loop_states']:
@@ -184,79 +173,57 @@ class PathExplorer:
                 print(f"  Resuming {states_to_activate} paused states")
 
         return simgr, step_count
-    
 
     def _detect_and_explore_loops(self, simgr: angr.SimulationManager) -> None:
         """Detect when states enter loops and manage them to avoid redundant exploration"""
         for state in simgr.active[:]:
             loop_entered, loop = self._loop_detected(simgr, state)
             if loop_entered:
-                print("Loop entered")
                 # Temporarily stash all other states except the loop-entering state
                 simgr.stash(
                     filter_func=lambda s: s is not state,
                     from_stash='active',
                     to_stash='stash'
                 )
-                print(f"Explore node: {simgr.active}")
-                print(f"Stashed for now: {simgr.stashes['stash']}")
+                print(f"Exploring Loop {loop} with state {state}")
                 # Explore the loop with only the loop-entering state in active
                 self._explore_loop(simgr, loop)
-                # Restore other states back to active
+                # Move states that completed the loop to bag so that they don't re-run through method
+                simgr.stash(
+                    filter_func=lambda s: s ,
+                    from_stash='active',
+                    to_stash='bag'
+                )
+                #Restore states still being checked
                 simgr.unstash(from_stash='stash', to_stash='active')
-                print(f"Exited Loop with {simgr.active}")
-
+        #Move all baged stated to active execution
+        simgr.unstash(from_stash='bag', to_stash='active')
 
     def _loop_detected(self, simgr: angr.SimulationManager, state: angr.SimState) -> tuple[bool,Loop]:
         """Detect if State has entered a loop"""
         addr = state.addr
-        print(addr)
         flag = addr in self.found_loops
-        loop = self.found_loops.get(addr)
-
-        #TODO - DELETE BELWO
-        if flag:
-            print("state is in known Loop thing!!!!")
-            print(f"State: {state.history} {state.solver.constraints}")
-            
+        loop = self.found_loops.get(addr)      
         return flag, loop
     
     def _explore_loop(self, simgr: angr.SimulationManager, loop: Loop):
         print("="*60)
         exit_addrs = {edge[1].addr for edge in loop.break_edges}
-        body_addrs = {node.addr for node in loop.body_nodes}
-
         while simgr.active:
             try:
-                print(f"Step {simgr.active}")
-                print("Errored:", [simgr.errored])
-                print("Unsat:", [simgr.unsat])
-                print("Unconstrained:", [simgr.pruned])
-                print("deadended:", [simgr.deadended])
                 simgr.step()
                 for state in simgr.active[:]:
-                    print(f"Anyasisling state {state}")
-                    in_loop = []
-                    if self._check_inside_loop(state,body_addrs):
-                        print(f"Still in loop {state}")
-                    elif self._check_loop_exited(state,exit_addrs):
-                        print(f"Exitied, saving for compression - {state}")
+                    if self._check_loop_exited(state,exit_addrs):
+                        print(f"State Left loop - {state}")
                         simgr.stash(
                             filter_func=lambda s: s is state,
                             from_stash='active',
                             to_stash='loop'
                         )
-                    else:
-                        print("PANIC!!!!!!! ;P")
-                
-                self._compress_loop_states(simgr, loop)
-
             except Exception as e:
-                print(f"  ⚠ Error during step: {e}")
-                # Move errored states out and continue
-                continue
-        
-        print("Loop explored to end")
+                print(f"  ⚠ Error during loop exploration at: {e}")
+                sys.exit() 
+        print("Loop exploration complete")
         self._compress_loop_states(simgr, loop)
         simgr.stash(from_stash='loop', to_stash='active')
         print(f"FINIAL LOOP RESULTS {simgr.active}")
@@ -264,30 +231,100 @@ class PathExplorer:
         print("Unsat:", [simgr.unsat])
         print("Unconstrained:", [simgr.pruned])
         print("deadended:", [simgr.deadended])
+        print("="*60)
 
     def _compress_loop_states(self, simgr: angr.SimulationManager, loop: Loop) -> None:
         """
-        Compress loop stash to keep only interesting/extreme cases.
-        For now, keeps first and last states that exited the loop.
+        Compress loop stash in multiple steps:
+        1. Group by pre-loop path
+        2. Sub-group by symbolic variables
+        3. Within each sub-group, check for subsumption
         """
         loop_stash = simgr.stashes.get('loop', [])
+        start = loop.entry.addr
         
-        if len(loop_stash) <= 2:
-            # Already minimal, no compression needed
+        if len(loop_stash) <= 3:
             print(f"  Loop stash has {len(loop_stash)} states - no compression needed")
             return
         
-        print(f"  Compressing loop stash: {len(loop_stash)} states -> 2 states")
-        
-        # Keep first and last state (extremes)
-        first_state = loop_stash[0]
-        last_state = loop_stash[-1]
-        
-        # Replace the entire stash with just these two
-        simgr.stashes['loop'] = [first_state, last_state]
-        
-        print(f"    Kept first state: {first_state}")
-        print(f"    Kept last state: {last_state}")
+        print(f"  Compressing loop stash: {len(loop_stash)} states")
+        states_to_remove=[]
+        states_to_remove_set = []
+        #State data = pre_path, varibles, state, loop_histroy
+        to_sort = []
+        for state in loop_stash:
+            addresses = []
+            hist = state.history
+            while hist is not None:
+                if hist.addr is not None:
+                    addresses.append(hist.addr)
+                hist = hist.parent
+            try:
+                loop_entry_idx = len(addresses) - 1 - addresses.index(start)
+            except ValueError:
+                print("ERROR WITH HISTORY ANALYSYS, could not find start of loop")
+                sys.exit()
+            addresses.reverse()
+            pre_loop = addresses[:loop_entry_idx+1]
+            post_loop = addresses[loop_entry_idx+1:]
+
+            symbolic_vars = set()
+            for constraint in state.solver.constraints:
+                symbolic_vars.update(str(v) for v in constraint.variables)
+            
+            var_key = tuple(sorted(symbolic_vars))
+
+            state_data = (pre_loop, var_key, state, post_loop)
+            to_sort.append(state_data)
+
+        #Compression is expensive if nothing is compressed, but it extensive to maximise ability to remove redundant states
+        for i in range(len(to_sort)):
+            if i in states_to_remove:
+                continue
+            pre_path_i, varibles_i, state_i, loop_histroy_i= to_sort[i]
+            seq_i = smallest_repeat(loop_histroy_i)
+            for j in range(i + 1, len(to_sort)):
+                if j in states_to_remove:
+                    continue
+                pre_path_j, varibles_j, state_j, loop_histroy_j= to_sort[j]
+                seq_j = smallest_repeat(loop_histroy_j)
+                
+                print(f"\nComparing\t{state_i} | {seq_i} | {state_i.solver.constraints} | {loop_histroy_i} ")
+                print(f"To\t\t{state_j} | {seq_j} | {state_j.solver.constraints} | {loop_histroy_j} ")
+
+                if seq_i != seq_j:
+                    continue
+                print("Seq Match")
+                if not registers_equivalent(state_i, state_j):
+                    continue
+                print("Reg Match")
+                if  not memory_equivalent(state_i, state_j):
+                    continue
+                print("Mem Match")
+                
+                if len(loop_histroy_i)>len(loop_histroy_j):
+                    states_to_remove.append(j)
+                    states_to_remove_set.append(state_j)
+                else:
+                    states_to_remove.append(i)
+                    states_to_remove_set.append(state_i)
+                    break
+
+        original_len = len(simgr.stashes['loop'])
+
+        simgr.stashes['loop'] = [
+            s for s in simgr.stashes['loop']
+            if s not in states_to_remove_set
+        ]
+        print(f"Removed {original_len - len(simgr.stashes['loop'])} loop states {states_to_remove_set}")
+
+        #Clean up before returning back to execution
+        for state in simgr.stashes['loop']:
+            print(f"{state.solver.constraints}")
+            state.simplify()
+            print(f"{state.solver.constraints}")
+
+        print("Simplify Done")
 
     #TODO - Make checks more complex as the need arrises
     def _check_loop_exited(self, state: angr.SimState, loop_addrs) -> bool:
@@ -298,11 +335,46 @@ class PathExplorer:
         current_addr = state.addr
         return current_addr in loop_addrs
     
-
-
 def create_graph(cfg):
     try:
         nx.drawing.nx_pydot.write_dot(cfg.graph, "output/cfg.dot")
         subprocess.call(["dot", "-Tpng", "output/cfg.dot", "-o", "output/cfg.png"])
     except:
         print("Error Creating Graph!")
+
+def smallest_repeat(seq):
+        n = len(seq)
+        for size in range(1, n + 1):
+            if n % size != 0:
+                continue
+            unit = seq[:size]
+            if unit * (n // size) == seq:
+                return unit
+        return seq
+
+def registers_equivalent(s1,s2) -> bool:
+    # Get all register names for the architecture
+    registers = s1.arch.register_names.values()
+    for reg in registers:
+        # Access register values
+        val1 = getattr(s1.regs, reg)
+        val2 = getattr(s2.regs, reg)
+        # Check if values agree - ignore symbolic cases - angr will handle this later on better
+        if val1.symbolic or val2.symbolic:
+            print(f"Skipp reg {val1} / {val2}")
+            continue
+
+        if not s1.solver.is_true(val1 == val2):
+            print(f"NO MATCH - {s1} reg differ to {s2}| {val1} != {val2}")
+            return False
+    return True
+
+def memory_equivalent(s1,s2) -> bool:
+    # TODO - Decide is we want to do this |  is there a way to ignore symbolic values in memory|   more thouroughly explore which memory regoins we explore and can about
+    # mem1 = s1.memory.load(s1.regs.sp, 100)
+    # mem2 = s2.memory.load(s2.regs.sp, 100)
+    # # Compare
+    # if not s1.solver.eval(mem1 == mem2):
+    #     print(f"NO MATCH - {s1} Memory differ to {s2}| {mem1} != {mem2}")
+    #     return False
+    return True

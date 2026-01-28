@@ -7,7 +7,7 @@ from .cores import ArchitectureConfig, PathInfo
 from .path_explorer import PathExplorer
 import angr
     
-def save_paths_csv(paths: List[PathInfo], filename: str = "paths.csv", width: int = 8) -> None:
+def save_paths_csv(paths: List[PathInfo], filename: str = "paths.csv") -> None:
     """Save path information to CSV"""
     print(f"\nSaving {len(paths)} paths to {filename}...")
     
@@ -19,7 +19,7 @@ def save_paths_csv(paths: List[PathInfo], filename: str = "paths.csv", width: in
         writer.writeheader()
         
         for path in paths:
-            hex_values = ', '.join([f"0x{val:0{width}x}" for val in path.input_bytes])
+            hex_values = ', '.join([f"0x{val:08x}" for val in path.input_bytes])
             dec_values = ', '.join([str(val) for val in path.input_bytes])
             
             writer.writerow({
@@ -33,7 +33,7 @@ def save_paths_csv(paths: List[PathInfo], filename: str = "paths.csv", width: in
     
     print(f"  ✓ Saved to {filename}")
 
-def display_summary(paths: List[PathInfo], max_display: int = 20, width: int = 8) -> None:
+def display_summary(paths: List[PathInfo], max_display: int = 20) -> None:
     """Display a summary of discovered paths"""
     print(f"\n{'='*60}")
     print(f"DISCOVERED PATHS SUMMARY")
@@ -45,7 +45,7 @@ def display_summary(paths: List[PathInfo], max_display: int = 20, width: int = 8
         print(f"\nPath {path.path_id}:")
         print(f"  Depth:           {path.depth}")
         print(f"  Num Inputs:      {len(path.input_bytes)}")
-        print(f"  Inputs (hex):    {[f"0x{val:0{width}x}" for val in path.input_bytes]}")
+        print(f"  Inputs (hex):    {[f"0x{val:08x}" for val in path.input_bytes]}")
         print(f"  Inputs (dec):    {path.input_bytes}")
         print(f"  Address count:   {len(path.addresses)}")
         print(f"  Constraints:     {path.constraints}")
@@ -123,7 +123,7 @@ def setup(
     paths = analyze_paths(states)
 
     width = explorer.arch_config.bit_width //4
-    display_summary(paths,25,width)
-    save_paths_csv(paths, output_csv, width)
+    display_summary(paths,25)
+    save_paths_csv(paths, output_csv)
     
     return paths

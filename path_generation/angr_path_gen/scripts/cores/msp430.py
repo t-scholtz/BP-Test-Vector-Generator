@@ -110,12 +110,8 @@ class UARTGetCharMSP430(angr.SimProcedure):
 
     def run(self):
         idx = self.state.globals.get("uart_idx", 0)
-        
         # Create single 32-bit symbolic value
         sym32 = self.state.solver.BVS(f"uart_input_{idx}", 32)
-        
-        print('\033[91m'+f"Not sure what to expect {sym32}"+'\033[0m' )
-        exit
         # Split across two 16-bit registers
         self.state.regs.r12 = sym32[15:0]   # lower half
         self.state.regs.r13 = sym32[31:16]  # upper half

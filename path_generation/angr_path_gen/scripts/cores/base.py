@@ -76,7 +76,6 @@ class UARTGetChar(angr.SimProcedure):
     def run(self):
         idx = self.state.globals["uart_idx"]
         bit_width = self.state.globals.get("input_bit_width", 16)
-        
         # Create symbolic input
         sym = claripy.BVS(f"uart_input_{idx}", bit_width)
         
@@ -85,7 +84,6 @@ class UARTGetChar(angr.SimProcedure):
         self.state.globals["uart_idx"] += 1
         
         # Return the symbolic value
-        # With proper calling convention, angr will handle placing it correctly
         return sym
 
 
