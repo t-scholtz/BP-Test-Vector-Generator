@@ -7,43 +7,43 @@ from typing import List
 from angr.simos import SimOS, register_simos
 from angr.calling_conventions import SimCC, register_default_cc, SimRegArg, SimStackArg, SimTypeInt
 
-class SimCCMSP430(SimCC):
-    """MSP430 calling convention"""
-    ARG_REGS = ['r12', 'r13', 'r14', 'r15']
-    RETURN_ADDR = SimStackArg(0, 2)
+# class SimCCMSP430(SimCC):
+#     """MSP430 calling convention"""
+#     ARG_REGS = ['r12', 'r13', 'r14', 'r15']
+#     RETURN_ADDR = SimStackArg(0, 2)
     
-    def __init__(self, arch):
-        super().__init__(arch)
-        # Set return value location after we have arch
-        self.RETURN_VAL = SimRegArg('r12', 2)
+#     def __init__(self, arch):
+#         super().__init__(arch)
+#         # Set return value location after we have arch
+#         self.RETURN_VAL = SimRegArg('r12', 2)
     
-    @property
-    def return_val(self):
-        """Return the location where the return value is stored"""
-        return SimRegArg('r12', 2)
+#     @property
+#     def return_val(self):
+#         """Return the location where the return value is stored"""
+#         return SimRegArg('r12', 2)
 
-class SimMSP430(SimOS):
-    """MSP430 bare-metal environment"""
+# class SimMSP430(SimOS):
+#     """MSP430 bare-metal environment"""
     
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, name="MSP430", **kwargs)
+#     def __init__(self, *args, **kwargs):
+#         super().__init__(*args, name="MSP430", **kwargs)
     
-    def configure_project(self):
-        """Configure the project for MSP430 bare-metal"""
-        # Don't call super().configure_project()!
-        self.default_cc = SimCCMSP430(self.arch)
+#     def configure_project(self):
+#         """Configure the project for MSP430 bare-metal"""
+#         # Don't call super().configure_project()!
+#         self.default_cc = SimCCMSP430(self.arch)
     
-    def state_blank(self, **kwargs):
-        """Create a blank state for MSP430"""
-        state = super().state_blank(**kwargs)
-        return state
+#     def state_blank(self, **kwargs):
+#         """Create a blank state for MSP430"""
+#         state = super().state_blank(**kwargs)
+#         return state
 
 
-# Register calling convention and SimOS
-register_default_cc('MSP430', SimCCMSP430)
-register_simos('Standalone App', SimMSP430)
-register_simos('UNIX - System V', SimMSP430)
-register_simos('none', SimMSP430)
+# # Register calling convention and SimOS
+# register_default_cc('MSP430', SimCCMSP430)
+# register_simos('Standalone App', SimMSP430)
+# register_simos('UNIX - System V', SimMSP430)
+# register_simos('none', SimMSP430)
 
 @dataclass
 class PathInfo:
@@ -52,16 +52,10 @@ class PathInfo:
     input_bytes: List[int]
     addresses: List[int]
 
-
-
-
 class UARTGetChar(angr.SimProcedure):
     def run(self):
         idx = self.state.globals["uart_idx"]
-        sym = claripy.BVS(f"uart_input_{idx}", 16)
-        
-        self.state.add_constraints(sym >= 0)
-        self.state.add_constraints(sym <= 0x7fff)
+        sym = claripy.BVS(f"uart_input_{idx}", 32)
         
         self.state.globals["uart_syms"].append(sym)
         self.state.globals["uart_idx"] += 1
@@ -137,7 +131,6 @@ def extract_path_info(state: angr.SimState, path_id: int) -> PathInfo:
         addresses=addresses
     )
 
-
 def write_paths_to_csv(paths: List[PathInfo], filename: str = "paths.csv"):
     """Write path information and inputs to CSV"""
     print(f"\nWriting {len(paths)} paths to {filename}...")
@@ -161,7 +154,7 @@ def write_paths_to_csv(paths: List[PathInfo], filename: str = "paths.csv"):
 
 
 def explore_paths(binary_path: str, 
-                  max_steps: int = 2000,
+                  max_steps: int = 5000,
                   csv_filename: str = "paths.csv") -> List[PathInfo]:
     """
     Main function: Explore all paths in binary and generate inputs for each
@@ -219,8 +212,6 @@ def explore_paths(binary_path: str,
         write_paths_to_csv(paths, csv_filename)
     
     return paths
-
-
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

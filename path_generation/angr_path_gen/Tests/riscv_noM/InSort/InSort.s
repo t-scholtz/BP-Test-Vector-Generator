@@ -79,7 +79,7 @@ Disassembly of section .text:
  114:	02010413          	addi	s0,sp,32
  118:	00010313          	mv	t1,sp
  11c:	00030493          	mv	s1,t1
- 120:	00400313          	li	t1,4
+ 120:	00300313          	li	t1,3
  124:	fe642423          	sw	t1,-24(s0)
  128:	fe842303          	lw	t1,-24(s0)
  12c:	fff30e13          	addi	t3,t1,-1
