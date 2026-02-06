@@ -4,11 +4,12 @@ from typing import List, Optional, Dict , Any, Set
 from .cores import ArchitectureConfig, PathInfo
 import networkx as nx
 import subprocess
+from .path_graph import PathGraph
 import sys
+import gc
 
 class PathExplorer:
     """Explores execution paths in a binary using symbolic execution"""
-    
     def __init__(self, arch_config: ArchitectureConfig, verbose: bool = True):
         self.arch_config = arch_config
         self.verbose = verbose
@@ -66,7 +67,6 @@ class PathExplorer:
         
         return state
     
-
     def explore(self,max_steps: int = 2000, max_active_states: int = 50) -> List[angr.SimState]:
         """Run symbolic execution and return all discovered states"""
         print(f"\n{'='*60}")
@@ -78,9 +78,6 @@ class PathExplorer:
         initial_state = self.create_initial_state()
         simgr = self.proj.factory.simgr(initial_state)
 
-        #TODO - DELETE
-        explore_cfg_comprehensive(self.proj)
-        
         try:
             print("Building control flow graph...")
             cfg = self.proj.analyses.CFGFast()
@@ -128,21 +125,14 @@ class PathExplorer:
             traceback.print_exc()  # prints full error + stack trace
             exit(1)
 
-    def step_thru(self, simgr, loop = None ):
+    def step_thru(self, simgr):
         step_count = 0
-        exit_addrs = {edge[1].addr for edge in loop.break_edges} if loop else None
-        skip = loop.entry.addr if loop else None
-        loop = f"loop_{self.stash_counter}" #bag holds states that have left loop
-        simgr.stashes[loop] = []
-
         # Manual stepping loop with protections
-        while step_count < self.max_steps and (simgr.active or simgr.stashes['loop_states'] or simgr.stashes['paused_states']):
-
+        while step_count < self.max_steps and (simgr.active):
             print(f"\nRun time Log {step_count}")
             print(f"  Active paths:\t\t{len(simgr.active)}")
             print(f"  Deadended paths:\t{len(simgr.deadended)}")
             print(f"  Errored paths:\t{len(simgr.errored)}")
-            print(f"  Loop paths Halted:\t{len(simgr.stashes.get(loop, []))}")
         
             step_count += 1
             
@@ -150,34 +140,146 @@ class PathExplorer:
             if simgr.active:
                 try:
                     simgr.step()
-                    for state in simgr.active[:]:
-                        if exit_addrs and self._check_loop_exited(state,exit_addrs):
-                            print("Stashing state")
-                            simgr.stash(
-                                filter_func=lambda s: s is state,
-                                from_stash='active',
-                                to_stash=loop
-                            )
                 except Exception as e:
                     print(f"  ⚠ Error during step: {e}")
                     # Move errored states out and continue
                     continue
-
-            # # PROTECTION 2: If too many active states, pause excess states (don't prune!)
-            # if len(simgr.active) > self.max_active_states:
-            #     print(f"  ⚠ Too many active states ({len(simgr.active)}), pausing excess...")
-            #     # Move excess states to paused_states (we'll resume them later if needed)
-            #     excess_count = len(simgr.active) - self.max_active_states
-            #     simgr.stashes['paused_states'].extend(simgr.active[-excess_count:])
-            #     simgr.active = simgr.active[:-excess_count]
-            #     print(f"    Paused {excess_count} states (will resume later)")
-         
-            
-            self._detect_and_explore_loops(simgr,skip)
-        simgr.stash(from_stash=loop, to_stash='active')
+            #DFS through any loops found
+            self._detect_and_explore_loops(simgr)
+        print("End point!!!")
         return simgr, step_count
 
-    def _detect_and_explore_loops(self, simgr: angr.SimulationManager, skip: int =0) -> None:
+    def _detect_and_explore_loops(self, simgr: angr.SimulationManager) -> None:
+        """Detect when states enter loops and manage them to avoid redundant exploration"""
+        simgr.stashes["stash"] = []
+        simgr.stashes["bag"] = []
+        loop_list: Dict[int: any] = {}
+       
+        for state in simgr.active[:]:
+            loop_entered, loop = self._loop_detected(simgr, state)
+            if loop_entered:
+                loop_list[loop.entry.addr] = loop
+                print("LOOP DETECTED Going deeper")
+                # Temporarily stash all other states except the loop-entering state
+                simgr.stash(
+                    filter_func=lambda s: s is not state,
+                    from_stash='active',
+                    to_stash="stash"
+                )
+                print(f"Exploring Loop {loop} with state {state}")
+                # Explore the loop with only the loop-entering state in active
+                graph = PathGraph()
+                self.loop_search(simgr, loop, graph)
+                print(f"Returned from {loop} with state\t{len(simgr.active)}")
+
+                if len(simgr.active) > 3:
+                    print(f"Compressing states\t\t{len(simgr.active)}")
+                    states_to_remove_set = []
+                    paths = graph.get_paths()
+                    print(f"Paths {paths}")
+                    for state in simgr.active:
+                        addresses = []
+                        hist = state.history
+                        while hist is not None:
+                            if hist.addr is not None:
+                                addresses.append(hist.addr)
+                            hist = hist.parent
+                        addresses.reverse()
+                        id = ''.join(str(x) for x in addresses)
+                        if id not in paths:
+                            states_to_remove_set.append(state)
+                    simgr.stashes['loop'] = [
+                        s for s in simgr.active
+                        if s not in states_to_remove_set
+                    ]  
+                    print(f"Compressed to\t\t{len(simgr.active)}")
+
+                for state in simgr.stashes['active']:
+                    state.simplify()
+                # Move states that completed the loop to bag so that they don't re-run through method
+                simgr.stash(
+                    filter_func=lambda s: s ,
+                    from_stash='active',
+                    to_stash="bag"
+                )
+                #Restore states still being checked
+                simgr.unstash(from_stash="stash", to_stash='active')
+        #Move all baged stated to active execution
+        simgr.unstash(from_stash="bag", to_stash='active')
+
+    def loop_search(self, simgr, loop = None, graph: PathGraph = None ):
+        step_count = 0
+        exit_addrs = {edge[1].addr for edge in loop.break_edges} if loop else None
+        skip = loop.entry.addr if loop else None
+        simgr.stashes["loop"] = []
+
+        # Manual stepping loop with protections
+        while step_count < self.max_steps and (simgr.active):
+            print(f"\nRun time Log {step_count} Searching Loop {loop}")
+            print(f"  Active paths:\t\t{len(simgr.active)}")
+            print(f"  Deadended paths:\t{len(simgr.deadended)}")
+            print(f"  Errored paths:\t{len(simgr.errored)}")
+            print(f"  Loop paths Halted:\t{len(simgr.stashes.get("loop", []))}")
+
+            if len(simgr.active) > 40:
+                print("Too many active states, dropping like its hot")
+                print(f"Depths is {simgr.active[0].history.depth}")
+                excess = simgr.active[40:]
+                simgr.stashes['dropped'] = []
+                simgr.stash(filter_func=lambda s: s in excess, from_stash='active', to_stash='dropped')
+                del simgr.stashes['dropped']
+                gc.collect()
+        
+            step_count += 1
+            # Step all active states one instruction
+            if simgr.active:
+                try:
+                    simgr.step()
+                    for state in simgr.active[:]:
+                        if exit_addrs and self._check_loop_exited(state,exit_addrs):
+                            addresses = []
+                            hist = state.history
+                            while hist is not None:
+                                if hist.addr is not None:
+                                    addresses.append(hist.addr)
+                                hist = hist.parent
+                            addresses.reverse()
+                            graph.add_node(addresses)
+                            simgr.stash(
+                                filter_func=lambda s: s is state,
+                                from_stash='active',
+                                to_stash="loop"
+                            )
+
+                except Exception as e:
+                    print(f"  ⚠ Error during step: {e}")
+                    sys.exit()
+            if len(simgr.stashes["loop"]) >100:
+                print("mid dfs compression")  
+                states_to_remove_set = []
+                paths = graph.get_paths()
+                for state in simgr.stashes["loop"]:
+                    addresses = []
+                    hist = state.history
+                    while hist is not None:
+                        if hist.addr is not None:
+                            addresses.append(hist.addr)
+                        hist = hist.parent
+                    addresses.reverse()
+                    id = ''.join(str(x) for x in addresses)
+                    if id not in paths:
+                        states_to_remove_set.append(state)
+
+                simgr.stashes['loop'] = [
+                    s for s in simgr.stashes['loop']
+                    if s not in states_to_remove_set
+                ]  
+            self._nested_loop_handle(simgr,skip)
+        print(f"exiting High level loop -{len(simgr.stashes.get("loop", []))}")
+        simgr.stash(from_stash='loop', to_stash='active')
+        return simgr, step_count
+    
+    def _nested_loop_handle(self, simgr: angr.SimulationManager, skip: int = 0):
         """Detect when states enter loops and manage them to avoid redundant exploration"""
         self.stash_counter+=1
         stash = f"stash_{self.stash_counter}" #stash holds active states being checked if entering loop
@@ -185,6 +287,7 @@ class PathExplorer:
         simgr.stashes[stash] = []
         simgr.stashes[bag] = []
         loop_list: Dict[int: any] = {}
+        
 
         for state in simgr.active[:]:
             if state.addr == skip:
@@ -203,10 +306,8 @@ class PathExplorer:
                 )
                 print(f"Exploring Loop {loop} with state {state}")
                 # Explore the loop with only the loop-entering state in active
-                self.step_thru(simgr, loop)
+                self._nested_loop_search(simgr, loop)
                 print(f"Returned from {loop} with state {len(simgr.active)}")
-                #Compress returned state
-                self._compress_loop_states(simgr, loop)
                 # Move states that completed the loop to bag so that they don't re-run through method
                 simgr.stash(
                     filter_func=lambda s: s ,
@@ -217,12 +318,43 @@ class PathExplorer:
                 simgr.unstash(from_stash=stash, to_stash='active')
         #Move all baged stated to active execution
         simgr.unstash(from_stash=bag, to_stash='active')
-        #TODO!!!!
-        #Final Compression - >Need to work on to make sure have simlar starting paths
-        # for loop in loop_list:
-        #     print(f"Final compression for loop {loop}")
-        #     self._compress_loop_states(simgr, loop_list[loop])
         self.stash_counter-=1 #Pop stack counter
+
+    def _nested_loop_search(self, simgr, loop = None ):
+        step_count = 0
+        exit_addrs = {edge[1].addr for edge in loop.break_edges} if loop else None
+        skip = loop.entry.addr if loop else None
+        loop = f"loop_{self.stash_counter}" #bag holds states that have left loop
+        simgr.stashes[loop] = []
+
+        # Manual stepping loop with protections
+        while step_count < self.max_steps and (simgr.active):
+            print(f"\nRun time Log {step_count} Searching Loop {loop}")
+            print(f"  Active paths:\t\t{len(simgr.active)}")
+            print(f"  Deadended paths:\t{len(simgr.deadended)}")
+            print(f"  Errored paths:\t{len(simgr.errored)}")
+            print(f"  Loop paths Halted:\t{len(simgr.stashes.get(loop, []))}")
+        
+            step_count += 1
+            # Step all active states one instruction
+            if simgr.active:
+                try:
+                    simgr.step()
+                    for state in simgr.active[:]:
+                        if exit_addrs and self._check_loop_exited(state,exit_addrs):
+                            print("Stashing state")
+                            simgr.stash(
+                                filter_func=lambda s: s is state,
+                                from_stash='active',
+                                to_stash=loop
+                            )
+                except Exception as e:
+                    print(f"  ⚠ Error during step: {e}")
+                    sys.exit()
+                
+            self._nested_loop_handle(simgr,skip)
+        simgr.stash(from_stash=loop, to_stash='active')
+        return simgr, step_count
 
     def _loop_detected(self, simgr: angr.SimulationManager, state: angr.SimState) -> tuple[bool,Loop]:
         """Detect if State has entered a loop"""
@@ -230,99 +362,37 @@ class PathExplorer:
         flag = addr in self.found_loops
         loop = self.found_loops.get(addr)      
         return flag, loop
+    
+    def _check_loop_exited(self, state: angr.SimState, loop_addrs) -> bool:
+        current_addr = state.addr
+        return current_addr in loop_addrs
 
-    def _compress_loop_states(self, simgr: angr.SimulationManager, loop: Loop) -> None:
-        """
-        Compress loop stash in multiple steps:
-        1. Group by pre-loop path
-        2. Sub-group by symbolic variables
-        3. Within each sub-group, check for subsumption
-        """
-        loop_stash = simgr.stashes.get('active', [])
-        start = loop.entry.addr
-        
-        if len(loop_stash) <= 2:
-            print(f"  Loop stash has {len(loop_stash)} states - no compression needed")
-            return
-        
-        print(f"  Compressing loop stash: {len(loop_stash)} states")
-        states_to_remove=[]
+    def _compress(self, simgr , graph: PathGraph):
         states_to_remove_set = []
-        #State data = pre_path, varibles, state, loop_histroy
-        to_sort = []
-        for state in loop_stash:
+        state_under_review = {}
+        for state in simgr.active:
             addresses = []
             hist = state.history
             while hist is not None:
                 if hist.addr is not None:
                     addresses.append(hist.addr)
                 hist = hist.parent
-            try:
-                loop_entry_idx = len(addresses) - 1 - addresses.index(start)
-            except ValueError:
-                print("ERROR WITH HISTORY ANALYSYS, could not find start of loop")
-                print(f"Dump: {loop} {addresses} {start}")
-                continue
             addresses.reverse()
-            pre_loop = addresses[:loop_entry_idx+1]
-            post_loop = addresses[loop_entry_idx+1:]
+            id = ''.join(str(x) for x in addresses)
+            state_under_review[id] = state
+            graph.add_node(addresses)
 
-            symbolic_vars = set()
-            for constraint in state.solver.constraints:
-                symbolic_vars.update(str(v) for v in constraint.variables)
-            
-            state_data = ( state, post_loop, smallest_repeat(post_loop))
-            to_sort.append(state_data)
-
-        #Compression is expensive if nothing is compressed, but it extensive to maximise ability to remove redundant states
-        for i in range(len(to_sort)):
-            if i in states_to_remove:
-                continue
-            state_i, loop_histroy_i, seq_i= to_sort[i]
-            for j in range(i + 1, len(to_sort)):
-                if j in states_to_remove:
-                    continue
-                state_j, loop_histroy_j, seq_j= to_sort[j]
-                # print(f"\nComparing\t{state_i} | {seq_i} | {state_i.solver.constraints} | {loop_histroy_i} ")
-                # print(f"To\t\t{state_j} | {seq_j} | {state_j.solver.constraints} | {loop_histroy_j} ")
-
-                if seq_i != seq_j:
-                    continue
-                print("Seq Match")
-                if not registers_equivalent(state_i, state_j):
-                    continue
-                print("Reg Match")
-                if  not memory_equivalent(state_i, state_j):
-                    continue
-                print("Mem Match")
-                
-                if len(loop_histroy_i)>len(loop_histroy_j):
-                    states_to_remove.append(j)
-                    states_to_remove_set.append(state_j)
-                else:
-                    states_to_remove.append(i)
-                    states_to_remove_set.append(state_i)
-                    break
-
-        original_len = len(simgr.stashes['active'])
+        graph.visualize_graph()
+        paths = graph.get_paths()
+        print(f"compressed paths to {paths}")
+        for id, state in state_under_review.items():
+            if id not in paths:
+                states_to_remove_set.append(state)
 
         simgr.stashes['active'] = [
             s for s in simgr.stashes['active']
             if s not in states_to_remove_set
-        ]
-        print(f"Compressed {original_len - len(simgr.stashes['active'])} states from loop output ")
-        #Clean up before returning back to execution
-        for state in simgr.stashes['active']:
-            state.simplify()
-
-    #TODO - Make checks more complex as the need arrises
-    def _check_loop_exited(self, state: angr.SimState, loop_addrs) -> bool:
-        current_addr = state.addr
-        return current_addr in loop_addrs
-
-    def _check_inside_loop(self,  state: angr.SimState, loop_addrs) -> bool:
-        current_addr = state.addr
-        return current_addr in loop_addrs
+        ]  
     
 def create_graph(cfg):
     try:
@@ -340,180 +410,3 @@ def smallest_repeat(seq):
             if unit * (n // size) == seq:
                 return unit
         return seq
-
-def registers_equivalent(s1,s2) -> bool:
-    # Get all register names for the architecture
-    registers = s1.arch.register_names.values()
-    for reg in registers:
-        # Access register values
-        val1 = getattr(s1.regs, reg)
-        val2 = getattr(s2.regs, reg)
-        # Check if values agree - ignore symbolic cases - angr will handle this later on better
-        if val1.symbolic or val2.symbolic:
-            continue
-
-        if not s1.solver.is_true(val1 == val2):
-            print(f"NO MATCH - {s1} reg differ to {s2}| {val1} != {val2}")
-            return False
-    return True
-
-def memory_equivalent(s1,s2) -> bool:
-    # TODO - Decide is we want to do this |  is there a way to ignore symbolic values in memory|   more thouroughly explore which memory regoins we explore and can about
-    # mem1 = s1.memory.load(s1.regs.sp, 100)
-    # mem2 = s2.memory.load(s2.regs.sp, 100)
-    # # Compare
-    # if not s1.solver.eval(mem1 == mem2):
-    #     print(f"NO MATCH - {s1} Memory differ to {s2}| {mem1} != {mem2}")
-    #     return False
-    return True
-
-#___________________________
-def print_section(title: str, char: str = "="):
-    """Print a formatted section header"""
-    print(f"\n{char * 80}")
-    print(f" {title}")
-    print(f"{char * 80}")
-
-
-def print_subsection(title: str):
-    """Print a formatted subsection header"""
-    print(f"\n{'-' * 60}")
-    print(f" {title}")
-    print(f"{'-' * 60}")
-
-
-def safe_repr(obj: Any, max_length: int = 200) -> str:
-    """Safely get string representation of object"""
-    try:
-        s = repr(obj)
-        if len(s) > max_length:
-            return s[:max_length] + "..."
-        return s
-    except:
-        return "<repr failed>"
-
-
-def explore_object_attributes(obj: Any, name: str = "Object", exclude: Set[str] = None):
-    """Explore and print all attributes of an object"""
-    exclude = exclude or set()
-    
-    print(f"\n{name} Attributes:")
-    print("=" * 80)
-    
-    # Get all attributes
-    all_attrs = dir(obj)
-    
-    # Categorize attributes
-    public_attrs = []
-    private_attrs = []
-    magic_attrs = []
-    
-    for attr in all_attrs:
-        if attr.startswith('__') and attr.endswith('__'):
-            magic_attrs.append(attr)
-        elif attr.startswith('_'):
-            private_attrs.append(attr)
-        else:
-            public_attrs.append(attr)
-    
-    # Print public attributes (most useful)
-    print_subsection("PUBLIC ATTRIBUTES (most useful)")
-    for attr in sorted(public_attrs):
-        if attr in exclude:
-            continue
-        try:
-            value = getattr(obj, attr)
-            if callable(value):
-                # It's a method
-                sig = ""
-                try:
-                    sig = str(inspect.signature(value))
-                except:
-                    sig = "(...)"
-                print(f"  {attr}{sig}  [METHOD]")
-            else:
-                # It's a property/attribute
-                type_name = type(value).__name__
-                print(f"  {attr}: {type_name} = {safe_repr(value)}")
-        except Exception as e:
-            print(f"  {attr}: <error accessing: {e}>")
-    
-    # Print private attributes
-    print_subsection("PRIVATE ATTRIBUTES (internal use)")
-    for attr in sorted(private_attrs):
-        if attr in exclude:
-            continue
-        try:
-            value = getattr(obj, attr)
-            if not callable(value):
-                type_name = type(value).__name__
-                print(f"  {attr}: {type_name}")
-        except:
-            pass
-
-
-def explore_cfg_comprehensive(proj: angr.Project):
-    """Comprehensive exploration of CFG data"""
-    
-    print_section("BUILDING CFG")
-    cfg = proj.analyses.CFGFast()
-    
-    # =========================================================================
-    # CFG OVERALL STRUCTURE
-    # =========================================================================
-    print_section("CFG OVERALL STRUCTURE")
-    
-    print(f"\nTotal nodes: {len(cfg.graph.nodes())}")
-    print(f"Total edges: {len(cfg.graph.edges())}")
-    
-    print_subsection("CFG Main Attributes")
-    explore_object_attributes(cfg, "CFG Object", exclude={'graph', 'model', 'project'})
-    
-    # =========================================================================
-    # CFG GRAPH
-    # =========================================================================
-    print_section("CFG GRAPH STRUCTURE")
-    
-    print(f"\nGraph type: {type(cfg.graph)}")
-    print(f"Is directed: {cfg.graph.is_directed()}")
-    print(f"Number of nodes: {cfg.graph.number_of_nodes()}")
-    print(f"Number of edges: {cfg.graph.number_of_edges()}")
-    
-    # =========================================================================
-    # CFG NODES (Basic Blocks)
-    # =========================================================================
-    print_section("CFG NODES (Basic Blocks)")
-
-    
-    #
-    # =========================================================================
-    # PRACTICAL EXAMPLES
-    # =========================================================================
-    
-    for node in cfg.graph.nodes():
-        print(f"Block at {hex(node.addr)}, size {node.size}")
-        # Access successors
-        
-
-        print(f"  Address: {hex(node.addr)}")
-        print(f"  Size: {node.size}")
-        print(f"  Block ID: {node.block_id}")
-        print(f"  Function address: {hex(node.function_address) if node.function_address else 'None'}")
-        print(f"  Name: {node.name}")
-        print(f"  Is syscall: {node.is_syscall}")
-        print(f"  Is simprocedure: {node.is_simprocedure}")
-        
-        # Get predecessors and successors
-        predecessors = list(cfg.graph.predecessors(node))
-        successors = list(cfg.graph.successors(node))
-        print(f"  Predecessors: {len(predecessors)}")
-        for succ in cfg.graph.predecessors(node):
-            print(f"  -> {hex(succ.addr)}")
-        print(f"  Successors: {len(successors)}")
-        for succ in cfg.graph.successors(node):
-            print(f"  -> {hex(succ.addr)}")
-    
-    
-  
-    
-    return cfg
