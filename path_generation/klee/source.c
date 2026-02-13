@@ -1,35 +1,37 @@
-// Based on TEA implementation from - https://github.com/coderarjob/tea-c
-
 #include <stdio.h>
 #include <stdint.h>
 
 void putchar_uart(int32_t c);
 int32_t getchar_uart();
 
-int multiply_loop(int a, int b) {
-    int result = 0;
-    // Handle negative numbers: use absolute values for the loop
-    int abs_a = (a < 0) ? -a : a;
-    int abs_b = (b < 0) ? -b : b;
+void insertionSort(int32_t arr[], int32_t N) {
 
-    for (int i = 0; i < abs_a; i++) {
-        result += abs_b;
-    }
+    for (int32_t i = 1; i < N; i++) {
+        int32_t key = arr[i];
+        int32_t j = i - 1;
 
-    // Determine the sign of the result
-    if ((a < 0 && b >= 0) || (a >= 0 && b < 0)) {
-        return -result;
-    } else {
-        return result;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j = j - 1;
+        }
+
+        arr[j + 1] = key;
     }
 }
 
+int32_t benchmark_main() {
+    int32_t N = 4;
+    int32_t arr[N];
+    int32_t i;
+    
+    for (i = 0; i < N; i++) {
+        arr[i] = getchar_uart();
+    }
+    insertionSort(arr, N);
 
-// benchmark_main fuzzing-compatible TEA routine
-void benchmark_main() {
-    int a = getchar_uart();
-    int b = getchar_uart();
-    int out = multiply_loop(a, b);
-    putchar_uart(out);
-    return;
+    for (i = 0; i < N; i++) {
+        putchar_uart(arr[i]);
+    }
+
+    return 0;
 }

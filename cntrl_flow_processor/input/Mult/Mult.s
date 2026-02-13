@@ -1,247 +1,198 @@
-Disassembly of section .init:
-
-00004030 <_start>:
-    4030:	31 40 00 2a 	mov	#10752,	r1	;#0x2a00
-
-00004034 <.Loc.60.1>:
-    4034:	01 3c       	jmp	$+4      	;abs 0x4038
-
-00004036 <.Loc.61.1>:
-    4036:	30 41       	ret			
-
 Disassembly of section .text:
 
-00004038 <_cstart>:
-    4038:	3e 40 00 00 	mov	#0,	r14	;
-    403c:	3d 40 00 00 	mov	#0,	r13	;
-    4040:	3c 40 00 00 	mov	#0,	r12	;
-    4044:	b0 12 f2 40 	call	#16626		;#0x40f2
+00000000 <_start>:
+   0:	00060137          	lui	sp,0x60
+   4:	00010113          	mv	sp,sp
+   8:	04c000ef          	jal	54 <main>
+   c:	0040006f          	j	10 <_exit>
 
-00004048 <.LVL0>:
-    4048:	3e 40 00 00 	mov	#0,	r14	;
-    404c:	4d 43       	clr.b	r13		;
-    404e:	3c 40 00 02 	mov	#512,	r12	;#0x0200
-    4052:	b0 12 04 41 	call	#16644		;#0x4104
+00000010 <_exit>:
+  10:	00100073          	ebreak
+  14:	0000006f          	j	14 <_exit+0x4>
 
-00004056 <.LVL1>:
-    4056:	b0 12 e0 40 	call	#16608		;#0x40e0
+00000018 <benchmark_main>:
+  18:	ff010113          	addi	sp,sp,-16 # 5fff0 <__heap_start+0x1fff0>
+  1c:	00112623          	sw	ra,12(sp)
+  20:	00812423          	sw	s0,8(sp)
+  24:	04c000ef          	jal	70 <getchar_uart>
+  28:	00050413          	mv	s0,a0
+  2c:	044000ef          	jal	70 <getchar_uart>
+  30:	00050593          	mv	a1,a0
+  34:	00040513          	mv	a0,s0
+  38:	098000ef          	jal	d0 <__mulsi3>
+  3c:	040000ef          	jal	7c <putchar_uart>
+  40:	00000513          	li	a0,0
+  44:	00c12083          	lw	ra,12(sp)
+  48:	00812403          	lw	s0,8(sp)
+  4c:	01010113          	addi	sp,sp,16
+  50:	00008067          	ret
 
-0000405a <.LVL2>:
-    405a:	4d 43       	clr.b	r13		;
-    405c:	4c 43       	clr.b	r12		;
-    405e:	b0 12 b0 40 	call	#16560		;#0x40b0
+00000054 <main>:
+  54:	ff010113          	addi	sp,sp,-16
+  58:	00112623          	sw	ra,12(sp)
+  5c:	fbdff0ef          	jal	18 <benchmark_main>
+  60:	00000513          	li	a0,0
+  64:	00c12083          	lw	ra,12(sp)
+  68:	01010113          	addi	sp,sp,16
+  6c:	00008067          	ret
 
-00004062 <.L2>:
-    4062:	ff 3f       	jmp	$+0      	;abs 0x4062
+00000070 <getchar_uart>:
+  70:	400007b7          	lui	a5,0x40000
+  74:	0007a503          	lw	a0,0(a5) # 40000000 <IO_BASE>
+  78:	00008067          	ret
 
-00004064 <benchmark_main>:
-    4064:	31 80   	sub	#12,	r1	;#0x000c
+0000007c <putchar_uart>:
+  7c:	400007b7          	lui	a5,0x40000
+  80:	00a7a223          	sw	a0,4(a5) # 40000004 <IO_BASE+0x4>
+  84:	00008067          	ret
 
-00004066 <L0^A>:
-    4066:	0c 00       	mova	@r0,	r12	;
-    4068:	b0 12 b8 40 	call	#16568		;#0x40b8
-    406c:	81 4c 08 00 	mov	r12,	8(r1)	;
-    4070:	81 4d 0a 00 	mov	r13,	10(r1)	; 0x000a
-    4074:	b0 12 b8 40 	call	#16568		;#0x40b8
-    4078:	81 4c 04 00 	mov	r12,	4(r1)	;
-    407c:	81 4d 06 00 	mov	r13,	6(r1)	;
-    4080:	1e 41 04 00 	mov	4(r1),	r14	;
-    4084:	1f 41 06 00 	mov	6(r1),	r15	;
-    4088:	1c 41 08 00 	mov	8(r1),	r12	;
-    408c:	1d 41 0a 00 	mov	10(r1),	r13	;0x0000a
-    4090:	b0 12 16 41 	call	#16662		;#0x4116
-    4094:	81 4c 00 00 	mov	r12,	0(r1)	;
-    4098:	81 4d 02 00 	mov	r13,	2(r1)	;
-    409c:	2c 41       	mov	@r1,	r12	;
-    409e:	1d 41 02 00 	mov	2(r1),	r13	;
-    40a2:	b0 12 c2 40 	call	#16578		;#0x40c2
-    40a6:	4c 43       	clr.b	r12		;
-    40a8:	4d 43       	clr.b	r13		;
-    40aa:	31 50 0c 00 	add	#12,	r1	;#0x000c
-    40ae:	30 41       	ret			
+00000088 <__umulsi3>:
+  88:	00050793          	mv	a5,a0
+  8c:	00b56863          	bltu	a0,a1,9c <__umulsi3+0x14>
+  90:	00058713          	mv	a4,a1
+  94:	00050593          	mv	a1,a0
+  98:	00070793          	mv	a5,a4
+  9c:	02078663          	beqz	a5,c8 <__umulsi3+0x40>
+  a0:	00000513          	li	a0,0
+  a4:	0100006f          	j	b4 <__umulsi3+0x2c>
+  a8:	00159593          	slli	a1,a1,0x1
+  ac:	0017d793          	srli	a5,a5,0x1
+  b0:	00078a63          	beqz	a5,c4 <__umulsi3+0x3c>
+  b4:	0017f713          	andi	a4,a5,1
+  b8:	fe0708e3          	beqz	a4,a8 <__umulsi3+0x20>
+  bc:	00b50533          	add	a0,a0,a1
+  c0:	fe9ff06f          	j	a8 <__umulsi3+0x20>
+  c4:	00008067          	ret
+  c8:	00078513          	mv	a0,a5
+  cc:	00008067          	ret
 
-000040b0 <main>:
-    40b0:	b0 12 64 40 	call	#16484		;#0x4064
-    40b4:	4c 43       	clr.b	r12		;
-    40b6:	30 41       	ret			
+000000d0 <__mulsi3>:
+  d0:	ff010113          	addi	sp,sp,-16
+  d4:	00112623          	sw	ra,12(sp)
+  d8:	00054863          	bltz	a0,e8 <__mulsi3+0x18>
+  dc:	0205c463          	bltz	a1,104 <__mulsi3+0x34>
+  e0:	fa9ff0ef          	jal	88 <__umulsi3>
+  e4:	0140006f          	j	f8 <__mulsi3+0x28>
+  e8:	40a00533          	neg	a0,a0
+  ec:	0205c263          	bltz	a1,110 <__mulsi3+0x40>
+  f0:	f99ff0ef          	jal	88 <__umulsi3>
+  f4:	40a00533          	neg	a0,a0
+  f8:	00c12083          	lw	ra,12(sp)
+  fc:	01010113          	addi	sp,sp,16
+ 100:	00008067          	ret
+ 104:	40b005b3          	neg	a1,a1
+ 108:	f81ff0ef          	jal	88 <__umulsi3>
+ 10c:	fe9ff06f          	j	f4 <__mulsi3+0x24>
+ 110:	40b005b3          	neg	a1,a1
+ 114:	f75ff0ef          	jal	88 <__umulsi3>
+ 118:	fe1ff06f          	j	f8 <__mulsi3+0x28>
 
-000040b8 <getchar_uart>:
-    40b8:	6c 43       	mov.b	#2,	r12	;r3 As==10
-    40ba:	1d 4c 02 00 	mov	2(r12),	r13	;
-    40be:	2c 4c       	mov	@r12,	r12	;
-    40c0:	30 41       	ret			
+0000011c <__udiv_umod_si3>:
+ 11c:	00050713          	mv	a4,a0
+ 120:	02058c63          	beqz	a1,158 <__udiv_umod_si3+0x3c>
+ 124:	06a5fc63          	bgeu	a1,a0,19c <__udiv_umod_si3+0x80>
+ 128:	0205c463          	bltz	a1,150 <__udiv_umod_si3+0x34>
+ 12c:	00100793          	li	a5,1
+ 130:	00179793          	slli	a5,a5,0x1
+ 134:	00159593          	slli	a1,a1,0x1
+ 138:	00e5f463          	bgeu	a1,a4,140 <__udiv_umod_si3+0x24>
+ 13c:	fe05dae3          	bgez	a1,130 <__udiv_umod_si3+0x14>
+ 140:	04078863          	beqz	a5,190 <__udiv_umod_si3+0x74>
+ 144:	00070513          	mv	a0,a4
+ 148:	00000713          	li	a4,0
+ 14c:	0200006f          	j	16c <__udiv_umod_si3+0x50>
+ 150:	00100793          	li	a5,1
+ 154:	ff1ff06f          	j	144 <__udiv_umod_si3+0x28>
+ 158:	00058513          	mv	a0,a1
+ 15c:	00008067          	ret
+ 160:	0017d793          	srli	a5,a5,0x1
+ 164:	0015d593          	srli	a1,a1,0x1
+ 168:	00078e63          	beqz	a5,184 <__udiv_umod_si3+0x68>
+ 16c:	feb56ae3          	bltu	a0,a1,160 <__udiv_umod_si3+0x44>
+ 170:	40b50533          	sub	a0,a0,a1
+ 174:	00f70733          	add	a4,a4,a5
+ 178:	0017d793          	srli	a5,a5,0x1
+ 17c:	0015d593          	srli	a1,a1,0x1
+ 180:	fe0514e3          	bnez	a0,168 <__udiv_umod_si3+0x4c>
+ 184:	02060263          	beqz	a2,1a8 <__udiv_umod_si3+0x8c>
+ 188:	00070513          	mv	a0,a4
+ 18c:	00008067          	ret
+ 190:	00070513          	mv	a0,a4
+ 194:	00078713          	mv	a4,a5
+ 198:	fedff06f          	j	184 <__udiv_umod_si3+0x68>
+ 19c:	fe0504e3          	beqz	a0,184 <__udiv_umod_si3+0x68>
+ 1a0:	00100793          	li	a5,1
+ 1a4:	fa1ff06f          	j	144 <__udiv_umod_si3+0x28>
+ 1a8:	00008067          	ret
 
-000040c2 <putchar_uart>:
-    40c2:	21 82       	sub	#4,	r1	;r2 As==10
-    40c4:	81 4c 00 00 	mov	r12,	0(r1)	;
-    40c8:	81 4d 02 00 	mov	r13,	2(r1)	;
-    40cc:	7c 40 06 00 	mov.b	#6,	r12	;
-    40d0:	ac 41 00 00 	mov	@r1,	0(r12)	;
-    40d4:	9c 41 02 00 	mov	2(r1),	2(r12)	;
-    40d8:	02 00 
-    40da:	03 43       	nop			
-    40dc:	21 52       	add	#4,	r1	;r2 As==10
-    40de:	30 41       	ret			
+000001ac <__udivsi3>:
+ 1ac:	ff010113          	addi	sp,sp,-16
+ 1b0:	00112623          	sw	ra,12(sp)
+ 1b4:	00100613          	li	a2,1
+ 1b8:	f65ff0ef          	jal	11c <__udiv_umod_si3>
+ 1bc:	00c12083          	lw	ra,12(sp)
+ 1c0:	01010113          	addi	sp,sp,16
+ 1c4:	00008067          	ret
 
-000040e0 <__libc_init_array>:
-    40e0:	3c 40 70 41 	mov	#16752,	r12	;#0x4170
+000001c8 <__umodsi3>:
+ 1c8:	ff010113          	addi	sp,sp,-16
+ 1cc:	00112623          	sw	ra,12(sp)
+ 1d0:	00000613          	li	a2,0
+ 1d4:	f49ff0ef          	jal	11c <__udiv_umod_si3>
+ 1d8:	00c12083          	lw	ra,12(sp)
+ 1dc:	01010113          	addi	sp,sp,16
+ 1e0:	00008067          	ret
 
-000040e4 <.L2>:
-    40e4:	3c 90 70 41 	cmp	#16752,	r12	;#0x4170
-    40e8:	01 20       	jnz	$+4      	;abs 0x40ec
+000001e4 <__div_mod_si3>:
+ 1e4:	06058e63          	beqz	a1,260 <__div_mod_si3+0x7c>
+ 1e8:	ff010113          	addi	sp,sp,-16
+ 1ec:	00112623          	sw	ra,12(sp)
+ 1f0:	00812423          	sw	s0,8(sp)
+ 1f4:	00912223          	sw	s1,4(sp)
+ 1f8:	01212023          	sw	s2,0(sp)
+ 1fc:	00060413          	mv	s0,a2
+ 200:	00000493          	li	s1,0
+ 204:	02054c63          	bltz	a0,23c <__div_mod_si3+0x58>
+ 208:	00000913          	li	s2,0
+ 20c:	0205ce63          	bltz	a1,248 <__div_mod_si3+0x64>
+ 210:	00040613          	mv	a2,s0
+ 214:	f09ff0ef          	jal	11c <__udiv_umod_si3>
+ 218:	02040e63          	beqz	s0,254 <__div_mod_si3+0x70>
+ 21c:	01248463          	beq	s1,s2,224 <__div_mod_si3+0x40>
+ 220:	40a00533          	neg	a0,a0
+ 224:	00c12083          	lw	ra,12(sp)
+ 228:	00812403          	lw	s0,8(sp)
+ 22c:	00412483          	lw	s1,4(sp)
+ 230:	00012903          	lw	s2,0(sp)
+ 234:	01010113          	addi	sp,sp,16
+ 238:	00008067          	ret
+ 23c:	40a00533          	neg	a0,a0
+ 240:	00100493          	li	s1,1
+ 244:	fc5ff06f          	j	208 <__div_mod_si3+0x24>
+ 248:	40b005b3          	neg	a1,a1
+ 24c:	00100913          	li	s2,1
+ 250:	fc1ff06f          	j	210 <__div_mod_si3+0x2c>
+ 254:	fc0488e3          	beqz	s1,224 <__div_mod_si3+0x40>
+ 258:	40a00533          	neg	a0,a0
+ 25c:	fc9ff06f          	j	224 <__div_mod_si3+0x40>
+ 260:	00058513          	mv	a0,a1
+ 264:	00008067          	ret
 
-000040ea <.Loc.49.1>:
-    40ea:	30 41       	ret			
+00000268 <__divsi3>:
+ 268:	ff010113          	addi	sp,sp,-16
+ 26c:	00112623          	sw	ra,12(sp)
+ 270:	00100613          	li	a2,1
+ 274:	f71ff0ef          	jal	1e4 <__div_mod_si3>
+ 278:	00c12083          	lw	ra,12(sp)
+ 27c:	01010113          	addi	sp,sp,16
+ 280:	00008067          	ret
 
-000040ec <.L3>:
-    40ec:	3d 4c       	mov	@r12+,	r13	;
-
-000040ee <.LVL3>:
-    40ee:	8d 12       	call	r13		;
-
-000040f0 <.LVL4>:
-    40f0:	f9 3f       	jmp	$-12     	;abs 0x40e4
-
-000040f2 <memcpy>:
-    40f2:	0f 4c       	mov	r12,	r15	;
-
-000040f4 <L0^A>:
-    40f4:	0e 5d       	add	r13,	r14	;
-
-000040f6 <.L2>:
-    40f6:	0d 9e       	cmp	r14,	r13	;
-    40f8:	01 20       	jnz	$+4      	;abs 0x40fc
-
-000040fa <.Loc.149.1>:
-    40fa:	30 41       	ret			
-
-000040fc <.L3>:
-    40fc:	ff 4d 00 00 	mov.b	@r13+,	0(r15)	;
-
-00004100 <.LVL4>:
-    4100:	1f 53       	inc	r15		;
-    4102:	f9 3f       	jmp	$-12     	;abs 0x40f6
-
-00004104 <memset>:
-    4104:	0e 5c       	add	r12,	r14	;
-
-00004106 <L0^A>:
-    4106:	0f 4c       	mov	r12,	r15	;
-
-00004108 <.L2>:
-    4108:	0f 9e       	cmp	r14,	r15	;
-    410a:	01 20       	jnz	$+4      	;abs 0x410e
-
-0000410c <.Loc.111.1>:
-    410c:	30 41       	ret			
-
-0000410e <.L3>:
-    410e:	1f 53       	inc	r15		;
-
-00004110 <.LVL4>:
-    4110:	cf 4d ff ff 	mov.b	r13,	-1(r15)	; 0xffff
-    4114:	f9 3f       	jmp	$-12     	;abs 0x4108
-
-00004116 <__mspabi_mpyl>:
-    4116:	0a 12       	push	r10		;
-
-00004118 <L0^A>:
-    4118:	09 12       	push	r9		;
-
-0000411a <.LCFI11>:
-    411a:	08 12       	push	r8		;
-
-0000411c <.LCFI12>:
-    411c:	07 12       	push	r7		;
-
-0000411e <.LCFI13>:
-    411e:	06 12       	push	r6		;
-
-00004120 <.LCFI14>:
-    4120:	0a 4c       	mov	r12,	r10	;
-    4122:	0b 4d       	mov	r13,	r11	;
-
-00004124 <.LVL27>:
-    4124:	78 40 21 00 	mov.b	#33,	r8	;#0x0021
-
-00004128 <.Loc.30.2>:
-    4128:	4c 43       	clr.b	r12		;
-
-0000412a <.LVL28>:
-    412a:	4d 43       	clr.b	r13		;
-
-0000412c <.L6>:
-    412c:	09 4e       	mov	r14,	r9	;
-    412e:	09 df       	bis	r15,	r9	;
-    4130:	09 93       	cmp	#0,	r9	;r3 As==00
-    4132:	05 24       	jz	$+12     	;abs 0x413e
-    4134:	49 48       	mov.b	r8,	r9	;
-    4136:	79 53       	add.b	#-1,	r9	;r3 As==11
-    4138:	48 49       	mov.b	r9,	r8	;
-
-0000413a <.LVL30>:
-    413a:	49 93       	cmp.b	#0,	r9	;r3 As==00
-    413c:	01 20       	jnz	$+4      	;abs 0x4140
-
-0000413e <.L5>:
-    413e:	12 3c       	jmp	$+38     	;abs 0x4164
-
-00004140 <.L10>:
-    4140:	09 4e       	mov	r14,	r9	;
-    4142:	59 f3       	and.b	#1,	r9	;r3 As==01
-
-00004144 <.Loc.36.2>:
-    4144:	09 93       	cmp	#0,	r9	;r3 As==00
-    4146:	02 24       	jz	$+6      	;abs 0x414c
-
-00004148 <.Loc.37.2>:
-    4148:	0c 5a       	add	r10,	r12	;
-
-0000414a <.LVL31>:
-    414a:	0d 6b       	addc	r11,	r13	;
-
-0000414c <.L7>:
-    414c:	06 4a       	mov	r10,	r6	;
-    414e:	07 4b       	mov	r11,	r7	;
-    4150:	06 5a       	add	r10,	r6	;
-    4152:	07 6b       	addc	r11,	r7	;
-    4154:	0a 46       	mov	r6,	r10	;
-
-00004156 <.LVL33>:
-    4156:	0b 47       	mov	r7,	r11	;
-
-00004158 <.LVL34>:
-    4158:	12 c3       	clrc			
-    415a:	0f 10       	rrc	r15		;
-    415c:	0e 10       	rrc	r14		;
-
-0000415e <.LVL35>:
-    415e:	e6 3f       	jmp	$-50     	;abs 0x412c
-
-00004160 <__mspabi_func_epilog_7>:
-    4160:	34 41       	pop	r4		;
-
-00004162 <__mspabi_func_epilog_6>:
-    4162:	35 41       	pop	r5		;
-
-00004164 <__mspabi_func_epilog_5>:
-    4164:	36 41       	pop	r6		;
-
-00004166 <__mspabi_func_epilog_4>:
-    4166:	37 41       	pop	r7		;
-
-00004168 <__mspabi_func_epilog_3>:
-    4168:	38 41       	pop	r8		;
-
-0000416a <__mspabi_func_epilog_2>:
-    416a:	39 41       	pop	r9		;
-
-0000416c <__mspabi_func_epilog_1>:
-    416c:	3a 41       	pop	r10		;
-    416e:	30 41       	ret			
-
-Disassembly of section .stack:
-
-20000000 <.stack>:
-	...
+00000284 <__modsi3>:
+ 284:	ff010113          	addi	sp,sp,-16
+ 288:	00112623          	sw	ra,12(sp)
+ 28c:	00000613          	li	a2,0
+ 290:	f55ff0ef          	jal	1e4 <__div_mod_si3>
+ 294:	00c12083          	lw	ra,12(sp)
+ 298:	01010113          	addi	sp,sp,16
+ 29c:	00008067          	ret
 

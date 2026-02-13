@@ -5,6 +5,7 @@ from .cores import ArchitectureConfig, PathInfo
 import networkx as nx
 import subprocess
 from .path_graph import PathGraph
+from .edge_tracker import EdgeTracker
 import sys
 import gc
 
@@ -19,7 +20,9 @@ class PathExplorer:
         self.running_stash: List[str] = []
         self.max_steps: int = 2000
         self.max_active_states: int = 50
-    
+        self.entry_addr = 0
+        self.edge_tracker: EdgeTracker = None
+
     def _log(self, message: str) -> None:
         """Print message if verbose mode is enabled"""
         if self.verbose:
@@ -54,6 +57,7 @@ class PathExplorer:
         
         entry_symbol = self.arch_config.get_entry_symbol()
         entry_addr = self.proj.loader.find_symbol(entry_symbol).rebased_addr
+        self.entry_addr = entry_addr
         print(f"Entry point is 0x{entry_addr:08x}")
         
         state = self.proj.factory.blank_state(addr=entry_addr)
@@ -83,16 +87,57 @@ class PathExplorer:
             cfg = self.proj.analyses.CFGFast()
             total_blocks = len(cfg.graph.nodes())
             print(f"Found {total_blocks} basic blocks\n")
+            
+            # Extract all edges from cfg
+            print("Extracting all edges from CFG...")
+            all_edges = set()
+            for src, dst in cfg.graph.edges():
+                all_edges.add((src.addr, dst.addr))
+            print(f"Total edges (static analysis): {len(all_edges)}\n")
+            
+            # Clean out non-reachable edges
+            print("Filtering out unreachable edges...")
+            entry_node = None
+            entry_addr = self.proj.entry
+            
+            #TODO OPTIMISE - SHOULD BE BETTER WAY TO DO THIS - BEING DUMP BUT AM TIRED AND WANT IT TO WORK
+            for node in cfg.graph.nodes():
+                if node.addr == entry_addr:
+                    entry_node = node
+                    break
+    
+            if entry_node:
+                # Get all nodes reachable from entry point
+                reachable_nodes = nx.descendants(cfg.graph, entry_node)
+                reachable_nodes.add(entry_node)  # Include entry itself
+                
+                # Extract only edges between reachable nodes
+                reachable_edges = set()
+                for src_node in reachable_nodes:
+                    for dst_node in cfg.graph.successors(src_node):
+                        if dst_node in reachable_nodes:
+                            reachable_edges.add((src_node.addr, dst_node.addr))
+            else:
+                print("Warning: Could not find entry node, using all edges")
+                reachable_edges = all_edges
+            
+            print(f"Dumping edges {reachable_edges}")
+            
+            # Analyze loops
             loop_finder = self.proj.analyses.LoopFinder()
             loops = loop_finder.loops
-            print(f"Found {len(loops)} loops\n")
             for loop in loops:
                 self.found_loops[loop.entry.addr] = loop 
                 print(f"Entry: {loop.entry.addr} | {loop.entry} | {loop.entry_edges} Exit {loop.break_edges} continues {loop.continue_edges} body {loop.body_nodes} graph {loop.graph}  sub-loops {loop.subloops}\n")
+            print(f"Found {len(loops)} loops\n")
 
-        except:
-            print("Error with building and analysing CFG")
-        
+            self.edge_tracker = EdgeTracker(reachable_edges,cfg.graph.nodes(),loops)
+
+        except Exception as e:
+            print(f"Error with building and analysing CFG: {e}")
+            import traceback
+            traceback.print_exc()
+            sys.exit()
         create_graph(cfg)
         try:
             print("\nStarting exploration\n")
@@ -105,6 +150,7 @@ class PathExplorer:
             print(f"  Loop states:     {len(simgr.stashes.get('loop_states', []))}")
             print(f"  Paused states:   {len(simgr.stashes.get('paused_states', []))}")
             print(f"  Errored paths:   {len(simgr.errored)}")
+            print(f"  Current Coverage:  {self.edge_tracker.get_coverage_percentage()}%")
             
             # Collect all finished states
             all_states = (simgr.deadended + simgr.active + 
@@ -127,12 +173,14 @@ class PathExplorer:
 
     def step_thru(self, simgr):
         step_count = 0
+        coverage = 0
         # Manual stepping loop with protections
-        while step_count < self.max_steps and (simgr.active):
+        while step_count < self.max_steps and (simgr.active) and coverage<0.95: #Change coverage metric accordinly to exepctation
             print(f"\nRun time Log {step_count}")
             print(f"  Active paths:\t\t{len(simgr.active)}")
             print(f"  Deadended paths:\t{len(simgr.deadended)}")
             print(f"  Errored paths:\t{len(simgr.errored)}")
+            print(f"  Current Coverage:\t{coverage*100}%")
         
             step_count += 1
             
@@ -141,13 +189,26 @@ class PathExplorer:
                 try:
                     simgr.step()
                 except Exception as e:
-                    print(f"  ⚠ Error during step: {e}")
+                    print(f"  ⚠ Error during step: {e}\n Exiting early")
                     # Move errored states out and continue
-                    continue
+                    sys.exit()
+            #Update edge tracking
+            self._update_edges(simgr)
             #DFS through any loops found
             self._detect_and_explore_loops(simgr)
-        print("End point!!!")
+            coverage = self.edge_tracker.get_coverage_percentage()
+        print(f"End point!!! {self.edge_tracker.edge_coverage}")
         return simgr, step_count
+
+    def _update_edges(self,simgr: angr.SimulationManager )  -> None:
+        """Mark off all current active states current block as visted on the edge graph"""
+        for state in simgr.active[:]:
+            hist = state.history
+            cur_addr =hist.addr
+            prev_addr = hist.parent.addr
+            edge = (prev_addr, cur_addr)
+            if edge in self.edge_tracker.edge_coverage:
+                self.edge_tracker.edge_coverage[edge]+=1
 
     def _detect_and_explore_loops(self, simgr: angr.SimulationManager) -> None:
         """Detect when states enter loops and manage them to avoid redundant exploration"""
@@ -159,7 +220,7 @@ class PathExplorer:
             loop_entered, loop = self._loop_detected(simgr, state)
             if loop_entered:
                 loop_list[loop.entry.addr] = loop
-                print("LOOP DETECTED Going deeper")
+                print(f"Loop detected")
                 # Temporarily stash all other states except the loop-entering state
                 simgr.stash(
                     filter_func=lambda s: s is not state,
@@ -170,32 +231,33 @@ class PathExplorer:
                 # Explore the loop with only the loop-entering state in active
                 graph = PathGraph()
                 self.loop_search(simgr, loop, graph)
-                print(f"Returned from {loop} with state\t{len(simgr.active)}")
+                print(f"Returned from {loop} with {len(simgr.active)} states")
 
-                if len(simgr.active) > 3:
-                    print(f"Compressing states\t\t{len(simgr.active)}")
-                    states_to_remove_set = []
-                    paths = graph.get_paths()
-                    print(f"Paths {paths}")
-                    for state in simgr.active:
-                        addresses = []
-                        hist = state.history
-                        while hist is not None:
-                            if hist.addr is not None:
-                                addresses.append(hist.addr)
-                            hist = hist.parent
-                        addresses.reverse()
-                        id = ''.join(str(x) for x in addresses)
-                        if id not in paths:
-                            states_to_remove_set.append(state)
-                    simgr.stashes['loop'] = [
-                        s for s in simgr.active
-                        if s not in states_to_remove_set
-                    ]  
-                    print(f"Compressed to\t\t{len(simgr.active)}")
+                # if len(simgr.active) > 3:
+                #     print(f"Compressing states\t\t{len(simgr.active)}")
+                #     states_to_remove_set = []
+                #     paths = graph.get_paths()
+                #     print(f"Paths {paths}")
+                #     for state in simgr.active:
+                #         addresses = []
+                #         hist = state.history
+                #         while hist is not None:
+                #             if hist.addr is not None:
+                #                 addresses.append(hist.addr)
+                #             hist = hist.parent
+                #         addresses.reverse()
+                #         id = ''.join(str(x) for x in addresses)
+                #         if id not in paths:
+                #             states_to_remove_set.append(state)
+                #     simgr.stashes['loop'] = [
+                #         s for s in simgr.active
+                #         if s not in states_to_remove_set
+                #     ]  
+                #     print(f"Compressed to\t\t{len(simgr.active)}")
 
-                for state in simgr.stashes['active']:
-                    state.simplify()
+                # for state in simgr.stashes['active']:
+                #     state.simplify()
+
                 # Move states that completed the loop to bag so that they don't re-run through method
                 simgr.stash(
                     filter_func=lambda s: s ,
@@ -207,28 +269,37 @@ class PathExplorer:
         #Move all baged stated to active execution
         simgr.unstash(from_stash="bag", to_stash='active')
 
-    def loop_search(self, simgr, loop = None, graph: PathGraph = None ):
+    def loop_search(self, simgr, loop , graph: PathGraph = None ):
         step_count = 0
         exit_addrs = {edge[1].addr for edge in loop.break_edges} if loop else None
         skip = loop.entry.addr if loop else None
         simgr.stashes["loop"] = []
 
+        #get history to how got to loop for later number crunching
+        hist = simgr.active[0].history
+        path=[]
+        while hist is not None:
+            if hist.addr is not None:
+                path.append(hist.addr)
+            hist = hist.parent
+        hist_len = len(path)
+        print(f"Entry path: {hist_len} {path}")
+        print(f"Loop edges to hit {self.edge_tracker.loop_to_edges[skip]}")
+        print(f"Loop body {loop.body_nodes}")
+        print(f"Loop breaks {loop.break_edges} -> {exit_addrs}")
+        
+        loop_cov = self.edge_tracker.get_loop_coverage(loop)
+        nested_tracker = self.edge_tracker.copy()
+        early_exit = False
+
         # Manual stepping loop with protections
-        while step_count < self.max_steps and (simgr.active):
+        while step_count < self.max_steps and (simgr.active) and not early_exit:
             print(f"\nRun time Log {step_count} Searching Loop {loop}")
             print(f"  Active paths:\t\t{len(simgr.active)}")
             print(f"  Deadended paths:\t{len(simgr.deadended)}")
             print(f"  Errored paths:\t{len(simgr.errored)}")
             print(f"  Loop paths Halted:\t{len(simgr.stashes.get("loop", []))}")
-
-            if len(simgr.active) > 40:
-                print("Too many active states, dropping like its hot")
-                print(f"Depths is {simgr.active[0].history.depth}")
-                excess = simgr.active[40:]
-                simgr.stashes['dropped'] = []
-                simgr.stash(filter_func=lambda s: s in excess, from_stash='active', to_stash='dropped')
-                del simgr.stashes['dropped']
-                gc.collect()
+            print(f"  Loop coverage:\t{loop_cov*100}%")
         
             step_count += 1
             # Step all active states one instruction
@@ -237,7 +308,7 @@ class PathExplorer:
                     simgr.step()
                     for state in simgr.active[:]:
                         if exit_addrs and self._check_loop_exited(state,exit_addrs):
-                            addresses = []
+                            addresses = [state.addr]
                             hist = state.history
                             while hist is not None:
                                 if hist.addr is not None:
@@ -250,36 +321,39 @@ class PathExplorer:
                                 from_stash='active',
                                 to_stash="loop"
                             )
+                            print(f"Recording path {state}")
+                            #analyse loops that have exited to see if they hit loop coverage points
+                            print(f"Full path - {addresses}")
+                            addresses = addresses[hist_len:]
+                            print(f"Sub path - {addresses}")
+                            for prev_addr, cur_addr in zip(addresses, addresses[1:]):
+                                edge = (prev_addr, cur_addr)
+                                if edge in self.edge_tracker.edge_coverage:
+                                    self.edge_tracker.edge_coverage[edge]+=1
+
+                                    nested_tracker.edge_coverage[edge]+=1 #Keep nested track in line with top level
+
+                            #re calc after loops have potentilly exited and update the coverage
+                            loop_cov = self.edge_tracker.get_loop_coverage(loop)
+                            if loop_cov> 0.95:
+                                early_exit = True
 
                 except Exception as e:
                     print(f"  ⚠ Error during step: {e}")
                     sys.exit()
-            if len(simgr.stashes["loop"]) >100:
-                print("mid dfs compression")  
-                states_to_remove_set = []
-                paths = graph.get_paths()
-                for state in simgr.stashes["loop"]:
-                    addresses = []
-                    hist = state.history
-                    while hist is not None:
-                        if hist.addr is not None:
-                            addresses.append(hist.addr)
-                        hist = hist.parent
-                    addresses.reverse()
-                    id = ''.join(str(x) for x in addresses)
-                    if id not in paths:
-                        states_to_remove_set.append(state)
-
-                simgr.stashes['loop'] = [
-                    s for s in simgr.stashes['loop']
-                    if s not in states_to_remove_set
-                ]  
-            self._nested_loop_handle(simgr,skip)
-        print(f"exiting High level loop -{len(simgr.stashes.get("loop", []))}")
+            self._nested_loop_handle(nested_tracker, simgr,skip)
+        #Dump all paths that didn't finish
+        simgr.stashes['dropped'] = []
+        simgr.stash(filter_func=lambda s: s in simgr.active, from_stash='active', to_stash='dropped')
+        del simgr.stashes['dropped']
+        del nested_tracker
+        gc.collect()
+        #Move loop completed paths to active
         simgr.stash(from_stash='loop', to_stash='active')
+        print(f"Returning from loop with {len(simgr.active)} paths")
         return simgr, step_count
     
-    def _nested_loop_handle(self, simgr: angr.SimulationManager, skip: int = 0):
+    def _nested_loop_handle(self,edge_tracker ,simgr: angr.SimulationManager, skip: int = 0):
         """Detect when states enter loops and manage them to avoid redundant exploration"""
         self.stash_counter+=1
         stash = f"stash_{self.stash_counter}" #stash holds active states being checked if entering loop
@@ -287,7 +361,6 @@ class PathExplorer:
         simgr.stashes[stash] = []
         simgr.stashes[bag] = []
         loop_list: Dict[int: any] = {}
-        
 
         for state in simgr.active[:]:
             if state.addr == skip:
@@ -306,8 +379,8 @@ class PathExplorer:
                 )
                 print(f"Exploring Loop {loop} with state {state}")
                 # Explore the loop with only the loop-entering state in active
-                self._nested_loop_search(simgr, loop)
-                print(f"Returned from {loop} with state {len(simgr.active)}")
+                self._nested_loop_search(simgr, loop, edge_tracker)
+                print(f"Returned from {loop} with {len(simgr.active)} states")
                 # Move states that completed the loop to bag so that they don't re-run through method
                 simgr.stash(
                     filter_func=lambda s: s ,
@@ -320,20 +393,42 @@ class PathExplorer:
         simgr.unstash(from_stash=bag, to_stash='active')
         self.stash_counter-=1 #Pop stack counter
 
-    def _nested_loop_search(self, simgr, loop = None ):
+    # stash_track keeps track of edits we are committing back
+    # seen_track tracks edges that have been seen by lower lever however not yet stashed
+    def _nested_loop_search(self, simgr, loop, stash_track ):
         step_count = 0
         exit_addrs = {edge[1].addr for edge in loop.break_edges} if loop else None
         skip = loop.entry.addr if loop else None
-        loop = f"loop_{self.stash_counter}" #bag holds states that have left loop
-        simgr.stashes[loop] = []
+        loop_stash = f"loop_{self.stash_counter}" #bag holds states that have left loop
+        simgr.stashes[loop_stash] = []
+
+        #get history to how got to loop for later number crunching
+        hist = simgr.active[0].history
+        path=[]
+        while hist is not None:
+            if hist.addr is not None:
+                path.append(hist.addr)
+            hist = hist.parent
+        hist_len = len(path)
+        print(f"Entry path: {hist_len} {path}")
+        print(f"Loop edges to hit {[(hex(a), hex(b)) for (a, b) in self.edge_tracker.loop_to_edges[skip]]}")
+        print(f"Loop body {loop.body_nodes}")
+        print(f"Loop breaks {loop.break_edges} -> {exit_addrs}")
+        #Copy over coverage metrics -> Should only actualy update data on leaving Final loop
+        #Need nest loop sub ternam metrics for this case
+        #TODO think about
+        seen_track = stash_track.copy()
+        loop_cov = stash_track.get_loop_coverage(loop)
+        early_exit = False
 
         # Manual stepping loop with protections
-        while step_count < self.max_steps and (simgr.active):
+        while step_count < self.max_steps and (simgr.active) and not early_exit:
             print(f"\nRun time Log {step_count} Searching Loop {loop}")
             print(f"  Active paths:\t\t{len(simgr.active)}")
             print(f"  Deadended paths:\t{len(simgr.deadended)}")
             print(f"  Errored paths:\t{len(simgr.errored)}")
-            print(f"  Loop paths Halted:\t{len(simgr.stashes.get(loop, []))}")
+            print(f"  Loop paths Halted:\t{len(simgr.stashes.get(loop_stash, []))}")
+            print(f"  Nested Loop Cov:\t{loop_cov*100}")
         
             step_count += 1
             # Step all active states one instruction
@@ -342,25 +437,63 @@ class PathExplorer:
                     simgr.step()
                     for state in simgr.active[:]:
                         if exit_addrs and self._check_loop_exited(state,exit_addrs):
+                            addresses = [state.addr]
+                            hist = state.history
+                            while hist is not None:
+                                if hist.addr is not None:
+                                    addresses.append(hist.addr)
+                                hist = hist.parent
+                            addresses.reverse()
+
                             print("Stashing state")
                             simgr.stash(
                                 filter_func=lambda s: s is state,
                                 from_stash='active',
-                                to_stash=loop
+                                to_stash=loop_stash
                             )
+                            print(f"Recording path {state}")
+                            #analyse loops that have exited to see if they hit loop coverage points
+                            print(f"Full path -  {[hex(a) for a in addresses]}")
+                            addresses = addresses[hist_len:]
+                            print(f"Sub path -  {[hex(a) for a in addresses]}")
+                            for prev_addr, cur_addr in zip(addresses, addresses[1:]):
+                                edge = (prev_addr, cur_addr)
+                                if edge in stash_track.edge_coverage:
+                                    stash_track.edge_coverage[edge]+=1
+                                    seen_track.edge_coverage[edge]+=1
+
+                            #re calc after loops have potentilly exited and update the coverage
+                            loop_cov = stash_track.get_loop_coverage(loop)
+                            if loop_cov>= 1:
+                                early_exit = True
+                                print(f"Exiting early dump {len(simgr.active)} paths")
+                                simgr.stashes['dropped'] = []
+                                simgr.stash(filter_func=lambda s: s in simgr.active, from_stash='active', to_stash='dropped')
+                                del simgr.stashes['dropped']
+
                 except Exception as e:
                     print(f"  ⚠ Error during step: {e}")
                     sys.exit()
                 
-            self._nested_loop_handle(simgr,skip)
-        simgr.stash(from_stash=loop, to_stash='active')
+            self._nested_loop_handle(seen_track, simgr,skip)
+        #dump active paths
+
+        simgr.stash(from_stash=loop_stash, to_stash='active')
+        del seen_track
+        gc.collect
+        print(f"\nExiting Loop at {step_count}")
+        print(f"  Active paths:\t\t{len(simgr.active)}")
+        print(f"  Deadended paths:\t{len(simgr.deadended)}")
+        print(f"  Errored paths:\t{len(simgr.errored)}")
+        print(f"  Loop paths Halted:\t{len(simgr.stashes.get(loop_stash, []))}")
+        print(f"  Nested Loop Cov:\t{loop_cov*100}")
         return simgr, step_count
 
     def _loop_detected(self, simgr: angr.SimulationManager, state: angr.SimState) -> tuple[bool,Loop]:
         """Detect if State has entered a loop"""
         addr = state.addr
         flag = addr in self.found_loops
-        loop = self.found_loops.get(addr)      
+        loop = self.found_loops.get(addr) 
         return flag, loop
     
     def _check_loop_exited(self, state: angr.SimState, loop_addrs) -> bool:
@@ -393,6 +526,7 @@ class PathExplorer:
             s for s in simgr.stashes['active']
             if s not in states_to_remove_set
         ]  
+                                       
     
 def create_graph(cfg):
     try:
