@@ -7,15 +7,12 @@ import csv
 import traceback
 from pathlib import Path
 from typing import List, Dict, Optional
-from .extraction import DisassemblyParser, Instruction
-
-
+from asm_parser import ArchBase, Line, RISCVArch, arch_map
 
 class CodePath:
     """Stores a Path taken through the code with branch and coverage analysis"""
     
-    def __init__(self, name: str, path: List[int], trace_data: List[Dict], 
-                 parser: DisassemblyParser ,instructions: Dict[int, Instruction] = None ):
+    def __init__(self, name: str, path: List[int], trace_data: List[Dict], analyzer: TraceAnalyzer):
         self.name = name
         self.path = path
         self.trace_data = trace_data #path taken though code
@@ -24,40 +21,30 @@ class CodePath:
         self.jump_list: Dict[int, List[int]] = {}  
         self.set_list: Dict[int, int] = {}            # PC -> result value
         self.coverage = {}
-        self._extract_coverage_and_branches(instructions, parser)
+        self._extract_coverage_and_branches(analyzer)
     
-    def _extract_coverage_and_branches(self, instructions: Dict[int, Instruction], parser: DisassemblyParser):
+    def _extract_coverage_and_branches(self, analyzer: TraceAnalyzer):
         """
         Extract coverage map and identify branches/sets taken.
         
         Args:
-            instructions: Dictionary mapping PC address to Instruction objects
+            analyzer: TraceAnalyzer instance with parsed instructions and parser
         """
-        if not instructions or len(self.path) < 2:
-            return
-        
-        if not parser:
-            print("Error: Missing DisassemblyParser - not def")
-            return
-        
         for i in range(len(self.path) - 1):
             current_pc = self.path[i]
             next_pc = self.path[i + 1]
-            
-            # Mark coverage
-            if current_pc in instructions:
+        
+            if  analyzer.intr_look_up[current_pc]:
+                # Mark coverage
                 self.coverage[current_pc] = True
-            
-            # Check if instruction is a branch
-            if current_pc in instructions:
-                instr = instructions[current_pc]
-                
-                if instr.mnemonic in parser.arch_config.branch_instructions :
-                    # Branch is taken if next PC is not sequential
-                    branch_taken = (next_pc != current_pc + parser.arch_config.word_size )
+                instr = analyzer.intr_look_up[current_pc]
+    
+                if instr.mnemonic in analyzer.arch.branch_instructions:
+                    # Branch is taken if next PC is not sequential Assuming branch is word size and not longer
+                    branch_taken = (next_pc != current_pc + analyzer.arch.word_size )
                     self.branch_list.setdefault(current_pc, []).append(branch_taken)
                 
-                if instr.mnemonic in parser.arch_config.jump_instructions :
+                if instr.mnemonic in analyzer.arch.jump_instructions:
                     self.jump_list.setdefault(current_pc,[]).append(next_pc)
     
     def __repr__(self):
@@ -70,14 +57,32 @@ class TraceAnalyzer:
     """Analyzes RISC-V execution traces against disassembly"""
 
     def __init__(self, input_dir: str, arch: Optional[str] = None):
+        
         self.input_dir = Path(input_dir)
-        self.parser = DisassemblyParser(arch = arch)
-        self.instructions: Dict[int, Instruction] = {}
-        self.disassembly_file: Optional[Path] = None
+        self.asm_file: Path = None
         self.trace_files: List[Path] = []
+
+        self.find_files()
+
+        self.arch_name = arch.lower()
+        self.arch: ArchBase = self._get_architecture(arch)
+
+        #Store each path taken through the code with branch and coverage analysis
         self.paths: List[CodePath] = []
+         
+        # Parsed components
+        self.all_instructions: List[Line] = []
+        self.intr_look_up: Dict[int:Line] = {}
+        self.code_blocks: List[List[int]] = []
+        self.jumps: List[int] = []
+        self.branches: List[int] = []
+        self.cmps: Dict[str:Line] = {}
+
+        self._parse_file()
+        self.arch.dump_to_file(self.all_instructions)
+        self._split_into_components()
     
-    def find_files(self) -> tuple[Path, List[Path]]:
+    def find_files(self):
         """Find disassembly and trace files in input directory"""
         if not self.input_dir.exists():
             raise FileNotFoundError(f"Input directory not found: {self.input_dir}")
@@ -101,19 +106,74 @@ class TraceAnalyzer:
         
         self.disassembly_file = disassembly_files[0]
         self.trace_files = sorted(trace_files)
+
+    def _get_architecture(self, arch: str) -> ArchBase:
+        """Get the appropriate architecture decoder"""
+        arch_class =  arch_map.get(arch.lower())
+        if not arch_class:
+            raise ValueError(f"Unsupported architecture: {arch}. Supported: {list(arch_map.keys())}")
+        return arch_class()
+
+    def _parse_file(self):
+        """Parse the assembly dump file into instructions"""
+        try:
+            with open(self.targetfile, 'r') as f:
+                lines = f.readlines()
+        except FileNotFoundError:
+            raise FileNotFoundError(f"Target file not found: {self.targetfile}")
         
-        return self.disassembly_file, self.trace_files
+        self.all_instructions = self.arch.parse_dump(lines)
+        for line in self.all_instructions:
+            if line.line_num:
+                self.intr_look_up[line.line_num] = line
     
-    def load_disassembly(self):
-        """Parse the disassembly file and store instructions"""
-        print(f"Loading disassembly: {self.disassembly_file.name}")
-        self.parser.disassembly = self.parser.parse_file(str(self.disassembly_file))
-        self.instructions = self.parser.disassembly.all_instructions
-        print(f"  Loaded {len(self.instructions)} instructions") 
-        if self.instructions:
-            addresses = self.parser.get_address_list()
-            print(f"  Range: 0x{addresses[0]:x} - 0x{addresses[-1]:x}")
-    
+    def _split_into_components(self):
+        """
+        Split instructions into three groups:
+        1. Code blocks (sequential instructions where there is an entrance + exit )
+        2. Jumps (unconditional jumps and calls)
+        3. Conditionals (conditional branches)
+        """
+        if not self.all_instructions:
+            print("No intructions present - Praser failed or blank input")
+            sys.exit()
+        
+        # First pass: identify jumps and conditionals and entract points
+        control_flow_addresses = set()
+        entrances = set() #location of all points where exectution could jump to
+        
+        for instr in self.all_instructions:
+            if self.arch.is_jump(instr) or self.arch.is_branch(instr):
+                control_flow_addresses.add(instr.line_num)
+                entrances.add(self.arch.extract_target_address(instr))
+            if self.arch.is_jump(instr):
+                self.jumps.append(instr.line_num)
+            if self.arch.is_branch(instr):
+                self.branches.append(instr.line_num)
+            if self.arch.is_cmp(instr):
+                comparision = f"{instr.mnemonic} {','.join(instr.operands[:-1])}"
+                self.cmps[comparision] = instr
+        
+        # Second pass: create code blocks
+        # A block ends when we hits a return or jump
+        for start in entrances:
+            first_inst = self.intr_look_up[start]
+            start_index = self.all_instructions.index(first_inst)
+            code_block:List[int] = []
+            for instr in self.all_instructions[start_index:]:
+                if self.arch.is_return(instr) or self.arch.is_jump(instr):
+                    if len(code_block)>0:
+                        self.code_blocks.append(code_block)
+                    break
+                if instr.is_instruction:
+                    code_block.append(instr.line_num)
+        print("Testing new version")
+        print(f"Jump list {self.jumps}")
+        print(f"Branch list {self.branches}")
+        print(f"Cmp list {self.cmps}")
+        print(f"CodeBlock list {self.code_blocks}")
+        print(f"{self.all_instructions}")
+
     def process_trace_file(self, trace_file: Path) -> Optional[CodePath]:
         """
         Process a single trace CSV file.
@@ -132,7 +192,7 @@ class TraceAnalyzer:
         try:
             with open(trace_file, 'r') as file:
                 reader = csv.DictReader(file)
-                pc = self.parser.arch_config.get_pc_trace_id
+                pc = self.arch.pc_trace_id
                 if not reader.fieldnames or pc not in reader.fieldnames:
                     print(f"  ERROR: PC column not found, expected {pc}")
                     return None
@@ -150,8 +210,7 @@ class TraceAnalyzer:
                     print(f"  WARNING: No valid PC values found")
                     return None
                 
-                path_obj = CodePath(trace_file.name.split('.')[0], pc_values, 
-                                   trace_data, self.parser, self.instructions)
+                path_obj = CodePath(trace_file.name.split('.')[0], pc_values, trace_data)
                 
                 print(f"  Entries: {len(pc_values)}")
                 print(f"  Path: 0x{path_obj.path[0]:x} → 0x{path_obj.path[-1]:x}")
@@ -170,60 +229,28 @@ class TraceAnalyzer:
             traceback.print_exc()
             return None
         
-    def dumb_branches(self):
-        """Output a list of unique branch types in assembly"""
+    def cmp_cov(self):
+        """Generate compare/branch code snippets for each branch instruction"""
         # Read the top and bottom templates once, not in every loop
-        top_lines = self.parser.arch_config.get_branch_setup
-        bot_lines = self.parser.arch_config.get_branch_end
-        
-        if not top_lines.strip():
-            raise ValueError("Error: missing branch setup code")
-        if not bot_lines.strip():
-            raise ValueError("Error: missing branch cleanup code")
-        
-        # Loop through all branches
-        for branch, data in self.parser.disassembly.branch_list.items():
-            name = f"branch_{branch.strip().replace(" ","")}"
+        for cmp in self.branches:
+            line:Line = cmp.line_number
+            ops = ",".join(line.operands)
+            name = f"{self.mnemonic}_{ops}"
             with open(f"output/{name}.s", "w") as f:
-                branch_code = self.parser.arch_config.format_branch_code(branch, data)
                 # Write the top template
-                f.write(top_lines)
-                f.write(branch_code)
-                f.write(bot_lines)
+                f.write(self.arch.setup_start)
+                for op in line.operands:
+                    if op in self.arch.registers:
+                        f.write(self.arch.setup_reg.format(reg=op))
+                f.write(f".word 0x{line.encoding} #{name}\n")
+                f.write(self.arch.setup_end)
         
     def run(self):
         """Main execution flow"""
-        # Step 1: Find files
-        try:
-            self.find_files()
-            print(f"Found disassembly: {self.disassembly_file.name}")
-            print(f"Found {len(self.trace_files)} trace file(s):")
-            for tf in self.trace_files:
-                print(f"  - {tf.name}")
-        except (FileNotFoundError, ValueError) as e:
-            print(f"ERROR: {e}")
-            traceback.print_exc()
-            sys.exit(1)
+        #Create compare snippets for each branch instruction
+        self.cmp_cov()
         
-        # Step 2: Load disassembly
-        try:
-            self.load_disassembly()
-            self.dumb_branches()
-        except Exception as e:
-            exc_type, exc_obj, tb = sys.exc_info()
-            line_number = tb.tb_lineno
-            file_name = tb.tb_frame.f_code.co_filename
-            print(f"ERROR in {file_name}, line {line_number}: {e}")
-            sys.exit(1)
-        
-        # Step 3: Process traces
-
-        # Step 3a - Create a path which is just a copy/unmoddified version the orginal code
-        path_obj = CodePath("orignal", [], [], self.parser, self.instructions)
-        if path_obj is not None:
-            self.paths.append(path_obj)
-
-        # Step 3b - for each trace create a path
+        # Process traces
         try:
             for trace_file in self.trace_files:
                 path_obj = self.process_trace_file(trace_file)

@@ -275,17 +275,18 @@ class RISCVArch(ArchBase):
     # Code-gen snippets
     # ------------------------------------------------------------------
 
-    @property
-    def true_branch(self) -> str:
-        return "beq  x0,x0,"
+    
+    def set_true_branch(self,line: Line) :
+        line.mnemonic = 'beq'
+        line.operands = ['x0', 'x0', 'path_cntrl']
+    
+    def set_false_branch(self,line: Line) :
+        line.mnemonic = 'bne'
+        line.operands = ['x0', 'x0', 'path_cntrl']
 
-    @property
-    def false_branch(self) -> str:
-        return "bne  x0,x0,"
-
-    @property
-    def tramp_jmp(self) -> str:
-        return "j path_cntrl"
+    def set_tramp_jmp(self,line: Line) :
+        line.mnemonic = 'j'
+        line.operands = ['path_cntrl']
 
     # ------------------------------------------------------------------
     @property
@@ -408,6 +409,39 @@ getchar_uart:
 \tlui\ta5,0x40000
 \tlw\ta0,0(a5)
 \tret
+"""
+
+    @property
+    def setup_tramp(self) -> str:
+        return """\
+.section .inj, "ax"     # executable, alloc
+.global path_cntrl
+path_cntrl:
+addi  sp, sp, -12       # allocate stack frame (multiple of 4)
+    sw    t1, 8(sp)
+    sw    t2, 4(sp)
+
+    la    t1, counter       # t1 <- address of counter
+    lw    t6, 0(t1)         # t6 <- counter
+    addi  t2, t6, 1         # t6 <- t6 + 1
+    sw    t2, 0(t1)         # store updated counter back
+
+    slli  t6, t6, 2         # index * 4 (word size)
+    la    t1, jump_table    # base address of table
+    add   t1, t1, t6        # t1 <- &jump_table[index]
+    lw    t6, 0(t1)         # t6 <- target_address (t6 now holds the jump target)
+
+    lw    t2, 4(sp)
+    lw    t1, 8(sp)
+
+    addi  sp, sp, 12        # deallocate stack frame
+    jalr  x0, 0(t6)
+
+    .section .inj_path, "aw"      # make data allocatable, writable (may need exec+write for some setups)
+counter:
+    .word 0x00000000
+
+jump_table:
 """
 
     # ------------------------------------------------------------------

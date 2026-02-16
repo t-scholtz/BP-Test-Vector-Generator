@@ -5,8 +5,9 @@ Orchestrates the analysis workflow
 import sys
 import os
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, PROJECT_ROOT)
 # Add project root to Python path
 sys.path.insert(0, PROJECT_ROOT)
 
@@ -22,18 +23,14 @@ def main():
     os.system("rm -rf output/*")
     input_dir = sys.argv[1]
     arch = sys.argv[2]
-    
+
     try:
         analyzer = TraceAnalyzer(input_dir, arch)
         analyzer.run()
-
-
-        
         gen_mutants(analyzer=analyzer)
     except Exception as e:
         print(f"Fatal error: {e}")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

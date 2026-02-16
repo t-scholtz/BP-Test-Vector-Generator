@@ -6,11 +6,10 @@ sys.path.insert(0, PROJECT_ROOT)
 
 from scripts.analyzer import Analyzer
 
-
 def main():
     if len(sys.argv) < 3:
         print("Usage: python run.py <input file name> <ARCH>")
-        print("Example: python run.py input/Mult msp430")
+        print("Example: python run.py input/Mult/asm.s msp430")
         sys.exit(1)
     
     os.system("rm -rf output/*")
@@ -19,9 +18,6 @@ def main():
     
     try:
         analyzer = Analyzer(input_file, arch)
-    
-        # Print summary
-        #analyzer.print_summary()
         analyzer.generate_vectors()
             
         # Export for processor generatio

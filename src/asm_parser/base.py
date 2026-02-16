@@ -287,7 +287,7 @@ class ArchBase(ABC):
 
     @property
     def pc_trace_id(self) -> str:
-        """Label used to identify the PC counter in execution traces."""
+        """Trace PC counter line name"""
         return "PC"
 
     @abstractmethod

@@ -2,8 +2,10 @@
 set -e  # Exit immediately if a command fails
 set -u  # Treat unset variables as an error
 
+#Not sure if thie will work - -ffixed-t6" reserve t6 for tramp
+
 # Compiler flags
-CFLAGS="-nostartfiles -nostdlib -ffreestanding -march=rv32im -mabi=ilp32 -O0"
+CFLAGS="-nostartfiles -nostdlib -ffreestanding -march=rv32im -mabi=ilp32 -O1 -ffixed-t6""
 
 # Directories
 INPUT_DIR="input"
