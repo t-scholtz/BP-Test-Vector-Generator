@@ -1,0 +1,103 @@
+.section .text
+.globl _start
+
+_start:
+.word 00060137
+.word 00010113
+.word 134000ef
+.word 0040006f
+_exit:
+.word 00100073
+.word 0000006f
+sort_array:
+.word 00100793
+.word 06b7d263
+.word 00450813
+.word 00259593
+.word 00b50333
+.word 00000893
+.word fff00593
+.word 0200006f
+.word 00170713
+.word 00271713
+.word 00e50733
+.word 00c72023
+.word 00188893
+.word 00480813
+.word 02680863
+.word 00082603
+.word 00088713
+.word 00080793
+.word fc08cce3
+.word ffc7a683
+.word fcd658e3
+.word 00d7a023
+.word fff70713
+.word ffc78793
+.word feb716e3
+.word fbdff06f
+.word 00008067
+binary_search:
+.word 00050713
+.word 00b65a63
+.word fff00513
+.word 00008067
+.word fff50613
+.word 02b64a63
+.word 40b607b3
+.word 01f7d513
+.word 00f50533
+.word 40155513
+.word 00b50533
+.word 00251793
+.word 00f707b3
+.word 0007a783
+.word fcd78ae3
+.word fcd7dae3
+.word 00150593
+.word fd1ff06f
+.word fff00513
+.word 00008067
+benchmark_main:
+.word fe010113
+.word 00112e23
+.word 00812c23
+.word 00912a23
+.word 00010413
+.word 01010493
+.word 06c000ef
+.word 00a42023
+.word 00440413
+.word fe941ae3
+.word 00400593
+.word 00010513
+.word f15ff0ef
+.word 050000ef
+.word 00050693
+.word 00300613
+.word 00000593
+.word 00010513
+.word f69ff0ef
+.word 044000ef
+.word 00000513
+.word 01c12083
+.word 01812403
+.word 01412483
+.word 02010113
+.word 00008067
+main:
+.word ff010113
+.word 00112623
+.word f91ff0ef
+.word 00000513
+.word 00c12083
+.word 01010113
+.word 00008067
+getchar_uart:
+.word 400007b7
+.word 0007a503
+.word 00008067
+putchar_uart:
+.word 400007b7
+.word 00a7a223
+.word 00008067

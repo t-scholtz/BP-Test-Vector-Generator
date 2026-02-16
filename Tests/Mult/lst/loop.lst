@@ -1,0 +1,56 @@
+
+./build/programs/loop/loop.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00060137          	lui	x2,0x60
+   4:	00010113          	mv	x2,x2
+   8:	060000ef          	jal	68 <main>
+   c:	0040006f          	j	10 <_exit>
+
+00000010 <_exit>:
+  10:	00100073          	ebreak
+  14:	0000006f          	j	14 <_exit+0x4>
+
+00000018 <benchmark_main>:
+  18:	ff010113          	addi	x2,x2,-16 # 5fff0 <__heap_start+0x1fff0>
+  1c:	00112623          	sw	x1,12(x2)
+  20:	00912223          	sw	x9,4(x2)
+  24:	060000ef          	jal	84 <getchar_uart>
+  28:	00050493          	mv	x9,x10
+  2c:	00500793          	li	x15,5
+  30:	00a7d463          	bge	x15,x10,38 <benchmark_main+0x20>
+  34:	00500493          	li	x9,5
+  38:	02a05063          	blez	x10,58 <benchmark_main+0x40>
+  3c:	00812423          	sw	x8,8(x2)
+  40:	00000413          	li	x8,0
+  44:	00040513          	mv	x10,x8
+  48:	048000ef          	jal	90 <putchar_uart>
+  4c:	00140413          	addi	x8,x8,1
+  50:	fe944ae3          	blt	x8,x9,44 <benchmark_main+0x2c>
+  54:	00812403          	lw	x8,8(x2)
+  58:	00c12083          	lw	x1,12(x2)
+  5c:	00412483          	lw	x9,4(x2)
+  60:	01010113          	addi	x2,x2,16
+  64:	00008067          	ret
+
+00000068 <main>:
+  68:	ff010113          	addi	x2,x2,-16
+  6c:	00112623          	sw	x1,12(x2)
+  70:	fa9ff0ef          	jal	18 <benchmark_main>
+  74:	00000513          	li	x10,0
+  78:	00c12083          	lw	x1,12(x2)
+  7c:	01010113          	addi	x2,x2,16
+  80:	00008067          	ret
+
+00000084 <getchar_uart>:
+  84:	400007b7          	lui	x15,0x40000
+  88:	0007a503          	lw	x10,0(x15) # 40000000 <IO_BASE>
+  8c:	00008067          	ret
+
+00000090 <putchar_uart>:
+  90:	400007b7          	lui	x15,0x40000
+  94:	00a7a223          	sw	x10,4(x15) # 40000004 <IO_BASE+0x4>
+  98:	00008067          	ret

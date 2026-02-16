@@ -1,0 +1,17 @@
+.section .text
+.globl _start
+
+_start:
+	jal	getchar_uart
+	mv	ra, a0
+	jalr	x0, ra, 0
+	j	_exit
+
+_exit:
+	ebreak
+	j	_exit
+
+getchar_uart:
+	lui	a5,0x40000
+	lw	a0,0(a5)
+	ret
