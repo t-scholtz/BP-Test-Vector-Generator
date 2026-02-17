@@ -274,7 +274,6 @@ class RISCVArch(ArchBase):
     # ------------------------------------------------------------------
     # Code-gen snippets
     # ------------------------------------------------------------------
-
     
     def set_true_branch(self,line: Line) :
         line.mnemonic = 'beq'
@@ -284,7 +283,7 @@ class RISCVArch(ArchBase):
         line.mnemonic = 'bne'
         line.operands = ['x0', 'x0', 'path_cntrl']
 
-    def set_tramp_jmp(self,line: Line) :
+    def set_tramp_jump(self,line: Line) :
         line.mnemonic = 'j'
         line.operands = ['path_cntrl']
 
@@ -450,17 +449,10 @@ jump_table:
         """Emit a move from a0 (getchar result) into *reg*."""
         return f"mv\t{reg},a0"
 
-    def format_branch_code(self, branch_hex: str, data: List[str]) -> str:
-        """
-        Emit register setup + raw branch word for a patched conditional branch.
-
-        *data* layout: [mnemonic, rs1 [, rs2]]
-        """
-        out = f"\tmv {data[1]}, a0\n"
-        if len(data) > 2:
-            out += f"\tmv {data[2]}, a0\n"
-        out += f"\t.word 0x{branch_hex}\n"
-        return out
+    def format_pc_to_mem(self, mem: int) -> str:
+        """Take mem like "c4" and format it as a .word directive with proper padding."""
+        return f".word 0x{mem:08x}"
+    
 
 
 # ---------------------------------------------------------------------------

@@ -164,11 +164,11 @@ class ArchBase(ABC):
                     current_label = parsed.label
         return lines
     
-    def dump_to_file(self, lines: List[Line],file:str = "asm.s",) :
+    def dump_to_file(self, lines: List[Line],file:str = "output/asm.s",) :
         """
         Covnert a list of Lines into the raw text code - formatted to be compilable
         """
-        with open(f"output/{file}", 'w') as f:
+        with open(file, 'w') as f:
             for line in lines:
                 f.write(self.gen_line(line)+'\n')
         return lines
@@ -216,19 +216,16 @@ class ArchBase(ABC):
     # Code-gen snippets (test harness / instrumentation)
     # ------------------------------------------------------------------
 
-    @property
     @abstractmethod
-    def true_branch(self) -> str:
+    def set_true_branch(self,line: Line) :
         """Assembly snippet for an unconditionally-taken branch (with destination placeholder)."""
 
-    @property
     @abstractmethod
-    def false_branch(self) -> str:
+    def set_false_branch(self,line: Line) :
         """Assembly snippet for a never-taken branch (with destination placeholder)."""
-
-    @property
+    
     @abstractmethod
-    def tramp_jmp(self) -> str:
+    def set_tramp_jump(self,line: Line) -> str:
         """Jump instruction that redirects to the path-control trampoline."""
 
     @property
