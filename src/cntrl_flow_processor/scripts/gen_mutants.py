@@ -30,7 +30,7 @@ def gen_mutant(filename:str ,path : CodePath, analyzer: TraceAnalyzer  ):
     # f.write("\t.word 0\n"*16)
 
     instructions = copy.deepcopy(analyzer.all_instructions)
-    local_lookup = {line.address: line for line in instructions}
+    local_lookup = {int(line.address, 16): line for line in instructions if line.address is not None}
 
     for addr in sorted(analyzer.intr_look_up.keys()):
         inst = analyzer.intr_look_up[addr]
@@ -46,33 +46,19 @@ def gen_mutant(filename:str ,path : CodePath, analyzer: TraceAnalyzer  ):
             else:
                 left_over.add(addr)
                 analyzer.arch.set_tramp_jump(local_lookup[addr])
-        # Check for Reg Jmp overwrite TODO Laer
-        # elif addr in path.jump_list:
-        #     if len(path.jump_list[addr]) == 1:
-        #         if 'jr' == inst.mnemonic:
-        #             f.write(f"\tj {path.jump_list[addr][0]} #replaced with const jmp\n") # DOTO double check this
-        #         elif 'jalr' == inst.mnemonic:
-        #             f.write(f"\tjal {inst.operands[0]}, {path.jump_list[addr][0]} #replaced with const jmp\n") # TODO double check this
-        #         else:
-        #             print("PROBLEM _ NEND TP HANDLE ")
-        #             f.write(f"\t{inst.full_instruction}\n")
-        #     else:
-        #         print("PROBLEM!!")
-        #         print(f"{addr} - {path.jump_list[addr]}")
-
+        # TODO - Check for jump overwrite - case of Jump register eg JR
     # Write instructions to file
     analyzer.arch.dump_to_file( instructions, filename)
     #If there are any left over branches that we couldn't resolve, we need to create trampolines for them
     tramp = []
-    for line in path.trace_data:
-        if line in left_over:
-            tramp.append(line)
+    for pc in path.path:
+        if pc in left_over:
+            tramp.append(pc)
     #append traompolines to end of file
     with open(filename, 'a') as f:
-        f.write(analyzer.arch.gen_tramp_jmp)
-        
-        
-
+        f.write(analyzer.arch.setup_tramp)
+        for line in tramp:
+            f.write(f"\t{analyzer.arch.format_pc_to_mem(line)}\n")
 
 def gen_mutants( output_folder: str = "output",analyzer: TraceAnalyzer = None,):
         for path in analyzer.paths:

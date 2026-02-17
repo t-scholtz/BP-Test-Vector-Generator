@@ -33,7 +33,6 @@ class CodePath:
         for i in range(len(self.path) - 1):
             current_pc = self.path[i]
             next_pc = self.path[i + 1]
-        
             if  analyzer.intr_look_up[current_pc]:
                 # Mark coverage
                 self.coverage[current_pc] = True
@@ -59,7 +58,7 @@ class TraceAnalyzer:
     def __init__(self, input_dir: str, arch: Optional[str] = None):
         
         self.input_dir = Path(input_dir)
-        self.asm_file: Path = None
+        self.targetfile: Path = None
         self.trace_files: List[Path] = []
 
         self.find_files()
@@ -79,7 +78,7 @@ class TraceAnalyzer:
         self.cmps: Dict[str:Line] = {}
 
         self._parse_file()
-        self.arch.dump_to_file(self.all_instructions)
+        self.arch.dump_to_file(self.all_instructions,f"output/{self.targetfile.name}")
         self._split_into_components()
     
     def find_files(self):
@@ -93,18 +92,18 @@ class TraceAnalyzer:
         for file in self.input_dir.iterdir():
             if file.is_file():
                 if file.suffix == '.s':
-                    disassembly_files.append(file)
+                    #Should not be multiple .s files
+                    self.targetfile = file
                 elif file.suffix == '.csv':
                     trace_files.append(file)
         
-        if not disassembly_files:
+        if not self.targetfile:
             raise FileNotFoundError(f"No .s disassembly file found in {self.input_dir}")
         if len(disassembly_files) > 1:
             raise ValueError(f"Multiple .s files found. Expected exactly one.")
         if not trace_files:
             raise FileNotFoundError(f"No .csv trace files found in {self.input_dir}")
-        
-        self.disassembly_file = disassembly_files[0]
+
         self.trace_files = sorted(trace_files)
 
     def _get_architecture(self, arch: str) -> ArchBase:
@@ -124,7 +123,7 @@ class TraceAnalyzer:
         
         self.all_instructions = self.arch.parse_dump(lines)
         for line in self.all_instructions:
-            if line.line_num:
+            if line.line_num is not None:
                 self.intr_look_up[line.line_num] = line
     
     def _split_into_components(self):
@@ -167,12 +166,6 @@ class TraceAnalyzer:
                     break
                 if instr.is_instruction:
                     code_block.append(instr.line_num)
-        print("Testing new version")
-        print(f"Jump list {self.jumps}")
-        print(f"Branch list {self.branches}")
-        print(f"Cmp list {self.cmps}")
-        print(f"CodeBlock list {self.code_blocks}")
-        print(f"{self.all_instructions}")
 
     def process_trace_file(self, trace_file: Path) -> Optional[CodePath]:
         """
@@ -210,13 +203,13 @@ class TraceAnalyzer:
                     print(f"  WARNING: No valid PC values found")
                     return None
                 
-                path_obj = CodePath(trace_file.name.split('.')[0], pc_values, trace_data)
+                path_obj = CodePath(trace_file.name.split('.')[0], pc_values, trace_data,self)
                 
                 print(f"  Entries: {len(pc_values)}")
                 print(f"  Path: 0x{path_obj.path[0]:x} → 0x{path_obj.path[-1]:x}")
-                coverage_pct = (len(path_obj.coverage) / len(self.instructions) * 100 
-                               if self.instructions else 0)
-                print(f"  Coverage: {len(path_obj.coverage)}/{len(self.instructions)} ({coverage_pct:.1f}%)")
+                coverage_pct = (len(path_obj.coverage) / len(self.all_instructions) * 100 
+                               if self.all_instructions else 0)
+                print(f"  Coverage: {len(path_obj.coverage)}/{len(self.all_instructions)} ({coverage_pct:.1f}%)")
                 print(f"  Branches: {len(path_obj.branch_list)}")
                 print(f"  Reg umps: {len(path_obj.jump_list)}")
                 return path_obj
@@ -233,16 +226,16 @@ class TraceAnalyzer:
         """Generate compare/branch code snippets for each branch instruction"""
         # Read the top and bottom templates once, not in every loop
         for cmp in self.branches:
-            line:Line = cmp.line_number
+            line:Line = self.intr_look_up[cmp]
             ops = ",".join(line.operands)
-            name = f"{self.mnemonic}_{ops}"
+            name = f"{line.mnemonic}_{ops}"
             with open(f"output/{name}.s", "w") as f:
                 # Write the top template
                 f.write(self.arch.setup_start)
                 for op in line.operands:
-                    if op in self.arch.registers:
-                        f.write(self.arch.setup_reg.format(reg=op))
-                f.write(f".word 0x{line.encoding} #{name}\n")
+                    if op in self.arch.register_list:
+                        f.write('\t'+self.arch.set_reg_to_input(op)+"\n")
+                f.write(f"\t.word 0x{line.encoding} #{name}\n")
                 f.write(self.arch.setup_end)
         
     def run(self):
