@@ -37,7 +37,7 @@ codeblock:
 nop
 nop
 nop
-.word fff70713
-.word ffc78793
+	.word 0xfff70713
+	.word 0xffc78793
 nop
 	j _exit

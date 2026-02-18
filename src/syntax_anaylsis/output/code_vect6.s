@@ -17,10 +17,9 @@ _exit:
 	j	_exit
 
 main:
+mv	a6,a0
+mv	a7,a0
 mv	a1,a0
-mv	a4,a0
-mv	a2,a0
-mv	a3,a0
 	j codeblock
 	nop
 	nop
@@ -30,33 +29,15 @@ mv	a3,a0
 	nop
 	nop
 	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-	nop
 codeblock:
-.word 40b607b3
-.word 01f7d513
-.word 00f50533
-.word 40155513
-.word 00b50533
-.word 00251793
-.word 00f707b3
+nop
+	.word 0x00088713
+	.word 0x00080793
 nop
 nop
 nop
-.word 00150593
+nop
+	.word 0xfff70713
+	.word 0xffc78793
+nop
 	j _exit

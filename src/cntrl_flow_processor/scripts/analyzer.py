@@ -2,6 +2,7 @@
 RISC-V Trace Analysis Module
 Processes disassembly files and trace CSV files for execution analysis
 """
+from __future__ import annotations
 import sys
 import csv
 import traceback

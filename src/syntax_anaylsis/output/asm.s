@@ -1,0 +1,82 @@
+.section .text
+.globl _start
+
+_start:
+	.word 0x00060137
+	.word 0x00010113
+	.word 0x0e4000ef
+	.word 0x0040006f
+_exit:
+	.word 0x00100073
+	.word 0x0000006f
+insertionSort:
+	.word 0x00100793
+	.word 0x06b7d263
+	.word 0x00450813
+	.word 0x00259593
+	.word 0x00b50333
+	.word 0x00000893
+	.word 0xfff00593
+	.word 0x0200006f
+	.word 0x00170713
+	.word 0x00271713
+	.word 0x00e50733
+	.word 0x00c72023
+	.word 0x00188893
+	.word 0x00480813
+	.word 0x02680863
+	.word 0x00082603
+	.word 0x00088713
+	.word 0x00080793
+	.word 0xfc08cce3
+	.word 0xffc7a683
+	.word 0xfcd658e3
+	.word 0x00d7a023
+	.word 0xfff70713
+	.word 0xffc78793
+	.word 0xfeb716e3
+	.word 0xfbdff06f
+	.word 0x00008067
+benchmark_main:
+	.word 0xfe010113
+	.word 0x00112e23
+	.word 0x00812c23
+	.word 0x00912a23
+	.word 0x01212823
+	.word 0x00010413
+	.word 0x01010913
+	.word 0x00040493
+	.word 0x064000ef
+	.word 0x00a4a023
+	.word 0x00448493
+	.word 0xff249ae3
+	.word 0x00400593
+	.word 0x00010513
+	.word 0xf5dff0ef
+	.word 0x00042503
+	.word 0x050000ef
+	.word 0x00440413
+	.word 0xff241ae3
+	.word 0x00000513
+	.word 0x01c12083
+	.word 0x01812403
+	.word 0x01412483
+	.word 0x01012903
+	.word 0x02010113
+	.word 0x00008067
+main:
+	.word 0xff010113
+	.word 0x00112623
+	.word 0xf91ff0ef
+	.word 0x00000513
+	.word 0x00c12083
+	.word 0x01010113
+	.word 0x00008067
+getchar_uart:
+	.word 0x400007b7
+	.word 0x0007a503
+	.word 0x00008067
+putchar_uart:
+	.word 0x400007b7
+	.word 0x00a7a223
+	.word 0x00008067

@@ -94,12 +94,10 @@ class Analyzer:
                     break
                 if instr.is_instruction:
                     code_block.append(instr.line_num)
-        print("Testing new version")
         print(f"Jump list {self.jumps}")
         print(f"Branch list {self.branches}")
         print(f"Cmp list {self.cmps}")
         print(f"CodeBlock list {self.code_blocks}")
-        print(f"{self.all_instructions}")
         
     def get_summary(self) -> Dict:
         """Get a summary of the analysis"""
@@ -162,7 +160,7 @@ class Analyzer:
             return
         for instr in block:
             line: Line = self.intr_look_up[instr]
-            if line.operands[0] in self.arch.register_list:
+            if line.operands and line.operands[0] in self.arch.register_list:
                 if line.operands[0] not in ops_to_def:
                     ops_def.add(line.operands[0])
                 
@@ -231,7 +229,7 @@ class Analyzer:
                     wait_dest = False
                 else:
                     f.write('nop\n')
-                pc+=4
+                pc+=self.arch.word_size
 
     def __gen_cmp(self, branch:str, line: Line, file: str):
         outfile = f"output/{file}.s"
@@ -254,26 +252,30 @@ class Analyzer:
         line = self.intr_look_up[jmp]
         j = line.mnemonic
         dis = int(line.operands[-1],16)
-
-        if (target<self.arch.setup_start_len and dis < self.arch.setup_start_len):
+        print(f" {target} {dis}")
+        if (target<20 or dis < 24):
+            print("skipped")
             return
         with open(outfile, "w") as f:
             f.write(".section .text\n.globl _start\n\n")
             f.write("_start:\n")
-            f.write(f"j 0x{target:x}\n")
-            f.write('nop\n')
+            f.write(f"{j} L1 #0x{target:x}\n")
             f.write('_exit:\n')
             f.write('ebreak\n')
             f.write('j 0x14\n')
-            pc = 24
+            pc = 12
             wait_target = True
             wait_dest = True
             while ((wait_target or wait_dest) and pc < 700):
                 if( pc == target):
-                    f.write(f"{j} 0x{dis:x}\n")
+                    f.write("L1:\n")
+                    f.write(f"jal L2 #0x{dis:x}\n")
+                    f.write("j _exit\n")
+                    pc+=self.arch.word_size
                     wait_target = False
                 elif( pc == dis):
-                    f.write("j _exit\n")
+                    f.write("L2:\n")
+                    f.write("ret\n")
                     wait_dest = False
                 else:
                     f.write('nop\n')
@@ -282,8 +284,8 @@ class Analyzer:
     def __gen_coverage(self):
         with open("output/write.s", "w") as f:
             f.write(self.arch.io_test)
-        with open("output/ret.s", "w") as f:
-            f.write(self.arch.ret_test)
+        # with open("output/ret.s", "w") as f:
+        #     f.write(self.arch.ret_test)
         with open("output/lwsw.s", "w") as f:
             f.write(self.arch.lwsw_test)
             

@@ -2,7 +2,7 @@
 .globl _start
 
 _start:
-j 0x98
+j 0xcc
 nop
 _exit:
 ebreak
@@ -39,9 +39,6 @@ nop
 nop
 nop
 nop
-beq zero,zero,L1
-nop
-nop
 nop
 nop
 nop
@@ -54,3 +51,6 @@ nop
 nop
 L1:
 j _exit
+nop
+nop
+beq zero,zero,L1

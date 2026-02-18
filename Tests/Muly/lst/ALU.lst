@@ -1,0 +1,102 @@
+
+./build/programs/ALU/ALU.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00060137          	lui	x2,0x60
+   4:	00010113          	mv	x2,x2
+   8:	118000ef          	jal	120 <main>
+   c:	0040006f          	j	10 <_exit>
+
+00000010 <_exit>:
+  10:	00100073          	ebreak
+  14:	0000006f          	j	14 <_exit+0x4>
+
+00000018 <benchmark_main>:
+  18:	fe010113          	addi	x2,x2,-32 # 5ffe0 <__heap_start+0x1ffe0>
+  1c:	00112e23          	sw	x1,28(x2)
+  20:	00812c23          	sw	x8,24(x2)
+  24:	00912a23          	sw	x9,20(x2)
+  28:	01212823          	sw	x18,16(x2)
+  2c:	01312623          	sw	x19,12(x2)
+  30:	10c000ef          	jal	13c <getchar_uart>
+  34:	00050413          	mv	x8,x10
+  38:	104000ef          	jal	13c <getchar_uart>
+  3c:	00050493          	mv	x9,x10
+  40:	00a40933          	add	x18,x8,x10
+  44:	00090513          	mv	x10,x18
+  48:	100000ef          	jal	148 <putchar_uart>
+  4c:	40940533          	sub	x10,x8,x9
+  50:	0f8000ef          	jal	148 <putchar_uart>
+  54:	02940533          	mul	x10,x8,x9
+  58:	0f0000ef          	jal	148 <putchar_uart>
+  5c:	02944533          	div	x10,x8,x9
+  60:	0e8000ef          	jal	148 <putchar_uart>
+  64:	02946533          	rem	x10,x8,x9
+  68:	0e0000ef          	jal	148 <putchar_uart>
+  6c:	00947533          	and	x10,x8,x9
+  70:	0d8000ef          	jal	148 <putchar_uart>
+  74:	009469b3          	or	x19,x8,x9
+  78:	00098513          	mv	x10,x19
+  7c:	0cc000ef          	jal	148 <putchar_uart>
+  80:	00944533          	xor	x10,x8,x9
+  84:	0c4000ef          	jal	148 <putchar_uart>
+  88:	fff44513          	not	x10,x8
+  8c:	0bc000ef          	jal	148 <putchar_uart>
+  90:	fff4c513          	not	x10,x9
+  94:	0b4000ef          	jal	148 <putchar_uart>
+  98:	00241513          	slli	x10,x8,0x2
+  9c:	0ac000ef          	jal	148 <putchar_uart>
+  a0:	4024d513          	srai	x10,x9,0x2
+  a4:	0a4000ef          	jal	148 <putchar_uart>
+  a8:	40800533          	neg	x10,x8
+  ac:	09c000ef          	jal	148 <putchar_uart>
+  b0:	00048513          	mv	x10,x9
+  b4:	094000ef          	jal	148 <putchar_uart>
+  b8:	00090513          	mv	x10,x18
+  bc:	08c000ef          	jal	148 <putchar_uart>
+  c0:	fff90913          	addi	x18,x18,-1
+  c4:	00090513          	mv	x10,x18
+  c8:	080000ef          	jal	148 <putchar_uart>
+  cc:	00191913          	slli	x18,x18,0x1
+  d0:	00090513          	mv	x10,x18
+  d4:	074000ef          	jal	148 <putchar_uart>
+  d8:	40195513          	srai	x10,x18,0x1
+  dc:	06c000ef          	jal	148 <putchar_uart>
+  e0:	00040513          	mv	x10,x8
+  e4:	00040463          	beqz	x8,ec <benchmark_main+0xd4>
+  e8:	00903533          	snez	x10,x9
+  ec:	05c000ef          	jal	148 <putchar_uart>
+  f0:	01303533          	snez	x10,x19
+  f4:	054000ef          	jal	148 <putchar_uart>
+  f8:	00143513          	seqz	x10,x8
+  fc:	04c000ef          	jal	148 <putchar_uart>
+ 100:	00000513          	li	x10,0
+ 104:	01c12083          	lw	x1,28(x2)
+ 108:	01812403          	lw	x8,24(x2)
+ 10c:	01412483          	lw	x9,20(x2)
+ 110:	01012903          	lw	x18,16(x2)
+ 114:	00c12983          	lw	x19,12(x2)
+ 118:	02010113          	addi	x2,x2,32
+ 11c:	00008067          	ret
+
+00000120 <main>:
+ 120:	ff010113          	addi	x2,x2,-16
+ 124:	00112623          	sw	x1,12(x2)
+ 128:	ef1ff0ef          	jal	18 <benchmark_main>
+ 12c:	00000513          	li	x10,0
+ 130:	00c12083          	lw	x1,12(x2)
+ 134:	01010113          	addi	x2,x2,16
+ 138:	00008067          	ret
+
+0000013c <getchar_uart>:
+ 13c:	400007b7          	lui	x15,0x40000
+ 140:	0007a503          	lw	x10,0(x15) # 40000000 <IO_BASE>
+ 144:	00008067          	ret
+
+00000148 <putchar_uart>:
+ 148:	400007b7          	lui	x15,0x40000
+ 14c:	00a7a223          	sw	x10,4(x15) # 40000004 <IO_BASE+0x4>
+ 150:	00008067          	ret

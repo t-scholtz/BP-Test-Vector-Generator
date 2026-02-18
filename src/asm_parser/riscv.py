@@ -178,11 +178,13 @@ class RISCVArch(ArchBase):
                 or mnemonic in self.jump_instructions
                 or mnemonic in self.return_instructions
             )
-
+            label=None
             for i, op in enumerate(operands):
                 # Strip label annotations: "70 <getchar_uart>" -> "70"
                 if "<" in op:
-                    op = op.split("<")[0].strip()
+                    op,label = op.split("<")
+                    op=op.strip()
+                    label = label.split(">")[0].strip()
                 # Strip inline comments: "addr # comment" -> "addr"
                 if "#" in op:
                     op = op.split("#")[0].strip()
@@ -204,6 +206,7 @@ class RISCVArch(ArchBase):
                 mnemonic=mnemonic,
                 operands=operands,
                 parent_label=parent_label,
+                target= label,
             )
 
         # 5. Data-only  e.g.  "  40:  08 00  "
@@ -226,6 +229,9 @@ class RISCVArch(ArchBase):
 
         if line.kind == "label":
             return f"{line.label}:"
+        if line.kind == "modified":
+            ops = ", ".join(line.operands)
+            return f"\t{line.mnemonic} {ops}"
         if line.kind == "instruction":
             return f"\t.word 0x{line.encoding}"
         
@@ -277,16 +283,18 @@ class RISCVArch(ArchBase):
     
     def set_true_branch(self,line: Line) :
         line.mnemonic = 'beq'
-        line.operands = ['x0', 'x0', 'path_cntrl']
+        line.operands = ['x0', 'x0', line.target]
+        line.kind = "modified"
     
     def set_false_branch(self,line: Line) :
         line.mnemonic = 'bne'
-        line.operands = ['x0', 'x0', 'path_cntrl']
+        line.operands = ['x0', 'x0',line.target]
+        line.kind = "modified"
 
     def set_tramp_jump(self,line: Line) :
         line.mnemonic = 'j'
         line.operands = ['path_cntrl']
-
+        line.kind = "modified"
     # ------------------------------------------------------------------
     @property
     def setup_start_len(self) -> int:
@@ -389,14 +397,22 @@ _start:
 \tli\tsp, 0x00000
 \tsw\ta0, 0(sp)
 \tlw\ta0, 0(sp)
-\tli\ta1, 0x60
+\tli\ta1, 0x600
 \tsw\ta0, 0(a1)
 \tlw\ta0, 0(a1)
-\tsw\ta0, 2047(a1)
-\tlw\ta0, 2047(a1)
+\tsw\ta0, 2044(a1)
+\tlw\ta0, 2044(a1)
 \tli\ta1, 0x2000
 \tsw\ta0, -2048(a1)
 \tlw\ta0, -2048(a1)
+\tli\tsp, 0x00000
+\tli\tra,0x0
+\tsw\tra, 0(sp)
+\tlw\tra, 0(sp)
+\tjal\tgetchar_uart
+\tmv\tra, a0
+\tsw\tra, 0(sp)
+\tlw\tra, 0(sp)
 \tnop
 \tj\t_exit
 

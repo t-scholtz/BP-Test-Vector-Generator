@@ -59,6 +59,15 @@ main:
 	nop
 	nop
 	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 codeblock:
-.word fff00513
+	.word 0xff010113
+nop
 	j _exit

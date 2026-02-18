@@ -13,14 +13,22 @@ _start:
 	li	sp, 0x00000
 	sw	a0, 0(sp)
 	lw	a0, 0(sp)
-	li	a1, 0x60
+	li	a1, 0x600
 	sw	a0, 0(a1)
 	lw	a0, 0(a1)
-	sw	a0, 2047(a1)
-	lw	a0, 2047(a1)
+	sw	a0, 2044(a1)
+	lw	a0, 2044(a1)
 	li	a1, 0x2000
 	sw	a0, -2048(a1)
 	lw	a0, -2048(a1)
+	li	sp, 0x00000
+	li	ra,0x0
+	sw	ra, 0(sp)
+	lw	ra, 0(sp)
+	jal	getchar_uart
+	mv	ra, a0
+	sw	ra, 0(sp)
+	lw	ra, 0(sp)
 	nop
 	j	_exit
 

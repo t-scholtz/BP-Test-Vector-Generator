@@ -24,40 +24,40 @@ def clean_branch_list(path: CodePath):
 
 def gen_mutant(filename:str ,path : CodePath, analyzer: TraceAnalyzer  ):
     left_over = set()
-    #gen mutant
-    #Hardcoded specifications will need to change for hardward
-    # f.write('.section .vectors, "ax"\n\t.word _start\n')
-    # f.write("\t.word 0\n"*16)
-
     instructions = copy.deepcopy(analyzer.all_instructions)
-    local_lookup = {int(line.address, 16): line for line in instructions if line.address is not None}
-
-    for addr in sorted(analyzer.intr_look_up.keys()):
-        inst = analyzer.intr_look_up[addr]
-        
+    local_lookup = {line.line_num: line for line in instructions if line.line_num is not None}
         # Check for Branch overwrite
-        for addr in path.branch_list:
-            # if constant - replace
-            if len(path.branch_list[addr]) == 1:
-                if path.branch_list[addr][0]:
-                    analyzer.arch.set_true_branch(local_lookup[addr])
-                else:
-                    analyzer.arch.set_false_branch(local_lookup[addr])
+    for addr in path.branch_list:
+        inst = local_lookup[addr]
+        # if constant - replace
+        if len(path.branch_list[addr]) == 1:
+            if path.branch_list[addr][0]:
+                analyzer.arch.set_true_branch(inst)
             else:
-                left_over.add(addr)
-                analyzer.arch.set_tramp_jump(local_lookup[addr])
+                analyzer.arch.set_false_branch(inst)
+        else:
+            left_over.add(addr)
+    for tramp in left_over:
+        analyzer.arch.set_tramp_jump(local_lookup[tramp])
+
         # TODO - Check for jump overwrite - case of Jump register eg JR
+
     # Write instructions to file
     analyzer.arch.dump_to_file( instructions, filename)
     #If there are any left over branches that we couldn't resolve, we need to create trampolines for them
-    tramp = []
+    tramp_list = []
+    flag = False
     for pc in path.path:
+        if flag:
+            flag = False
+            tramp_list.append(pc)
         if pc in left_over:
-            tramp.append(pc)
+            flag=True #save next value - jump to record
+        
     #append traompolines to end of file
     with open(filename, 'a') as f:
         f.write(analyzer.arch.setup_tramp)
-        for line in tramp:
+        for line in tramp_list:
             f.write(f"\t{analyzer.arch.format_pc_to_mem(line)}\n")
 
 def gen_mutants( output_folder: str = "output",analyzer: TraceAnalyzer = None,):

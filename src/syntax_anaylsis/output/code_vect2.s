@@ -17,8 +17,6 @@ _exit:
 	j	_exit
 
 main:
-mv	a1,a0
-mv	a0,a0
 	j codeblock
 	nop
 	nop
@@ -41,8 +39,15 @@ mv	a0,a0
 	nop
 	nop
 	nop
+	nop
+	nop
 codeblock:
-.word 00050713
+	.word 0xfe010113
 nop
-.word fff00513
+nop
+nop
+nop
+	.word 0x00010413
+	.word 0x01010913
+	.word 0x00040493
 	j _exit

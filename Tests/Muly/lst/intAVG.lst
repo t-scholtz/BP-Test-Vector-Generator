@@ -1,0 +1,55 @@
+
+./build/programs/intAVG/intAVG.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00060137          	lui	x2,0x60
+   4:	00010113          	mv	x2,x2
+   8:	05c000ef          	jal	64 <main>
+   c:	0040006f          	j	10 <_exit>
+
+00000010 <_exit>:
+  10:	00100073          	ebreak
+  14:	0000006f          	j	14 <_exit+0x4>
+
+00000018 <benchmark_main>:
+  18:	ff010113          	addi	x2,x2,-16 # 5fff0 <__heap_start+0x1fff0>
+  1c:	00112623          	sw	x1,12(x2)
+  20:	00812423          	sw	x8,8(x2)
+  24:	00912223          	sw	x9,4(x2)
+  28:	00a00413          	li	x8,10
+  2c:	00000493          	li	x9,0
+  30:	050000ef          	jal	80 <getchar_uart>
+  34:	00a484b3          	add	x9,x9,x10
+  38:	fff40413          	addi	x8,x8,-1
+  3c:	fe041ae3          	bnez	x8,30 <benchmark_main+0x18>
+  40:	00a00513          	li	x10,10
+  44:	02a4c533          	div	x10,x9,x10
+  48:	044000ef          	jal	8c <putchar_uart>
+  4c:	00000513          	li	x10,0
+  50:	00c12083          	lw	x1,12(x2)
+  54:	00812403          	lw	x8,8(x2)
+  58:	00412483          	lw	x9,4(x2)
+  5c:	01010113          	addi	x2,x2,16
+  60:	00008067          	ret
+
+00000064 <main>:
+  64:	ff010113          	addi	x2,x2,-16
+  68:	00112623          	sw	x1,12(x2)
+  6c:	fadff0ef          	jal	18 <benchmark_main>
+  70:	00000513          	li	x10,0
+  74:	00c12083          	lw	x1,12(x2)
+  78:	01010113          	addi	x2,x2,16
+  7c:	00008067          	ret
+
+00000080 <getchar_uart>:
+  80:	400007b7          	lui	x15,0x40000
+  84:	0007a503          	lw	x10,0(x15) # 40000000 <IO_BASE>
+  88:	00008067          	ret
+
+0000008c <putchar_uart>:
+  8c:	400007b7          	lui	x15,0x40000
+  90:	00a7a223          	sw	x10,4(x15) # 40000004 <IO_BASE+0x4>
+  94:	00008067          	ret

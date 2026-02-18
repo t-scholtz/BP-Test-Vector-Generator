@@ -17,7 +17,7 @@ _exit:
 	j	_exit
 
 main:
-mv	a2,a0
-mv	a1,a0
-blt a2,a1, _exit
+mv	s0,a0
+mv	s2,a0
+bne s0,s2, _exit
 	j _exit

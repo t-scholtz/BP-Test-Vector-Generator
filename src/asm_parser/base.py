@@ -40,6 +40,7 @@ class Line:
     mnemonic: Optional[str] = None
     operands: List[str] = field(default_factory=list)
     parent_label: Optional[str] = None
+    target:str = ""
 
     def __repr__(self) -> str:  # pragma: no cover
         if self.kind == "label":
@@ -171,7 +172,6 @@ class ArchBase(ABC):
         with open(file, 'w') as f:
             for line in lines:
                 f.write(self.gen_line(line)+'\n')
-        return lines
 
     # ------------------------------------------------------------------
     # Instruction classification helpers
