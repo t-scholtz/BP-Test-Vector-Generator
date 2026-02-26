@@ -24,10 +24,12 @@ class Analyzer:
         # Parsed components
         self.all_instructions: List[Line] = []
         self.intr_look_up: Dict[int:Line] = {}
+        self.line_nums:List = None
         self.code_blocks: List[List[int]] = []
         self.jumps: List[int] = []
         self.branches: List[int] = []
         self.cmps: Dict[str:Line] = {}
+        self.links: List[int] = []
         
         # Parse the file
         self._parse_file()
@@ -51,9 +53,18 @@ class Analyzer:
         
         self.all_instructions = self.arch.parse_dump(lines)
         for line in self.all_instructions:
-            if line.line_num:
+            if line.section and "rodata" in line.section:
+                break
+            if  line.line_num:
                 self.intr_look_up[line.line_num] = line
+
+        self.line_nums = sorted(self.intr_look_up.keys())
     
+    def _next_line(self, current_line_num) ->int:
+        '''pass in a line number and get the next line number in intr_look_up'''
+        index = self.line_nums.index( current_line_num)
+        return self.line_nums[index + 1]
+        
     def _split_into_components(self):
         """
         Split instructions into three groups:
@@ -70,19 +81,24 @@ class Analyzer:
         entrances = set() #location of all points where exectution could jump to
         
         for instr in self.all_instructions:
-            if self.arch.is_jump(instr) or self.arch.is_branch(instr):
+            if instr.section and "rodata" in instr.section:
+                break
+            if self.arch.is_jump(instr) or self.arch.is_branch(instr) or self.arch.is_link(instr):
                 control_flow_addresses.add(instr.line_num)
                 entrances.add(self.arch.extract_target_address(instr))
+            if self.arch.is_link(instr):
+                self.links.append(instr.line_num)
+                entrances.add(self._next_line( instr.line_num))
             if self.arch.is_jump(instr):
                 self.jumps.append(instr.line_num)
             if self.arch.is_branch(instr):
                 self.branches.append(instr.line_num)
             if self.arch.is_cmp(instr):
-                comparision = f"{instr.mnemonic} {','.join(instr.operands[:-1])}"
+                comparision = self.arch.get_cmp_id(instr)
                 self.cmps[comparision] = instr
-        
+
         # Second pass: create code blocks
-        # A block ends when we hits a return or jump
+        # A block ends when we hit a return or jump
         for start in entrances:
             first_inst = self.intr_look_up[start]
             start_index = self.all_instructions.index(first_inst)
@@ -126,15 +142,16 @@ class Analyzer:
     def generate_vectors(self):
         code_count = 0
         for block in self.code_blocks:
-            self.__gen_code_block(block,f"code_vect{code_count}")
+            self.__gen_code_block(block,f"code_vect[{block[0]}-{block[-1]}]")
             code_count+=1
-
 
         jump_count = 0
         for jump in self.jumps:
             if self.intr_look_up[jump].mnemonic not in self.arch.return_instructions:
                 self.__gen_jump(jump, f"jump_vect{jump_count}")
                 jump_count+=1
+
+        sys.exit()
 
         cond_count = 0
         for branch in self.branches:
@@ -156,37 +173,32 @@ class Analyzer:
         start_line = block[0]
 
         if start_line < self.arch.setup_start_len: #magic number for setup code lenght
-            print(f"Skipped {block}| {start_line} is less than {self.arch.setup_start_len}")
             return
         for instr in block:
             line: Line = self.intr_look_up[instr]
-            if line.operands and line.operands[0] in self.arch.register_list:
-                if line.operands[0] not in ops_to_def:
-                    ops_def.add(line.operands[0])
-                
-            for op in line.operands:
-                if op in self.arch.register_list:
-                    if op not in ops_def:
-                        ops_to_def.add(op)
-            if line.mnemonic in self.arch.return_load_store or line.mnemonic in self.arch.branch_instructions:
+            #change lw,sw, and branches to NOP (maybe better if force all branches to false?)
+            if line.mnemonic in self.arch.return_load_store or line.mnemonic in self.arch.branch_instructions or line.mnemonic in self.arch.cmp_instructions:
                 to_write.append('nop')
             else:
+                
                 to_write.append(self.arch.gen_line(line))
-
-        if start_line < self.arch.setup_start_len + len(ops_to_def)*4: #magic number for setup code lenght
-            print(f"Skipped - can't setup in space {block}")
-            return
+                dest = self.arch.get_dst_op(line)
+                #look at operands in instruction, check if we have seen it before, it not we need to define it
+                if line.operands and dest in self.arch.register_list:
+                    if dest not in ops_to_def: #if reg is assigned value doesn't need to be def
+                        if dest not in self.arch.get_src_op(line):   #unless it is dependant on self, eg add r1,r1,r1 but not add r1 ,r2,r3
+                            ops_def.add(dest)
+                
+                for op in line.operands:
+                    if op in self.arch.register_list:
+                        if op not in ops_def:
+                            ops_to_def.add(op)
 
         with open(f"output/{file}.s", 'w') as f:
             #write setup
             f.write(self.arch.setup_start)
             line_count = self.arch.setup_start_len
             
-            #set operands to x for testing
-            for operand in ops_to_def:
-                f.write(self.arch.set_reg_to_input(operand)+"\n")
-                line_count+=self.arch.word_size
-            f.write("\tj codeblock\n")
             line_count+=self.arch.word_size
             while(line_count < start_line):
                 line_count+=self.arch.word_size
@@ -195,8 +207,14 @@ class Analyzer:
             #Copy code
             for instr in to_write:
                 f.write(instr+"\n")
-            #write return
+
+            #write return + setup
             f.write(self.arch.setup_end)
+            for operand in ops_to_def:
+                f.write(self.arch.set_reg_to_input(operand)+"\n")
+                line_count+=self.arch.word_size
+            f.write(f"\t{self.arch.jmp} codeblock\n") 
+
 
     def __gen_branch(self, branch:int, file: str):
         outfile = f"output/{file}.s"
@@ -204,7 +222,7 @@ class Analyzer:
         line = self.intr_look_up[branch]
         dis = int(line.operands[-1],16)
 
-        if (target<24 or dis < 24):
+        if (target<20 or dis < 20):
             return
 
         with open(outfile, "w") as f:
@@ -216,10 +234,10 @@ class Analyzer:
             f.write('ebreak\n')
             f.write('j 14\n')
 
-            pc = 24
+            pc = 16
             wait_target = True
             wait_dest = True
-            while ((wait_target or wait_dest) and pc < 700):
+            while ((wait_target or wait_dest)):
                 if( pc == target):
                     f.write(f"beq zero,zero,L1\n")
                     wait_target = False
@@ -238,48 +256,16 @@ class Analyzer:
             #write setup
             f.write(self.arch.setup_start)
             #set operand x
+            f.write(self.arch.setup_end)
             for operand in line.operands[:-1]:
                 f.write(self.arch.set_reg_to_input(operand)+"\n")
             f.write(f"{branch}, _exit\n")
-            f.write(self.arch.setup_end)
 
 
     def __gen_jump(self, jmp:int, file: str):
-
         outfile = f"output/{file}.s"
-
-        target = jmp
         line = self.intr_look_up[jmp]
-        j = line.mnemonic
-        dis = int(line.operands[-1],16)
-        print(f" {target} {dis}")
-        if (target<20 or dis < 24):
-            print("skipped")
-            return
-        with open(outfile, "w") as f:
-            f.write(".section .text\n.globl _start\n\n")
-            f.write("_start:\n")
-            f.write(f"{j} L1 #0x{target:x}\n")
-            f.write('_exit:\n')
-            f.write('ebreak\n')
-            f.write('j 0x14\n')
-            pc = 12
-            wait_target = True
-            wait_dest = True
-            while ((wait_target or wait_dest) and pc < 700):
-                if( pc == target):
-                    f.write("L1:\n")
-                    f.write(f"jal L2 #0x{dis:x}\n")
-                    f.write("j _exit\n")
-                    pc+=self.arch.word_size
-                    wait_target = False
-                elif( pc == dis):
-                    f.write("L2:\n")
-                    f.write("ret\n")
-                    wait_dest = False
-                else:
-                    f.write('nop\n')
-                pc+=self.arch.word_size
+        self.arch.out_jump(line, jmp, outfile)
 
     def __gen_coverage(self):
         with open("output/write.s", "w") as f:
