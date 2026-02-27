@@ -23,7 +23,6 @@ echo ""
 
 for file in "$INPUT_DIR"/*.s; do
     base=$(basename "$file" .s)
-    echo "→ Assembling $file → bin/$base.elf"
     riscv64-unknown-elf-gcc $CFLAGS -T "$LINKER_SCRIPT" "$file" -o "$BIN_DIR/$base.elf"
     riscv64-unknown-elf-objcopy -O verilog "$BIN_DIR/$base.elf" "$OUTPUT_DIR/$base.hex"
     python3 scripts/mem_format.py "$OUTPUT_DIR/$base.hex"

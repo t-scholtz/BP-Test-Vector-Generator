@@ -73,7 +73,6 @@ class TraceAnalyzer:
         # Parsed components
         self.all_instructions: List[Line] = []
         self.intr_look_up: Dict[int:Line] = {}
-        self.code_blocks: List[List[int]] = []
         self.jumps: List[int] = []
         self.branches: List[int] = []
         self.cmps: Dict[str:Line] = {}
@@ -138,14 +137,8 @@ class TraceAnalyzer:
             print("No intructions present - Praser failed or blank input")
             sys.exit()
         
-        # First pass: identify jumps and conditionals and entract points
-        control_flow_addresses = set()
-        entrances = set() #location of all points where exectution could jump to
-        
         for instr in self.all_instructions:
-            if self.arch.is_jump(instr) or self.arch.is_branch(instr):
-                control_flow_addresses.add(instr.line_num)
-                entrances.add(self.arch.extract_target_address(instr))
+            
             if self.arch.is_jump(instr):
                 self.jumps.append(instr.line_num)
             if self.arch.is_branch(instr):
@@ -153,20 +146,6 @@ class TraceAnalyzer:
             if self.arch.is_cmp(instr):
                 comparision = f"{instr.mnemonic} {','.join(instr.operands[:-1])}"
                 self.cmps[comparision] = instr
-        
-        # Second pass: create code blocks
-        # A block ends when we hits a return or jump
-        for start in entrances:
-            first_inst = self.intr_look_up[start]
-            start_index = self.all_instructions.index(first_inst)
-            code_block:List[int] = []
-            for instr in self.all_instructions[start_index:]:
-                if self.arch.is_return(instr) or self.arch.is_jump(instr):
-                    if len(code_block)>0:
-                        self.code_blocks.append(code_block)
-                    break
-                if instr.is_instruction:
-                    code_block.append(instr.line_num)
 
     def process_trace_file(self, trace_file: Path) -> Optional[CodePath]:
         """
@@ -226,19 +205,64 @@ class TraceAnalyzer:
     def cmp_cov(self):
         """Generate compare/branch code snippets for each branch instruction"""
         # Read the top and bottom templates once, not in every loop
-        for cmp in self.branches:
-            line:Line = self.intr_look_up[cmp]
-            ops = ",".join(line.operands)
-            name = f"{line.mnemonic}_{ops}"
-            with open(f"output/{name}.s", "w") as f:
-                # Write the top template
-                f.write(self.arch.setup_start)
-                for op in line.operands:
-                    if op in self.arch.register_list:
-                        f.write('\t'+self.arch.set_reg_to_input(op)+"\n")
-                f.write(f"\t.word 0x{line.encoding} #{name}\n")
-                f.write(self.arch.setup_end)
+        cond_count = 0
+        for branch in self.branches:
+            self.__gen_branch(branch, f"branch_vect{cond_count}")
+            cond_count+=1
         
+        cond_count = 0
+        for key,value in self.cmps.items():
+            self.__gen_cmp(key, value, f"cmp_vect{cond_count}")
+            cond_count+=1
+        
+
+    def __gen_branch(self, branch:int, file: str):
+        outfile = f"output/{file}.s"
+        target = branch
+        line = self.intr_look_up[branch]
+        dis = int(line.operands[-1],16)
+
+        if (target<20 or dis < 20):
+            return
+
+        with open(outfile, "w") as f:
+            f.write(".section .text\n.globl _start\n\n")
+            f.write("_start:\n")
+            f.write(f'j 0x{target:x}\n')
+            f.write('nop\n')
+            f.write('_exit:\n')
+            f.write('ebreak\n')
+            f.write('j 14\n')
+
+            pc = 16
+            wait_target = True
+            wait_dest = True
+            while ((wait_target or wait_dest)):
+                if( pc == target):
+                    f.write(f"beq zero,zero,L1\n")
+                    wait_target = False
+                elif( pc == dis):
+                    f.write("L1:\n")
+                    f.write("j _exit\n")
+                    wait_dest = False
+                else:
+                    f.write('nop\n')
+                pc+=self.arch.word_size
+            print(f"Target {file} {target:x} pc {pc:x} {str(line)}")
+
+    def __gen_cmp(self, branch:str, line: Line, file: str):
+        outfile = f"output/{file}.s"
+
+        with open(outfile, 'w') as f:
+            #write setup
+            f.write(self.arch.setup_start)
+            #set operand x
+            f.write(self.arch.setup_end)
+            for operand in line.operands[:-1]:
+                f.write(self.arch.set_reg_to_input(operand)+"\n")
+            f.write(f"{branch}, _exit\n")
+
+
     def run(self):
         """Main execution flow"""
         #Create compare snippets for each branch instruction

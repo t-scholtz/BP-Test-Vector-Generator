@@ -10,8 +10,8 @@ INPUT = "uart_input.bin"
 TRACE = "trace.csv"
 
 # Local to script
-INPUT_DIR = "./inputs"
-OUTPUT_DIR = "./outputs"
+INPUT_DIR = "./input"
+OUTPUT_DIR = "./output"
 
 def clean_directory(directory):
     """Remove and recreate a directory."""

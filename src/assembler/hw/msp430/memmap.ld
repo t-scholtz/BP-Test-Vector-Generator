@@ -1,3 +1,4 @@
+
 /* OpenMSP430 picolibc linker script
  * 48KB PMEM, 10KB DMEM configuration
  * 16-bit addressing only
@@ -10,14 +11,14 @@ __dmem_base   = __per_size; /* Data memory starts after peripherals */
 __dmem_size   = 0x2800;    /* 10KB data memory */
 __pmem_full_size   = 0xc000;    /* 48KB program memory */
 __rst_space   = 0x0010;
-__pmem_size   = __pmem_full_size - __rst_space - 0x0020; /* Pmem also stores the vector table plus restart handler which we need to account for */
+__pmem_size   = __pmem_full_size - __rst_space; /* Pmem also stores the vector table plus restart handler which we need to account for */
 __rst_base    = 0x10000 - __pmem_full_size; /* Reset jump area at start of PMEM */
-__pmem_base   = 0x10000 - __pmem_size;    /* PMEM extends down from vector table */
 
 PROVIDE (__stack = __dmem_base + __dmem_size);
 
 PROVIDE(_Exit = _exit);
 PROVIDE(__exit = _exit);
+
 
 /* Memory map */
 MEMORY {
@@ -27,7 +28,7 @@ MEMORY {
   
   RSTJMP      : ORIGIN = __rst_base, LENGTH = __rst_space
   
-  PMEM        : ORIGIN = __pmem_base, LENGTH = __pmem_size
+  PMEM        : ORIGIN = 0x4010, LENGTH = __pmem_size
   
   VECT0       : ORIGIN = 0xFFE0, LENGTH = 0x0002
   VECT1       : ORIGIN = 0xFFE2, LENGTH = 0x0002
@@ -53,19 +54,10 @@ SECTIONS {
     KEEP(*(.rstjmp))
   } > RSTJMP
 
-  /* Initialization code section */
-  .init : {
-    KEEP(*(.init))
-    KEEP(*(.init.*))
-    . = ALIGN(2);
-  } > PMEM
 
   /* Program sections */
   .text : {
-      /* Ensure _start comes first */
-      KEEP(*(.text._start))
-      /* Ensure _exit is included */
-      KEEP(*(.text._exit))
+      *(.text.boot)
       *(.text)
       *(.text.*)
       . = ALIGN(2);
@@ -79,12 +71,13 @@ SECTIONS {
     . = ALIGN(2);
   } > PMEM
 
-.inj : {
-    . = ALIGN(2);  /* Align the start of the section */
-    *(.inj)
-    *(.inj.*)
-    . = ALIGN(2);  /* Align the end of the section */
-} > PMEM
+  .data : {
+    __data_start = .;
+    *(.data)
+    *(.data.*)
+    . = ALIGN(2);
+    __data_end = .;
+  } > DMEM  /* VMA is DMEM, LMA is PMEM */
 
   /* BSS section (uninitialized variables) */
   .bss : {
@@ -117,10 +110,10 @@ SECTIONS {
     KEEP(*(__interrupt_vector_nmi)) 
   } > VECT14
 
-  /* Reset vector */
-  __reset_vector : {
-    KEEP(*(.resetvec))
-  } > RESETVEC
+ 
 
+    /* Provide load addresses for data initialization */
+  __data_load_start = LOADADDR(.data);
+  __data_load_end = __data_load_start + SIZEOF(.data);
 
 }

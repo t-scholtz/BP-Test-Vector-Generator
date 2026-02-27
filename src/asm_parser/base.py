@@ -34,6 +34,7 @@ class Line:
     raw: str
     line_num : int = None
     kind: str = "unknown"
+    section: str ="unkown"
     address: Optional[str] = None
     label: Optional[str] = None
     encoding: Optional[str] = None
@@ -48,7 +49,7 @@ class Line:
         if self.kind == "instruction":
             ops = ", ".join(self.operands)
             return f"{self.mnemonic} {ops}"
-        return f"{self.raw}"
+        return f"{self.raw} | {self.kind} | {self.section}"
 
     # ------------------------------------------------------------------
     # Helpers
@@ -65,6 +66,10 @@ class Line:
     @property
     def is_directive(self) -> bool:
         return self.kind == "directive"
+    
+    @property
+    def is_section(self) -> bool:
+        return self.kind == "section"
 
     @property
     def is_blank(self) -> bool:
@@ -121,12 +126,17 @@ class ArchBase(ABC):
     def jump_instructions(self) -> Set[str]:
         """Set of unconditional-jump / call mnemonic strings."""
 
+    @property
+    def link_instructions(self) -> Set[str]:
+        """Set of intructions which link / expect to return to at some point"""
+
+
     # ------------------------------------------------------------------
     # Parsing — must be implemented per architecture
     # ------------------------------------------------------------------
 
     @abstractmethod
-    def parse_line(self, raw: str, parent_label: Optional[str] = None) -> Line:
+    def parse_line(self, raw: str, parent_label: Optional[str] = None, parent_section: Optional[str] = None) -> Line:
         """
         Parse a single raw text line from an objdump listing into a Line object.
 
@@ -156,13 +166,18 @@ class ArchBase(ABC):
         """
         lines: List[Line] = []
         current_label: Optional[str] = None
+        current_section: Optional[str] = None
 
         for raw in text:
-            parsed = self.parse_line(raw, parent_label=current_label)
+            print(f"Parseing: {raw}")
+            parsed = self.parse_line(raw, parent_label=current_label,parent_section =current_section)
+            print(str(parsed))
             if parsed:
                 lines.append(parsed)
                 if parsed.is_label:
                     current_label = parsed.label
+                if parsed.is_section:
+                    current_section = parsed.section
         return lines
     
     def dump_to_file(self, lines: List[Line],file:str = "output/asm.s",) :
@@ -173,6 +188,10 @@ class ArchBase(ABC):
             for line in lines:
                 f.write(self.gen_line(line)+'\n')
 
+    def get_cmp_id(self, line:Line) -> str:
+        '''Returns a string which represents this comparion - used to advoid duplicates'''
+        return f"{line.mnemonic} {','.join(line.operands[:-1])}"
+
     # ------------------------------------------------------------------
     # Instruction classification helpers
     # ------------------------------------------------------------------
@@ -180,6 +199,10 @@ class ArchBase(ABC):
     def is_jump(self, line: Line) -> bool:
         """True if *line* is an unconditional jump or call."""
         return line.is_instruction and line.mnemonic in self.jump_instructions
+    
+    def is_link(self, line: Line) -> bool:
+        """True if *line* leaves a link / expects to be returned to"""
+        return line.is_instruction and line.mnemonic in self.link_instructions
 
     def is_branch(self, line: Line) -> bool:
         """True if *line* is a conditional branch."""
@@ -197,6 +220,12 @@ class ArchBase(ABC):
         Override if needed.
         """
         return line.is_instruction and line.mnemonic in self.return_instructions
+    
+    def get_dst_op(self, line:Line) -> str:
+        return line.operands[0]
+    
+    def get_src_op(self, line:Line) -> List[str]:
+        return line.operands[1:]
 
     @abstractmethod
     def extract_target_address(self, line: Line) -> Optional[str]:

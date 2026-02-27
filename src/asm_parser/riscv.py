@@ -46,6 +46,11 @@ class RISCVArch(ArchBase):
         r'^\s*([0-9a-fA-F]+):\s+([0-9a-fA-F ]+)\s+(\.(?:[a-z]+))\s*(.*)$'
     )
 
+    # "Disassembly of section .rodata:" or "Disassembly of section .text.memcpy:"
+    _SECTION_RE = re.compile(
+        r'^Disassembly of section ([^:]+):\s*$'
+    )
+
     # ------------------------------------------------------------------
     # Identity
     # ------------------------------------------------------------------
@@ -100,6 +105,10 @@ class RISCVArch(ArchBase):
     @property
     def jump_instructions(self) -> Set[str]:
         return {"j", "jal", "jr", "jalr", "call"}
+    
+    @property
+    def link_instructions(self) -> Set[str]:
+        return { "jal", "jalr", "call"}
 
     @property
     def return_instructions(self) -> Set[str]:
@@ -120,7 +129,7 @@ class RISCVArch(ArchBase):
     # Parsing
     # ------------------------------------------------------------------
 
-    def parse_line(self, raw: str, parent_label: Optional[str] = None) -> Line:
+    def parse_line(self, raw: str, parent_label: Optional[str] = None, parent_section: Optional[str] = None) -> Line:
         """
         Parse one raw objdump text line into a Line object.
 
@@ -130,12 +139,13 @@ class RISCVArch(ArchBase):
           3. directive  (.word, .half, .byte …)
           4. instruction
           5. data-only  (address + hex bytes, no mnemonic)
-          6. unknown
+          6. section
+          7. unknown
         """
         stripped = raw.strip()
 
         # 1. Blank
-        if not stripped:
+        if not stripped or "#if" in raw[0:4] :
             return None
 
         # 2. Label  e.g.  "000000c4 <getchar_uart>:"
@@ -146,6 +156,7 @@ class RISCVArch(ArchBase):
                 kind="label",
                 address=m.group(1).lstrip("0") or "0",
                 label=m.group(2),
+                section= parent_section,
                 parent_label=parent_label,
             )
         
@@ -163,6 +174,7 @@ class RISCVArch(ArchBase):
                 encoding=m.group(2).strip(),
                 mnemonic=m.group(3),
                 operands=operands,
+                section= parent_section,
                 parent_label=parent_label,
             )
 
@@ -206,6 +218,7 @@ class RISCVArch(ArchBase):
                 mnemonic=mnemonic,
                 operands=operands,
                 parent_label=parent_label,
+                section= parent_section,
                 target= label,
             )
 
@@ -219,13 +232,25 @@ class RISCVArch(ArchBase):
                 kind="data",
                 address=m.group(1),
                 encoding=m.group(2).strip(),
+                section= parent_section,
                 parent_label=parent_label,
             )
+        
+        # 6. section, ege Section .text:
+        m = self._SECTION_RE.match(raw)
+        if m:
+            return Line(
+                raw=raw,
+                kind="section",
+                section = m.group(1),
+                parent_label=None,
+            )
 
-        # 6. Unknown / comment / section header
-        return Line(raw=raw, kind="unknown", parent_label=parent_label)
+        # 7. Unknown / comment / section header
+        return Line(raw=raw, kind="unknown", parent_label=parent_label, section= parent_section,)
     
     def gen_line(self, line:Line) -> str:
+
 
         if line.kind == "label":
             return f"{line.label}:"
@@ -239,8 +264,22 @@ class RISCVArch(ArchBase):
             if "text" in line.raw:
                 return f".section .text\n.globl _start\n"
             return f".section {line.raw.split('section')[1]}"
-        return f"TODO - {line.raw}"
 
+        if not line.encoding:
+            if line.kind == "unknown":
+                return line.raw
+
+        #Otherwise assume raw data
+        if(len(line.encoding) == 8):
+            return f"\t.word 0x{line.encoding}"
+        if(len(line.encoding) == 4):
+            return f"\t.half 0x{line.encoding}"
+        
+        return f"\t.word 0x{line.encoding}"
+
+    def get_cmp_id(self, line:Line) -> str:
+        '''Returns a string which represents this comparion - used to advoid duplicates'''
+        return f"{line.mnemonic} {','.join(line.operands[:-1])}"
 
     # ------------------------------------------------------------------
     # Instruction classification helpers
@@ -297,8 +336,12 @@ class RISCVArch(ArchBase):
         line.kind = "modified"
     # ------------------------------------------------------------------
     @property
+    def jmp(self) -> int:
+        return "j"
+    
+    @property
     def setup_start_len(self) -> int:
-        return 9*4
+        return 5*4
 
     @property
     def setup_start(self) -> str:
@@ -307,27 +350,24 @@ class RISCVArch(ArchBase):
 .globl _start
 
 _start:
-\tlui\tsp,0x60
 \tjal\tgetchar_uart
 \tj\tmain
-\tj\t_exit
-
-getchar_uart:
-\tlui\ta5,0x40000
-\tlw\ta0,0(a5)
-\tret
 
 _exit:
 \tebreak
 \tj\t_exit
-
-main:
 """
 
     @property
     def setup_end(self) -> str:
         return """\
 \tj _exit
+
+getchar_uart:
+\tlui\ta5,0x40000
+\tlw\ta0,0(a5)
+\tret
+main:
 """
 
     @property
@@ -405,14 +445,16 @@ _start:
 \tli\ta1, 0x2000
 \tsw\ta0, -2048(a1)
 \tlw\ta0, -2048(a1)
-\tli\tsp, 0x00000
+\tli\tsp, 0x0000
+\tlui\tsp,0x60
 \tli\tra,0x0
-\tsw\tra, 0(sp)
-\tlw\tra, 0(sp)
+\tsw\tra, 0-4(sp)
+\tlw\tra, 0-4(sp)
 \tjal\tgetchar_uart
 \tmv\tra, a0
-\tsw\tra, 0(sp)
-\tlw\tra, 0(sp)
+\tsw\tra, 0-8(sp)
+\tlw\tra, 0-8(sp)
+\tmv\tsp, a0
 \tnop
 \tj\t_exit
 
@@ -433,21 +475,22 @@ getchar_uart:
 .global path_cntrl
 path_cntrl:
 addi  sp, sp, -12       # allocate stack frame (multiple of 4)
-    sw    t1, 8(sp)
-    sw    t2, 4(sp)
+    sw    s1, 8(sp)
+    sw    s2, 4(sp)
 
-    la    t1, counter       # t1 <- address of counter
-    lw    t6, 0(t1)         # t6 <- counter
-    addi  t2, t6, 1         # t6 <- t6 + 1
-    sw    t2, 0(t1)         # store updated counter back
+    la    s1, counter       # t1 <- address of counter
+    lw    t6, 0(s1)         # t6 <- counter
+    addi  s2, t6, 1         # t6 <- t6 + 1
+    sw    s2, 0(s1)         # store updated counter back
 
-    slli  t6, t6, 2         # index * 4 (word size)
-    la    t1, jump_table    # base address of table
-    add   t1, t1, t6        # t1 <- &jump_table[index]
-    lw    t6, 0(t1)         # t6 <- target_address (t6 now holds the jump target)
+    add   s2, t6, t6
+    add   t6, s2, s2
+    la    s1, jump_table    # base address of table
+    add   s1, s1, t6        # t1 <- &jump_table[index]
+    lw    t6, 0(s1)         # t6 <- target_address (t6 now holds the jump target)
 
-    lw    t2, 4(sp)
-    lw    t1, 8(sp)
+    lw    s2, 4(sp)
+    lw    s1, 8(sp)
 
     addi  sp, sp, 12        # deallocate stack frame
     jalr  x0, 0(t6)
@@ -470,6 +513,36 @@ jump_table:
         return f".word 0x{mem:08x}"
     
 
+    def out_jump(self, line:Line, jmp:int, file:str):
+        target = jmp
+        j = line.mnemonic
+        dis = int(line.operands[-1],16)
+        if (target<20 or dis < 24):
+            return
+        with open(file, "w") as f:
+            f.write(".section .text\n.globl _start\n\n")
+            f.write("_start:\n")
+            f.write(f"{j} L1 #0x{target:x}\n")
+            f.write('_exit:\n')
+            f.write('ebreak\n')
+            f.write('j 0x14\n')
+            pc = 12
+            wait_target = True
+            wait_dest = True
+            while ((wait_target or wait_dest)):
+                if( pc == target):
+                    f.write("L1:\n")
+                    f.write(f"jal L2 #0x{dis:x}\n")
+                    f.write("j _exit\n")
+                    pc+=self.word_size
+                    wait_target = False
+                elif( pc == dis):
+                    f.write("L2:\n")
+                    f.write("ret\n")
+                    wait_dest = False
+                else:
+                    f.write('nop\n')
+                pc+=self.word_size
 
 # ---------------------------------------------------------------------------
 # Module-level helpers
@@ -484,3 +557,6 @@ def _split_operands(operands_str: str) -> List[str]:
         return []
     parts = re.split(r',\s*', operands_str.strip())
     return [p.strip() for p in parts if p.strip()]
+
+
+

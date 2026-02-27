@@ -20,7 +20,7 @@ def main():
 
     arch_name = sys.argv[1]
     binary_path = sys.argv[2]
-    max_steps = int(sys.argv[3]) if len(sys.argv) > 4 else 2000
+    max_steps = int(sys.argv[3]) if len(sys.argv) > 4 else 10000 # abartiay max length
 
     # -------------------------
     # Architecture config
