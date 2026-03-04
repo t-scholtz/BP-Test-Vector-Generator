@@ -544,6 +544,44 @@ jump_table:
                     f.write('nop\n')
                 pc+=self.word_size
 
+    def out_branch(self, line:Line, target:int, file:str):
+        dis = int(line.operands[-1],16)
+        if (target<20 or dis < 20):
+            return
+        with open(file, "w") as f:
+            f.write(".section .text\n.globl _start\n\n")
+            f.write("_start:\n")
+            f.write(f'j 0x{target:x}\n')
+            f.write('nop\n')
+            f.write('_exit:\n')
+            f.write('ebreak\n')
+            f.write('j 14\n')
+
+            pc = 16
+            wait_target = True
+            wait_dest = True
+            while ((wait_target or wait_dest)):
+                if( pc == target):
+                    f.write(f"beq zero,zero,L1\n")
+                    wait_target = False
+                elif( pc == dis):
+                    f.write("L1:\n")
+                    f.write("j _exit\n")
+                    wait_dest = False
+                else:
+                    f.write('nop\n')
+                pc+=self.word_size
+    
+    def out_cmp(self, branch:str, line: Line, outfile: str ):
+         with open(outfile, 'w') as f:
+            #write setup
+            f.write(self.setup_start)
+            #set operand x
+            f.write(self.setup_end)
+            for operand in line.operands[:-1]:
+                f.write(self.set_reg_to_input(operand)+"\n")
+            f.write(f"{branch}, _exit\n")
+
 # ---------------------------------------------------------------------------
 # Module-level helpers
 # ---------------------------------------------------------------------------

@@ -108,8 +108,9 @@ class Analyzer:
                     if len(code_block)>0:
                         self.code_blocks.append(code_block)
                     break
-                if instr.is_instruction:
+                if instr.is_instruction or instr.is_blank:
                     code_block.append(instr.line_num)
+        print(f"Entraces list {entrances}")
         print(f"Jump list {self.jumps}")
         print(f"Branch list {self.branches}")
         print(f"Cmp list {self.cmps}")
@@ -151,13 +152,11 @@ class Analyzer:
                 self.__gen_jump(jump, f"jump_vect{jump_count}")
                 jump_count+=1
 
-        sys.exit()
-
         cond_count = 0
         for branch in self.branches:
             self.__gen_branch(branch, f"branch_vect{cond_count}")
             cond_count+=1
-        
+
         cond_count = 0
         for key,value in self.cmps.items():
             self.__gen_cmp(key, value, f"cmp_vect{cond_count}")
@@ -179,20 +178,22 @@ class Analyzer:
             #change lw,sw, and branches to NOP (maybe better if force all branches to false?)
             if line.mnemonic in self.arch.return_load_store or line.mnemonic in self.arch.branch_instructions or line.mnemonic in self.arch.cmp_instructions:
                 to_write.append('nop')
+                print(f"Nop Line {line} == {self.arch.gen_line(line)}")
             else:
-                
+                print(f"Line {line} == {self.arch.gen_line(line)}")
                 to_write.append(self.arch.gen_line(line))
-                dest = self.arch.get_dst_op(line)
-                #look at operands in instruction, check if we have seen it before, it not we need to define it
-                if line.operands and dest in self.arch.register_list:
-                    if dest not in ops_to_def: #if reg is assigned value doesn't need to be def
-                        if dest not in self.arch.get_src_op(line):   #unless it is dependant on self, eg add r1,r1,r1 but not add r1 ,r2,r3
-                            ops_def.add(dest)
-                
-                for op in line.operands:
-                    if op in self.arch.register_list:
-                        if op not in ops_def:
-                            ops_to_def.add(op)
+                if line.operands:
+                    dest = self.arch.get_dst_op(line)
+                    #look at operands in instruction, check if we have seen it before, it not we need to define it
+                    if line.operands and dest in self.arch.register_list:
+                        if dest not in ops_to_def: #if reg is assigned value doesn't need to be def
+                            if dest not in self.arch.get_src_op(line):   #unless it is dependant on self, eg add r1,r1,r1 but not add r1 ,r2,r3
+                                ops_def.add(dest)
+                    
+                    for op in line.operands:
+                        if op in self.arch.register_list:
+                            if op not in ops_def:
+                                ops_to_def.add(op)
 
         with open(f"output/{file}.s", 'w') as f:
             #write setup
@@ -218,48 +219,12 @@ class Analyzer:
 
     def __gen_branch(self, branch:int, file: str):
         outfile = f"output/{file}.s"
-        target = branch
         line = self.intr_look_up[branch]
-        dis = int(line.operands[-1],16)
-
-        if (target<20 or dis < 20):
-            return
-
-        with open(outfile, "w") as f:
-            f.write(".section .text\n.globl _start\n\n")
-            f.write("_start:\n")
-            f.write(f'j 0x{target:x}\n')
-            f.write('nop\n')
-            f.write('_exit:\n')
-            f.write('ebreak\n')
-            f.write('j 14\n')
-
-            pc = 16
-            wait_target = True
-            wait_dest = True
-            while ((wait_target or wait_dest)):
-                if( pc == target):
-                    f.write(f"beq zero,zero,L1\n")
-                    wait_target = False
-                elif( pc == dis):
-                    f.write("L1:\n")
-                    f.write("j _exit\n")
-                    wait_dest = False
-                else:
-                    f.write('nop\n')
-                pc+=self.arch.word_size
+        self.arch.out_branch(line, branch, outfile)
 
     def __gen_cmp(self, branch:str, line: Line, file: str):
         outfile = f"output/{file}.s"
-
-        with open(outfile, 'w') as f:
-            #write setup
-            f.write(self.arch.setup_start)
-            #set operand x
-            f.write(self.arch.setup_end)
-            for operand in line.operands[:-1]:
-                f.write(self.arch.set_reg_to_input(operand)+"\n")
-            f.write(f"{branch}, _exit\n")
+        self.arch.out_cmp(branch, line, outfile)
 
 
     def __gen_jump(self, jmp:int, file: str):

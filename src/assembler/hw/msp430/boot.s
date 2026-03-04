@@ -1,7 +1,5 @@
 #include <msp430.h>
 
-.section .resetvec,"ax"
-.word 0x4000
 .section .rstjmp,"ax"
 .global rst
 rst:

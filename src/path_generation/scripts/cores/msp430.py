@@ -70,10 +70,11 @@ class MSP430Config(ArchitectureConfig):
         return SimMSP430
     
     def get_entry_symbol(self) -> str:
-        return "_cstart"
+        return "_start"
     
     def get_exit_hook_addr(self, proj:angr.Project) -> int:
-        exit_addr = 0x002a  #TODO - Hardcoding not ideal but should mostly work
+        exit_symbol = "_exit"
+        exit_addr = proj.loader.find_symbol(exit_symbol).rebased_addr
         return exit_addr
     
     def get_input_hook(self) -> angr.SimProcedure:

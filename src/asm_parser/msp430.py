@@ -65,6 +65,25 @@ class MSP430Arch(ArchBase):
     @property
     def format_identifiers(self) -> List[str]:
         return  ['msp430', 'elf32-msp430']
+    
+    #NOTE MAKING ASSUMTIONS THAT PC IS NOT NEVATIVE AKA -> 0x0000–0x7FFF need to confirm this for test cases
+# For each jump there is the true set-up and then false setup
+    @property
+    def cond_setup(self) -> str:
+        return {
+            # [Force jump TAKEN, Force jump NOT TAKEN]
+            'jeq': ['cmp r3, r3', 'cmp r0, r3'],   # Z=1: r3==r3 always equal       | Z=0: r0!=r3
+            'jz':  ['cmp r3, r3', 'cmp r0, r3'],   # Z=1: same as jeq               | Z=0: same as jne
+            'jne': ['cmp r0, r3', 'cmp r3, r3'],   # Z=0: r0 != r3                  | Z=1: r3==r3
+            'jnz': ['cmp r0, r3', 'cmp r3, r3'],   # Z=0: same as jne               | Z=1: same as jeq
+            'jnc': ['BIC #1,SR', 'BIS #1,SR'],   # C=0: r3(0) - r0, no borrow     | C=1: r0 - r3, borrow set
+            'jlo': ['BIC #1,SR', 'BIS #1,SR'],   # C=0: same as jnc               | C=1: same as jc
+            'jc':  ['BIS #1,SR', 'BIC #1,SR'],   # C=1: r3(0) - r0, borrow set    | C=0: r0(PC) - r3(0), no borrow
+            'jhs': ['BIS #1,SR', 'BIC #1,SR'],   # C=1: same as jc                | C=0: same as jnc
+            'jn':  ['cmp r0, r3', 'cmp r3, r3'],   # N=1: r0 - r3 sets negative     | N=0: r3==r3, result 0
+            'jge': ['cmp r3, r0', 'cmp r0, r3'],   # N=V=0: r3(0)-r0, no overflow   | N^V=1: r0-r3 sets N
+            'jl':  ['cmp r0, r3', 'cmp r3, r0'],   # N^V=1: r0-r3 sets N            | N=V=0: r3(0)-r0 clear
+        }
 
     # ------------------------------------------------------------------
     # Register / instruction sets
@@ -100,7 +119,7 @@ class MSP430Arch(ArchBase):
     
     @property
     def return_load_store(self) -> Set[str]:
-        return {"push","pop"}
+        return {}
     
     def is_cmp(self, line: Line) -> bool:
         """True if *line* is a conditional branch."""
@@ -160,7 +179,7 @@ class MSP430Arch(ArchBase):
             line_num = int(m.group(1), 16)
             encoding = m.group(2).strip().replace('  ',' ').strip()
             mnemonic = m.group(3).replace(' ','').strip()
-            operands = m.group(4).replace(' ','').strip().split(',') if m.group(4) else None
+            operands = [op.strip() for op in m.group(4).split(',')] if m.group(4) else None
             comment = m.group(5)
 
             target = None
@@ -168,6 +187,9 @@ class MSP430Arch(ArchBase):
                 target = int(comment.split('0x')[-1],16)
 
             for i, op in enumerate(operands):
+                if '&0x' in op:
+                    op = op.split('x')[-1].strip()
+                    target = int(op,16)
                 op = op.replace('#',"").replace('$',"")
                 operands[i] = op
 
@@ -203,7 +225,6 @@ class MSP430Arch(ArchBase):
         # 6. section, ege Section .text:
         m = self._SECTION_RE.match(raw)
         if m:
-            print("new section found")
             return Line(
                 raw=raw,
                 kind="section",
@@ -211,7 +232,6 @@ class MSP430Arch(ArchBase):
                 parent_label=None,
             )
 
-        print("Line is unkown - could not match")
         # 7. Unknown / comment / section header
         return Line(raw=raw, kind="unknown", parent_label=parent_label, section= parent_section,)
     
@@ -247,7 +267,7 @@ class MSP430Arch(ArchBase):
         
         if 'section' in line.raw:
             if "text" in line.raw:
-                return f".section .text\n.globl _cstart\n"
+                return f".section .text\n.globl _start\n"
             return f".section {line.raw.split('section')[1]}"
 
         if not line.encoding:
@@ -322,7 +342,7 @@ class MSP430Arch(ArchBase):
 
     @property
     def setup_start_len(self) -> int:
-        return int('4016',16) #TODO
+        return int('401a',16) #TODO
 
     @property
     def setup_start(self) -> str:
@@ -331,7 +351,8 @@ class MSP430Arch(ArchBase):
 .globl _start
 
 _start:
-    call getchar_uart
+    mov	#10752,	r1 ;#Set SP
+    call #getchar_uart
     jmp main
 _exit:
     jmp	_exit  
@@ -341,7 +362,7 @@ _exit:
     @property
     def setup_end(self) -> str:
         return """
-    ret
+    jmp	_exit 
 getchar_uart:
     .byte 0x1c, 0x42, 0x02, 0x00  ;#mov	&0x0002,r12	;0x0002
 	.byte 0x1d, 0x42, 0x04, 0x00  ;#mov	&0x0004,r13	;0x0004
@@ -351,20 +372,72 @@ main:
 
     @property
     def io_test(self) -> str:
-        return """\
-TODO IO test
+        return """
+.section .text
+.globl _start
+
+_start:
+    mov	#10752,	r1 ;#Set SP
+    call #getchar_uart
+    call #putchar_uart
+_exit:
+    jmp	_exit  
+getchar_uart:
+	.byte 0x1c, 0x42, 0x02, 0x00
+	.byte 0x1d, 0x42, 0x04, 0x00
+	.byte 0x30, 0x41
+putchar_uart:
+	.byte 0x82, 0x4c, 0x06, 0x00
+	.byte 0x82, 0x4d, 0x08, 0x00
+	.byte 0x30, 0x41	
 """
 
     @property
     def ret_test(self) -> str:
         return """\
-TODO ret test
+TODO Ret test
 """
 
     @property
     def lwsw_test(self) -> str:
         return """\
-TODO LWSW test
+.section .text
+.globl _start
+
+_start:
+    mov	#10752,	r1 ;#Set SP
+    ;Periph Range 0x00 - 0x200
+    mov #0x0000 , r4
+    mov @r4 ,r4
+    mov #0x01fe , r4
+    mov @r4,r4
+    ;Dmem Range 0x200 - 0x4000
+    mov #0x0202 , r4
+    mov @r4 ,r4
+    mov #0x03ffe , r4
+    mov @r4,r4
+    ;PMem Range  0x4000 - 0xFFFF
+    mov #0x4000 , r4
+    mov @r4 ,r4
+    mov #0xffff , r4
+    mov @r4,r4
+    ;push pop
+    push r4
+    push r4
+    pop r4
+    pop r4
+    call #getchar_uart
+    mov r12, r1
+    push r13
+    pop r13
+    jmp _exit
+_exit:
+    jmp	_exit  
+getchar_uart:
+	.byte 0x1c, 0x42, 0x02, 0x00
+	.byte 0x1d, 0x42, 0x04, 0x00
+	.byte 0x30, 0x41
+    
 """
 
     @property
@@ -377,43 +450,43 @@ TODO setup_tramp
 
     def set_reg_to_input(self, reg: str) -> str:
         """Emit a move from a0 (getchar result) into *reg*."""
-        return f"\t mov r13,{reg}"
+        return f"\tmov r13,{reg}"
 
     def format_pc_to_mem(self, mem: int) -> str:
         """Take mem like "c4" and format it as a .word directive with proper padding."""
         return "TODO format_pc_to_mem"
     
-    def out_jump(self, line:Line, jmp:int, file:str):
-        print(f"Gen jump - {line}")
-        target = jmp
-        j = line.mnemonic
-        
-        if (target< int('4030',16)):
-            print(f"Skip")
-            return
+    def out_jump(self, line:Line, target:int, file:str):
 
         if line.target:
-            #do somthing else
-            pass
-
-        dis = int(line.operands[-1],16)
-
-        if dis < (target< int('4040',16)):
+            dis = line.target
+        else:
+            print("No dest found for jump - exiting early!!")
             return
+    
+        if (target< int('4018',16)):
+            print(f"Skip")
+            return
+        if dis < int('4020',16):
+            print(f"Skip")
+            return
+        
         with open(file, "w") as f:
             f.write(".section .text\n.globl _start\n\n")
             f.write("_start:\n")
-            f.write(f"{j} L1 #0x{target:x}\n")
+            f.write("mov	#10752,	r1 ;#Set SP\n")
+            f.write(f"jmp L1 ;#0x{target:x}\n")
             f.write('_exit:\n')
             f.write('jmp _exit\n')
-            pc = int('4030',16)
+            pc = int('4018',16)
             wait_target = True
             wait_dest = True
             while ((wait_target or wait_dest)):
                 if( pc == target):
                     f.write("L1:\n")
-                    f.write(f"jal L2 #0x{dis:x}\n")
+                    f.write(f"call #L2 ;#0x{dis:x}\n")
                     f.write("jmp _exit\n")
+                    pc+=self.word_size
                     pc+=self.word_size
                     wait_target = False
                 elif( pc == dis):
@@ -423,6 +496,70 @@ TODO setup_tramp
                 else:
                     f.write('nop\n')
                 pc+=self.word_size
+
+
+    def out_branch(self, line:Line, target:int, file:str):
+        if line.target:
+            dis = line.target
+        else:
+            print("No dest found for jump - exiting early!!")
+            return
+        
+        if (target< int('4018',16)):
+            print(f"Skip")
+            return
+        if dis < int('4020',16):
+            print(f"Skip")
+            return
+        if (target<20 or dis < 20):
+            return
+        
+        if target >int('7fff',16):
+            print("Warning PC neg in this case need to rethinkg some stuff")
+        with open(file, "w") as f:
+            f.write(".section .text\n.globl _start\n\n")
+            f.write("_start:\n")
+            f.write("mov	#10752,	r1 ;#Set SP\n")
+            f.write(f"jmp L1 ;#0x{target:x}\n")
+            f.write('_exit:\n')
+            f.write('jmp _exit\n')
+
+            pc = int('4018',16)
+            wait_target = True
+            wait_dest = True
+            while ((wait_target or wait_dest)):
+                if( pc == target -6 ):
+                    f.write("L1:\n")
+                    #set up False cond
+                    f.write(f"{self.cond_setup[line.mnemonic][1]}\n")
+                    #write jump
+                    f.write(f"{line.mnemonic} L1;#{dis:x}\n")
+                    #set up true cond
+                    f.write(f"{self.cond_setup[line.mnemonic][0]}\n")
+                    #write jump
+                    f.write(f"{line.mnemonic} L2;#{dis:x}\n")
+                    wait_target = False
+                    pc+=self.word_size*3
+                elif( pc == dis):
+                    f.write("L2:\n")
+                    f.write("jmp _exit\n")
+                    pc+=self.word_size
+                    wait_dest = False
+                else:
+                    f.write('nop\n')
+                pc+=self.word_size
+
+    def out_cmp(self, branch:str, line: Line, outfile: str ):
+        with open(outfile, 'w') as f:
+            #write setup
+            f.write(self.setup_start)
+            #set operand x
+            f.write(self.setup_end)
+            for operand in line.operands:
+                if operand in self.register_list:
+                    f.write(self.set_reg_to_input(operand)+"\n")
+            f.write(f"\tcmp {branch}\n")
+            f.write(f"\tjmp _exit\n")
 
 # ---------------------------------------------------------------------------
 # Module-level helpers
@@ -437,5 +574,8 @@ def _split_operands(operands_str: str) -> List[str]:
         return []
     parts = re.split(r',\s*', operands_str.strip())
     return [p.strip() for p in parts if p.strip()]
+
+
+    
 
 

@@ -50,7 +50,7 @@ MEMORY {
 
 SECTIONS {
   /* Reset jump section (executed first on reset) */
-  __rstjmp : {
+  .rstjmp : {
     KEEP(*(.rstjmp))
   } > RSTJMP
 
@@ -110,10 +110,12 @@ SECTIONS {
     KEEP(*(__interrupt_vector_nmi)) 
   } > VECT14
 
- 
-
     /* Provide load addresses for data initialization */
   __data_load_start = LOADADDR(.data);
   __data_load_end = __data_load_start + SIZEOF(.data);
+
+  __interrupt_vector_reset : {
+    SHORT(__rst_base)
+  } > RESETVEC
 
 }
