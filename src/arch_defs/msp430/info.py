@@ -1,0 +1,79 @@
+# ---------------------------------------------------------------------------
+# Register names
+# ---------------------------------------------------------------------------
+REG_NAMES = [
+    "pc", "sp", "sr", "cg",  # r0-r3 (special)
+    "r4", "r5", "r6", "r7", "r8", "r9",
+    "r10", "r11", "r12", "r13", "r14", "r15",
+]
+
+# ---------------------------------------------------------------------------
+# Opcode tables
+# ---------------------------------------------------------------------------
+# Format I: bits 15-12 → mnemonic  (values 4..15)
+_FMT1_OPS: dict[int, str] = {
+    0x4: "mov",  0x5: "add",  0x6: "addc", 0x7: "subc",
+    0x8: "sub",  0x9: "cmp",  0xa: "dadd", 0xb: "bit",
+    0xc: "bic",  0xd: "bis",  0xe: "xor",  0xf: "and",
+}
+
+# Format II: bits 9-7, triggered when bits 15-10 == 0b000100
+_FMT2_OPS: dict[int, str] = {
+    0: "rrc", 1: "swpb", 2: "rra", 3: "sxt",
+    4: "push", 5: "call", 6: "reti",
+}
+
+# Format III: bits 12-10 → mnemonic, triggered when bits 15-13 == 0b001
+_FMT3_OPS: dict[int, str] = {
+    0: "jne", 1: "jeq", 2: "jnc", 3: "jc",
+    4: "jn",  5: "jge", 6: "jl",  7: "jmp",
+}
+
+# Instructions that do *not* use the .b suffix even when BW=1
+_NO_BYTE_SUFFIX = frozenset({"swpb", "sxt", "call", "reti"})
+
+# Instructions that modify SR flags but don't write their destination reg
+_COMPARE_ONLY = frozenset({"cmp", "bit"})
+
+
+# ---------------------------------------------------------------------------
+# Operand representation
+# ---------------------------------------------------------------------------
+@dataclass
+class Operand:
+    """A decoded MSP430 source or destination operand."""
+    mode: str       # see MODE_* constants below
+    reg: Optional[str] = None
+    value: Optional[int] = None  # immediate / offset / absolute address / constant
+
+    # mode constants
+    MODE_REG        = "reg"          # Rn
+    MODE_INDEXED    = "indexed"      # X(Rn)
+    MODE_INDIRECT   = "indirect"     # @Rn
+    MODE_INC        = "indirect_inc" # @Rn+
+    MODE_IMMEDIATE  = "immediate"    # #N
+    MODE_SYMBOLIC   = "symbolic"     # ADDR  (PC-relative)
+    MODE_ABSOLUTE   = "absolute"     # &ADDR
+    MODE_CONSTANT   = "constant"     # constant generator
+
+    def __str__(self) -> str:
+        if self.mode == self.MODE_REG:
+            return self.reg or "?"
+        if self.mode == self.MODE_INDEXED:
+            return f"0x{self.value:x}({self.reg})"
+        if self.mode == self.MODE_INDIRECT:
+            return f"@{self.reg}"
+        if self.mode == self.MODE_INC:
+            return f"@{self.reg}+"
+        if self.mode == self.MODE_IMMEDIATE:
+            v = self.value if self.value is not None else 0
+            return f"#0x{v:x}" if v >= 0 else f"#-0x{-v:x}"
+        if self.mode == self.MODE_SYMBOLIC:
+            return f"0x{self.value:04x}"
+        if self.mode == self.MODE_ABSOLUTE:
+            return f"&0x{self.value:04x}"
+        if self.mode == self.MODE_CONSTANT:
+            return f"#{self.value}"
+        return "?"
+
+
