@@ -1,12 +1,6 @@
 from .base import ArchBase
-from .riscv import RISCVArch
-from .msp430 import MSP430Arch
 
-__all__ = ["ArchBase", "RISCVArch","MSP430Arch"]
+# RISCVArch and MSP430Arch are stubs — to be implemented in arch_defs/riscv/riscv.py
+# and arch_defs/msp430/msp430.py respectively.
 
-arch_map = {
-            'riscv': RISCVArch,
-            'riscvi': RISCVArch,
-            'riscvim': RISCVArch,
-            'msp430': MSP430Arch
-        }
+__all__ = ["ArchBase"]

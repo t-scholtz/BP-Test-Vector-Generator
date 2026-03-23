@@ -12,11 +12,13 @@ Reference: MSP430 CPU Architecture, SLAU144K §4.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Iterator, Optional
+from typing import Iterator
 
-import info as Msp430
-
+from .info import (
+    REG_NAMES, _FMT1_OPS, _FMT2_OPS, _FMT3_OPS,
+    _NO_BYTE_SUFFIX, _COMPARE_ONLY, Operand,
+)
+from data_classes.instruction import Instruction
 
 
 # ---------------------------------------------------------------------------
@@ -40,61 +42,61 @@ def _decode_src(
     Decode a source operand, advancing word_gen for extension words.
     Appended to *consumed* so the caller knows the final instruction size.
     """
-    rname = Msp430.REG_NAMES[reg]
+    rname = REG_NAMES[reg]
 
     # CG1 (R2 / SR) — constant generator special cases
     if reg == 2:
         if as_ == 0:
-            return Msp430.Operand(Msp430.Operand.MODE_REG, rname)
+            return Operand(Operand.MODE_REG, rname)
         if as_ == 1:                       # absolute mode
             w = next(word_gen); consumed.append(w)
-            return Msp430.Operand(Msp430.Operand.MODE_ABSOLUTE, value=w)
+            return Operand(Operand.MODE_ABSOLUTE, value=w)
         if as_ == 2:
-            return Msp430.Operand(Msp430.Operand.MODE_CONSTANT, value=4)
-        return Msp430.Operand(Msp430.Operand.MODE_CONSTANT, value=8)
+            return Operand(Operand.MODE_CONSTANT, value=4)
+        return Operand(Operand.MODE_CONSTANT, value=8)
 
     # CG2 (R3) — constant generator
     if reg == 3:
-        return Msp430.Operand(Msp430.Operand.MODE_CONSTANT, value={0: 0, 1: 1, 2: 2, 3: -1}[as_])
+        return Operand(Operand.MODE_CONSTANT, value={0: 0, 1: 1, 2: 2, 3: -1}[as_])
 
     # PC (R0) — immediate / symbolic
     if reg == 0:
         if as_ == 0:
-            return Operand(Msp430.Operand.MODE_REG, rname)
+            return Operand(Operand.MODE_REG, rname)
         if as_ == 1:                       # symbolic (PC-relative)
             w = next(word_gen); consumed.append(w)
-            return Msp430.Operand(Msp430.Operand.MODE_SYMBOLIC, value=w)
+            return Operand(Operand.MODE_SYMBOLIC, value=w)
         if as_ == 2:
-            return Msp430.Operand(Msp430.Operand.MODE_INDIRECT, rname)
+            return Operand(Operand.MODE_INDIRECT, rname)
         # as_ == 3 → immediate mode (#N)
         w = next(word_gen); consumed.append(w)
-        return Msp430.Operand(Msp430.Operand.MODE_IMMEDIATE, value=w)
+        return Operand(Operand.MODE_IMMEDIATE, value=w)
 
     # General-purpose registers
     if as_ == 0:
-        return Msp430.Operand(Msp430.Operand.MODE_REG, rname)
+        return Operand(Operand.MODE_REG, rname)
     if as_ == 1:
         w = next(word_gen); consumed.append(w)
-        return Msp430.Operand(Msp430.Operand.MODE_INDEXED, rname, w)
+        return Operand(Operand.MODE_INDEXED, rname, w)
     if as_ == 2:
-        return Msp430.Operand(Msp430.Operand.MODE_INDIRECT, rname)
+        return Operand(Operand.MODE_INDIRECT, rname)
     # as_ == 3: indirect autoincrement — no extension word
-    return Msp430.Operand(Msp430.Operand.MODE_INC, rname)
+    return Operand(Operand.MODE_INC, rname)
 
 
-def _decode_dst(reg: int, ad: int, word_gen: Iterator[int], consumed: list[int]) -> Msp430.Operand:
+def _decode_dst(reg: int, ad: int, word_gen: Iterator[int], consumed: list[int]) -> Operand:
     """Decode a destination operand."""
     rname = REG_NAMES[reg]
     if reg == 2 and ad == 1:               # absolute mode for dst
         w = next(word_gen); consumed.append(w)
-        return Msp430.Operand(Msp430.Operand.MODE_ABSOLUTE, value=w)
+        return Operand(Operand.MODE_ABSOLUTE, value=w)
     if reg == 0 and ad == 1:               # symbolic dst
         w = next(word_gen); consumed.append(w)
-        return Msp430.Operand(Msp430.Operand.MODE_SYMBOLIC, value=w)
+        return Operand(Operand.MODE_SYMBOLIC, value=w)
     if ad == 0:
-        return Msp430.Operand(Msp430.Operand.MODE_REG, rname)
+        return Operand(Operand.MODE_REG, rname)
     w = next(word_gen); consumed.append(w)
-    return Msp430.Operand(Operand.MODE_INDEXED, rname, w)
+    return Operand(Operand.MODE_INDEXED, rname, w)
 
 
 def _reg_ops(operand: Operand) -> list[str]:
@@ -140,14 +142,16 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
             op = Operand(Operand.MODE_SYMBOLIC, value=target)
 
             instructions.append(Instruction(
-                address=addr,
+                address=f"{addr:x}",
+                line_num=addr,
+                kind="instruction",
                 mnemonic=mnemonic,
                 op_str=str(op),
                 size=2,
                 raw_bytes=data[offset : offset + 2],
                 regs_read=["pc"],
                 regs_write=["pc"],
-                operands=[op],
+                operands=[str(op)],
             ))
             offset += 2
             continue
@@ -167,7 +171,9 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
 
             if base_mnem == "reti":
                 instructions.append(Instruction(
-                    address=addr,
+                    address=f"{addr:x}",
+                    line_num=addr,
+                    kind="instruction",
                     mnemonic="reti",
                     op_str="",
                     size=2,
@@ -201,14 +207,16 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
                     regs_w.append(operand.reg)
 
             instructions.append(Instruction(
-                address=addr,
+                address=f"{addr:x}",
+                line_num=addr,
+                kind="instruction",
                 mnemonic=mnemonic,
                 op_str=str(operand),
                 size=size,
                 raw_bytes=data[offset : offset + size],
-                regs_read=list(dict.fromkeys(regs_r)),    # deduplicate, preserve order
+                regs_read=list(dict.fromkeys(regs_r)),
                 regs_write=list(dict.fromkeys(regs_w)),
-                operands=[operand],
+                operands=[str(operand)],
             ))
             offset += size
             continue
@@ -239,7 +247,6 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
 
             regs_r = _reg_ops(src_op)
             if dst_op.mode in (Operand.MODE_INDEXED, Operand.MODE_ABSOLUTE, Operand.MODE_SYMBOLIC):
-                # Indexed dst also reads the register (for address calc)
                 regs_r += _reg_ops(dst_op)
             elif base_mnem in _COMPARE_ONLY:
                 regs_r += _reg_ops(dst_op)
@@ -249,15 +256,18 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
                 if dst_op.mode == Operand.MODE_REG and dst_op.reg:
                     regs_w.append(dst_op.reg)
 
+            op_str = f"{src_op}, {dst_op}"
             instructions.append(Instruction(
-                address=addr,
+                address=f"{addr:x}",
+                line_num=addr,
+                kind="instruction",
                 mnemonic=mnemonic,
-                op_str=f"{src_op}, {dst_op}",
+                op_str=op_str,
                 size=size,
                 raw_bytes=data[offset : offset + size],
                 regs_read=list(dict.fromkeys(regs_r)),
                 regs_write=list(dict.fromkeys(regs_w)),
-                operands=[src_op, dst_op],
+                operands=[str(src_op), str(dst_op)],
             ))
             offset += size
             continue
@@ -266,7 +276,9 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
         # Unknown — emit placeholder and advance one word
         # ----------------------------------------------------------------
         instructions.append(Instruction(
-            address=addr,
+            address=f"{addr:x}",
+            line_num=addr,
+            kind="instruction",
             mnemonic=".word",
             op_str=f"0x{word:04x}",
             size=2,

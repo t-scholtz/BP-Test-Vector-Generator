@@ -1,0 +1,140 @@
+
+./build/programs/Tea8/Tea8.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00060137          	lui	x2,0x60
+   4:	00010113          	mv	x2,x2
+   8:	1a0000ef          	jal	1a8 <main>
+   c:	0040006f          	j	10 <_exit>
+
+00000010 <_exit>:
+  10:	00100073          	ebreak
+  14:	0000006f          	j	14 <_exit+0x4>
+
+00000018 <code>:
+  18:	00052683          	lw	x13,0(x10)
+  1c:	00452703          	lw	x14,4(x10)
+  20:	0005af03          	lw	x30,0(x11)
+  24:	0045ae83          	lw	x29,4(x11)
+  28:	0085ae03          	lw	x28,8(x11)
+  2c:	00c5a303          	lw	x6,12(x11)
+  30:	00000613          	li	x12,0
+  34:	9e3788b7          	lui	x17,0x9e378
+  38:	9b988893          	addi	x17,x17,-1607 # 9e3779b9 <IO_BASE+0x5e3779b9>
+  3c:	c6ef3837          	lui	x16,0xc6ef3
+  40:	72080813          	addi	x16,x16,1824 # c6ef3720 <IO_BASE+0x86ef3720>
+  44:	01160633          	add	x12,x12,x17
+  48:	00471793          	slli	x15,x14,0x4
+  4c:	01e787b3          	add	x15,x15,x30
+  50:	00575593          	srli	x11,x14,0x5
+  54:	01d585b3          	add	x11,x11,x29
+  58:	00b7c7b3          	xor	x15,x15,x11
+  5c:	00e605b3          	add	x11,x12,x14
+  60:	00b7c7b3          	xor	x15,x15,x11
+  64:	00f686b3          	add	x13,x13,x15
+  68:	00469793          	slli	x15,x13,0x4
+  6c:	01c787b3          	add	x15,x15,x28
+  70:	0056d593          	srli	x11,x13,0x5
+  74:	006585b3          	add	x11,x11,x6
+  78:	00b7c7b3          	xor	x15,x15,x11
+  7c:	00d605b3          	add	x11,x12,x13
+  80:	00b7c7b3          	xor	x15,x15,x11
+  84:	00f70733          	add	x14,x14,x15
+  88:	fb061ee3          	bne	x12,x16,44 <code+0x2c>
+  8c:	00d52023          	sw	x13,0(x10)
+  90:	00e52223          	sw	x14,4(x10)
+  94:	00008067          	ret
+
+00000098 <decode>:
+  98:	00052603          	lw	x12,0(x10)
+  9c:	00452683          	lw	x13,4(x10)
+  a0:	0085ae83          	lw	x29,8(x11)
+  a4:	00c5ae03          	lw	x28,12(x11)
+  a8:	0005a303          	lw	x6,0(x11)
+  ac:	0045a883          	lw	x17,4(x11)
+  b0:	c6ef3737          	lui	x14,0xc6ef3
+  b4:	72070713          	addi	x14,x14,1824 # c6ef3720 <IO_BASE+0x86ef3720>
+  b8:	61c88837          	lui	x16,0x61c88
+  bc:	64780813          	addi	x16,x16,1607 # 61c88647 <IO_BASE+0x21c88647>
+  c0:	00461793          	slli	x15,x12,0x4
+  c4:	01d787b3          	add	x15,x15,x29
+  c8:	00565593          	srli	x11,x12,0x5
+  cc:	01c585b3          	add	x11,x11,x28
+  d0:	00b7c7b3          	xor	x15,x15,x11
+  d4:	00e605b3          	add	x11,x12,x14
+  d8:	00b7c7b3          	xor	x15,x15,x11
+  dc:	40f686b3          	sub	x13,x13,x15
+  e0:	00469793          	slli	x15,x13,0x4
+  e4:	006787b3          	add	x15,x15,x6
+  e8:	0056d593          	srli	x11,x13,0x5
+  ec:	011585b3          	add	x11,x11,x17
+  f0:	00b7c7b3          	xor	x15,x15,x11
+  f4:	00e685b3          	add	x11,x13,x14
+  f8:	00b7c7b3          	xor	x15,x15,x11
+  fc:	40f60633          	sub	x12,x12,x15
+ 100:	01070733          	add	x14,x14,x16
+ 104:	fa071ee3          	bnez	x14,c0 <decode+0x28>
+ 108:	00c52023          	sw	x12,0(x10)
+ 10c:	00d52223          	sw	x13,4(x10)
+ 110:	00008067          	ret
+
+00000114 <benchmark_main>:
+ 114:	fd010113          	addi	x2,x2,-48 # 5ffd0 <__heap_start+0x1ffd0>
+ 118:	02112623          	sw	x1,44(x2)
+ 11c:	02812423          	sw	x8,40(x2)
+ 120:	1dc00793          	li	x15,476
+ 124:	0007a603          	lw	x12,0(x15)
+ 128:	0047a683          	lw	x13,4(x15)
+ 12c:	0087a703          	lw	x14,8(x15)
+ 130:	00c7a783          	lw	x15,12(x15)
+ 134:	00c12823          	sw	x12,16(x2)
+ 138:	00d12a23          	sw	x13,20(x2)
+ 13c:	00e12c23          	sw	x14,24(x2)
+ 140:	00f12e23          	sw	x15,28(x2)
+ 144:	00200413          	li	x8,2
+ 148:	07c000ef          	jal	1c4 <getchar_uart>
+ 14c:	00a12423          	sw	x10,8(x2)
+ 150:	074000ef          	jal	1c4 <getchar_uart>
+ 154:	00a12623          	sw	x10,12(x2)
+ 158:	01010593          	addi	x11,x2,16
+ 15c:	00810513          	addi	x10,x2,8
+ 160:	eb9ff0ef          	jal	18 <code>
+ 164:	00812503          	lw	x10,8(x2)
+ 168:	068000ef          	jal	1d0 <putchar_uart>
+ 16c:	00c12503          	lw	x10,12(x2)
+ 170:	060000ef          	jal	1d0 <putchar_uart>
+ 174:	01010593          	addi	x11,x2,16
+ 178:	00810513          	addi	x10,x2,8
+ 17c:	f1dff0ef          	jal	98 <decode>
+ 180:	00812503          	lw	x10,8(x2)
+ 184:	04c000ef          	jal	1d0 <putchar_uart>
+ 188:	00c12503          	lw	x10,12(x2)
+ 18c:	044000ef          	jal	1d0 <putchar_uart>
+ 190:	fff40413          	addi	x8,x8,-1
+ 194:	fa041ae3          	bnez	x8,148 <benchmark_main+0x34>
+ 198:	02c12083          	lw	x1,44(x2)
+ 19c:	02812403          	lw	x8,40(x2)
+ 1a0:	03010113          	addi	x2,x2,48
+ 1a4:	00008067          	ret
+
+000001a8 <main>:
+ 1a8:	ff010113          	addi	x2,x2,-16
+ 1ac:	00112623          	sw	x1,12(x2)
+ 1b0:	f65ff0ef          	jal	114 <benchmark_main>
+ 1b4:	00000513          	li	x10,0
+ 1b8:	00c12083          	lw	x1,12(x2)
+ 1bc:	01010113          	addi	x2,x2,16
+ 1c0:	00008067          	ret
+
+000001c4 <getchar_uart>:
+ 1c4:	400007b7          	lui	x15,0x40000
+ 1c8:	0007a503          	lw	x10,0(x15) # 40000000 <IO_BASE>
+ 1cc:	00008067          	ret
+
+000001d0 <putchar_uart>:
+ 1d0:	400007b7          	lui	x15,0x40000
+ 1d4:	00a7a223          	sw	x10,4(x15) # 40000004 <IO_BASE+0x4>
+ 1d8:	00008067          	ret

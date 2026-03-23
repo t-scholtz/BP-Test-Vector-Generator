@@ -2,31 +2,26 @@
 Disassembler dispatch layer.
 
 RISC-V (riscvi / riscvim) → Capstone CS_ARCH_RISCV
-MSP430                    → custom msp430_decoder
+MSP430                    → custom msp430 decoder
 
 Both backends return a list of Instruction objects with a common interface:
-    .address    int         virtual address
-    .mnemonic   str         lowercase mnemonic  (may include .b suffix for MSP430)
-    .op_str     str         operand string  (for assembly output)
+    .address    int         virtual address (stored in line_num)
+    .mnemonic   str         lowercase mnemonic
+    .op_str     str         operand string
     .size       int         instruction size in bytes
     .raw_bytes  bytes       raw encoding
     .regs_read  list[str]   registers read by the instruction
     .regs_write list[str]   registers written by the instruction
-    .operands   list        architecture-specific operand objects
+    .operands   list[str]   operand strings
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Union
-
 import capstone
-import capstone.riscv
 
 from elf_loader import ElfInfo, ElfSection
-
 from data_classes.instruction import Instruction
-
-import arch_defs.msp430.decoder  as msp430_decoder
+from arch_defs.riscv.info import _riscv_regs_from_operands
+import arch_defs.msp430.decoder as msp430_decoder
 
 
 # ---------------------------------------------------------------------------
@@ -50,39 +45,44 @@ def _disasm_riscv(sections: list[ElfSection], arch: str, bits: int) -> list[Inst
             regs_read, regs_write = _riscv_regs_from_operands(
                 insn.mnemonic, list(insn.operands), insn.reg_name
             )
+            operands = [op.strip() for op in insn.op_str.split(',') if op.strip()] if insn.op_str else []
+            encoding = " ".join(f"{b:02x}" for b in insn.bytes)
             instructions.append(Instruction(
-                address=insn.address,
+                line_num=insn.address,
+                address=f"{insn.address:x}",
+                kind="instruction",
                 mnemonic=insn.mnemonic.lower(),
                 op_str=insn.op_str,
+                operands=operands,
                 size=insn.size,
                 raw_bytes=bytes(insn.bytes),
+                encoding=encoding,
                 regs_read=regs_read,
                 regs_write=regs_write,
-                operands=list(insn.operands),
             ))
 
-    instructions.sort(key=lambda i: i.address)
+    instructions.sort(key=lambda i: i.line_num)
     return instructions
 
 
 # ---------------------------------------------------------------------------
 # MSP430 via custom decoder
 # ---------------------------------------------------------------------------
-def _disasm_msp430(sections: list[ElfSection]) -> list[msp430_decoder.Instruction]:
-    instructions: list[msp430_decoder.Instruction] = []
+def _disasm_msp430(sections: list[ElfSection]) -> list[Instruction]:
+    instructions: list[Instruction] = []
     for section in sections:
         instructions.extend(msp430_decoder.decode(section.data, section.vaddr))
-    instructions.sort(key=lambda i: i.address)
+    instructions.sort(key=lambda i: i.line_num)
     return instructions
 
 
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
-def disassemble(elf_info: ElfInfo = None) -> list[AnyInstruction]:
+def disassemble(elf_info: ElfInfo) -> list[Instruction]:
     """
     Disassemble all executable sections in *elf_info* and return a sorted
-    list of instructions.
+    list of Instruction objects.
     """
     arch = elf_info.arch
     if arch in ("riscvi", "riscvim"):
@@ -93,42 +93,27 @@ def disassemble(elf_info: ElfInfo = None) -> list[AnyInstruction]:
 
 
 def dump_disassembly(
-    instructions: list[AnyInstruction],
+    instructions: list[Instruction],
     symbols: dict[int, str] | None = None,
     file=None,
 ) -> None:
     """
     Print a formatted disassembly listing to *file* (defaults to stdout).
 
-    Format per line:
-        0x<addr>:  <raw bytes>  <mnemonic>  <op_str>
-
-    Symbol labels from the ELF are printed above the instruction they mark.
-
-    Parameters
-    ----------
-    instructions:
-        Sorted output of disassemble().
-    symbols:
-        Optional address → name map from ElfInfo.symbols.  When provided,
-        a label line is emitted before each instruction whose address has an
-        entry.
-    file:
-        Output stream.  Defaults to sys.stdout.
+    Symbol labels are printed above the instruction they mark.
     """
     import sys
     out = file or sys.stdout
     sym = symbols or {}
 
-    # Determine raw-bytes column width from the widest instruction in the list
     max_bytes = max((i.size for i in instructions), default=4)
     bytes_col = max_bytes * 2 + max_bytes - 1   # "xx xx xx xx" style
 
     for insn in instructions:
-        # Symbol label
-        if insn.address in sym:
-            print(f"\n{sym[insn.address]}:", file=out)
+        addr = insn.line_num
+        if addr in sym:
+            print(f"\n{sym[addr]}:", file=out)
 
         raw_hex = " ".join(f"{b:02x}" for b in insn.raw_bytes)
         asm = f"{insn.mnemonic}  {insn.op_str}".rstrip()
-        print(f"  0x{insn.address:08x}:  {raw_hex:<{bytes_col}}  {asm}", file=out)
+        print(f"  0x{addr:08x}:  {raw_hex:<{bytes_col}}  {asm}", file=out)

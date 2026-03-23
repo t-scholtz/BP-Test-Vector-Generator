@@ -1,26 +1,31 @@
+from __future__ import annotations
+from dataclasses import dataclass, field
+from typing import List, Optional
+
+
 @dataclass
 class Instruction:
     """
-    Represents a parsed intruction
+    Represents a parsed instruction.
 
     Attributes
     ----------
-    raw          : raw bytes of intructions
-    len          : number of bytes long intruction is
+    raw          : raw bytes of instruction
+    len          : number of bytes long instruction is
     line_num     : instruction address as an integer
     address      : hex address string (e.g. "3c")
     kind         : 'ALU | Jump | Branch | Cmp'
-    mem_effect   : boolean - does the intruction make a change to or load from memory
+    mem_effect   : boolean - does the instruction make a change to or load from memory
     section      : ELF section name (e.g. ".text", ".rodata")
     label        : function/symbol name when the line is a label (e.g. "getchar_uart")
     mnemonic     : instruction or directive mnemonic (e.g. "jal", ".word")
     operands     : list of operand strings (e.g. ["a0", "0xc4"])
     parent_label : name of the most-recently-seen label
-    target       : Target address 
+    target       : Target address
     offset       : Offset for when instruction doesn't have target
     op_str       : full operand string from Capstone (e.g. "a0, a1, 0xc4")
-    regs_read    : register names read by the instruction (from Elf-ISA-Analyser)
-    regs_write   : register names written by the instruction (from Elf-ISA-Analyser)
+    regs_read    : register names read by the instruction
+    regs_write   : register names written by the instruction
     """
     raw: str = ""
     line_num: int = None
@@ -33,14 +38,13 @@ class Instruction:
     operands: List[str] = field(default_factory=list)
     parent_label: Optional[str] = None
     target: str = ""
-    # Fields populated by Elf-ISA-Analyser ELF-based parsing
     op_str: str = ""
     regs_read: List[str] = field(default_factory=list)
     regs_write: List[str] = field(default_factory=list)
     size: int = 0
     raw_bytes: bytes = b""
 
-    def __repr__(self) -> str:  # pragma: no cover
+    def __repr__(self) -> str:
         if self.kind == "label":
             return f"{self.label}:"
         if self.kind == "instruction":
@@ -48,8 +52,8 @@ class Instruction:
             return f"{self.mnemonic} {ops}"
         return f"{self.raw} | {self.kind} | {self.section}"
 
-    def copy(self) -> "Line":
-        return Line(
+    def copy(self) -> "Instruction":
+        return Instruction(
             raw=self.raw,
             line_num=self.line_num,
             kind=self.kind,

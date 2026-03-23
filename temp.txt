@@ -1,1 +1,0 @@
-Can you help me fix this project. I am doing a big re-formatting and essentialy threw away most of the old spagetti code. Step 1 is we need to get the elf_disasembler working. Since I am reformatting old code there are parts that might refrence non-exstint code or old implementations of it. I am trying to re-create it but with this new strucutre.
