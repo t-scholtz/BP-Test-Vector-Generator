@@ -82,6 +82,63 @@ RV32_PSEUDO: frozenset[str] = frozenset({
 })
 
 
+# ---------------------------------------------------------------------------
+# Instruction type classification
+# ---------------------------------------------------------------------------
+
+_RISCV_JUMP: frozenset[str] = frozenset({
+    # Base ISA
+    "jal", "jalr",
+    # Pseudos (call, tail are jal/jalr aliases; j/jr are unconditional)
+    "j", "jr", "call", "tail",
+})
+
+_RISCV_RETURN: frozenset[str] = frozenset({"ret"})
+
+_RISCV_BRANCH: frozenset[str] = frozenset({
+    "beq", "bne", "blt", "bge", "bltu", "bgeu",
+    "beqz", "bnez", "blez", "bgez", "bltz", "bgtz",
+    "bgt", "ble", "bgtu", "bleu",
+})
+
+# RISC-V branches encode the compare, so there is no separate cmp category.
+
+_RISCV_MEMORY: frozenset[str] = frozenset({
+    # Loads
+    "lb", "lh", "lw", "lbu", "lhu",
+    # Stores
+    "sb", "sh", "sw",
+    # RV64 extensions
+    "ld", "sd", "lwu",
+})
+
+_RISCV_OTHER: frozenset[str] = frozenset({
+    "nop", "fence", "fence.i", "ecall", "ebreak",
+})
+
+
+def classify_mnemonic(mnemonic: str) -> str:
+    """
+    Classify a RISC-V mnemonic into one of:
+      'jump', 'return', 'branch', 'memory', 'arithmetic', 'other'
+
+    RISC-V branch instructions encode the comparison, so there is no
+    separate 'cmp' category — branches are just 'branch'.
+    """
+    mnem = mnemonic.lower()
+    if mnem in _RISCV_JUMP:
+        return "jump"
+    if mnem in _RISCV_RETURN:
+        return "return"
+    if mnem in _RISCV_BRANCH:
+        return "branch"
+    if mnem in _RISCV_MEMORY:
+        return "memory"
+    if mnem in _RISCV_OTHER:
+        return "other"
+    return "arithmetic"
+
+
 def canonical_set(arch: str) -> frozenset[str]:
     """Return the set of canonical (non-pseudo) instruction mnemonics for *arch*."""
     if arch == "riscvi":

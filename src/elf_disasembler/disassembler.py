@@ -20,7 +20,7 @@ import capstone
 
 from elf_loader import ElfInfo, ElfSection
 from data_classes.instruction import Instruction
-from arch_defs.riscv.info import _riscv_regs_from_operands
+from arch_defs.riscv.info import _riscv_regs_from_operands, classify_mnemonic as _riscv_classify
 import arch_defs.msp430.decoder as msp430_decoder
 
 
@@ -51,6 +51,7 @@ def _disasm_riscv(sections: list[ElfSection], arch: str, bits: int) -> list[Inst
                 line_num=insn.address,
                 address=f"{insn.address:x}",
                 kind="instruction",
+                itype=_riscv_classify(insn.mnemonic),
                 mnemonic=insn.mnemonic.lower(),
                 op_str=insn.op_str,
                 operands=operands,

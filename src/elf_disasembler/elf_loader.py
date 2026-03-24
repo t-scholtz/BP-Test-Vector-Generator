@@ -140,7 +140,7 @@ def load_elf(path: str, arch_override: Optional[str] = None) -> ElfInfo:
                 for sym in section.iter_symbols():
                     addr = sym["st_value"]
                     name = sym.name
-                    if addr == 0 or not name:
+                    if addr == 0 and not name:
                         continue
                     clean_addr = addr & ~1
                     symbols[clean_addr] = name

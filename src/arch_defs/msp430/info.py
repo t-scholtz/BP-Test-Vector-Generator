@@ -83,6 +83,59 @@ class Operand:
 
 
 # ---------------------------------------------------------------------------
+# Instruction type classification
+# ---------------------------------------------------------------------------
+
+# Modes that imply an explicit memory access
+_MEMORY_MODES: frozenset[str] = frozenset({
+    Operand.MODE_INDEXED,
+    Operand.MODE_INDIRECT,
+    Operand.MODE_INC,
+    Operand.MODE_SYMBOLIC,
+    Operand.MODE_ABSOLUTE,
+})
+
+_JUMP_MNEMS: frozenset[str] = frozenset({"call", "jmp"})
+_BRANCH_MNEMS: frozenset[str] = frozenset({"jne", "jeq", "jnc", "jc", "jn", "jge", "jl"})
+# cmp / bit set flags only; .b variants included
+_CMP_MNEMS: frozenset[str] = frozenset({"cmp", "cmp.b", "bit", "bit.b"})
+
+
+def classify_instruction(
+    mnemonic: str,
+    src_op: Optional[Operand] = None,
+    dst_op: Optional[Operand] = None,
+) -> str:
+    """
+    Classify an MSP430 instruction into one of:
+      'jump', 'return', 'branch', 'cmp', 'memory', 'arithmetic'
+
+    Priority (highest first):
+      1. return  — reti
+      2. jump    — call, jmp
+      3. branch  — conditional jumps
+      4. cmp     — cmp / bit (flag-setting only, no writeback)
+      5. memory  — any instruction where src or dst uses a memory-addressing
+                   mode (indexed, indirect, indirect_inc, symbolic, absolute)
+      6. arithmetic — everything else
+    """
+    mnem = mnemonic.lower()
+    if mnem == "reti":
+        return "return"
+    if mnem in _JUMP_MNEMS:
+        return "jump"
+    if mnem in _BRANCH_MNEMS:
+        return "branch"
+    if mnem in _CMP_MNEMS:
+        return "cmp"
+    if src_op is not None and src_op.mode in _MEMORY_MODES:
+        return "memory"
+    if dst_op is not None and dst_op.mode in _MEMORY_MODES:
+        return "memory"
+    return "arithmetic"
+
+
+# ---------------------------------------------------------------------------
 # Canonical instruction set (for ISA coverage analysis)
 # ---------------------------------------------------------------------------
 

@@ -1,3 +1,3 @@
-from .base import ArchBase
+from .base import SyntaxArch
 
-__all__ = ["ArchBase"]
+__all__ = ["SyntaxArch"]

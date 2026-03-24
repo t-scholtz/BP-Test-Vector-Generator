@@ -16,7 +16,7 @@ from typing import Iterator
 
 from .info import (
     REG_NAMES, _FMT1_OPS, _FMT2_OPS, _FMT3_OPS,
-    _NO_BYTE_SUFFIX, _COMPARE_ONLY, Operand,
+    _NO_BYTE_SUFFIX, _COMPARE_ONLY, Operand, classify_instruction,
 )
 from data_classes.instruction import Instruction
 
@@ -145,6 +145,7 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
                 address=f"{addr:x}",
                 line_num=addr,
                 kind="instruction",
+                itype=classify_instruction(mnemonic),
                 mnemonic=mnemonic,
                 op_str=str(op),
                 size=2,
@@ -174,6 +175,7 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
                     address=f"{addr:x}",
                     line_num=addr,
                     kind="instruction",
+                    itype="return",
                     mnemonic="reti",
                     op_str="",
                     size=2,
@@ -210,6 +212,7 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
                 address=f"{addr:x}",
                 line_num=addr,
                 kind="instruction",
+                itype=classify_instruction(mnemonic, src_op=operand),
                 mnemonic=mnemonic,
                 op_str=str(operand),
                 size=size,
@@ -261,6 +264,7 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
                 address=f"{addr:x}",
                 line_num=addr,
                 kind="instruction",
+                itype=classify_instruction(mnemonic, src_op=src_op, dst_op=dst_op),
                 mnemonic=mnemonic,
                 op_str=op_str,
                 size=size,

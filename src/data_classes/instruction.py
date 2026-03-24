@@ -30,6 +30,7 @@ class Instruction:
     raw: str = ""
     line_num: int = None
     kind: str = "unknown"
+    itype: str = "other"
     section: str = "unknown"
     address: Optional[str] = None
     label: Optional[str] = None
@@ -57,6 +58,7 @@ class Instruction:
             raw=self.raw,
             line_num=self.line_num,
             kind=self.kind,
+            itype=self.itype,
             section=self.section,
             address=self.address,
             label=self.label,
