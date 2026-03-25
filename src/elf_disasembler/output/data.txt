@@ -1,35 +1,41 @@
 ISA Coverage Report
 ==================================================
-Source      : InputData/riscvim/binSearch/binSearch.elf
-Architecture: riscvim
-Instructions: 92
-Canonical   : 15 / 48  (31.2%)
-Pseudos used: 4  (bltz, j, mv, ret)
+Source      : /Users/tim_main/Desktop/BSG_Project/InputData/riscvi/sha256/sha256.elf
+Architecture: riscvi
+Instructions: 514
+Canonical   : 21 / 40  (52.5%)
+Pseudos used: 6  (beqz, bgtz, bnez, j, mv, ret)
 
 Instruction frequency  [C]=canonical  [P]=pseudo:
-  addi             20  ( 21.7%) [C]
-  mv               12  ( 13.0%) [P]
-  sw                8  (  8.7%) [C]
-  lw                8  (  8.7%) [C]
-  jal               7  (  7.6%) [C]
-  ret               7  (  7.6%) [P]
-  j                 5  (  5.4%) [P]
-  add               5  (  5.4%) [C]
-  bge               4  (  4.3%) [C]
-  lui               3  (  3.3%) [C]
-  slli              3  (  3.3%) [C]
-  beq               2  (  2.2%) [C]
-  bne               2  (  2.2%) [C]
-  ebreak            1  (  1.1%) [C]
-  bltz              1  (  1.1%) [P]
-  blt               1  (  1.1%) [C]
-  sub               1  (  1.1%) [C]
-  srli              1  (  1.1%) [C]
-  srai              1  (  1.1%) [C]
+  addi             70  ( 13.6%) [C]
+  lw               60  ( 11.7%) [C]
+  sw               57  ( 11.1%) [C]
+  or               45  (  8.8%) [C]
+  add              44  (  8.6%) [C]
+  srli             37  (  7.2%) [C]
+  slli             35  (  6.8%) [C]
+  mv               32  (  6.2%) [P]
+  xor              28  (  5.4%) [C]
+  lui              18  (  3.5%) [C]
+  and              18  (  3.5%) [C]
+  jal              16  (  3.1%) [C]
+  ret              12  (  2.3%) [P]
+  j                 7  (  1.4%) [P]
+  sb                7  (  1.4%) [C]
+  bne               6  (  1.2%) [C]
+  beqz              5  (  1.0%) [P]
+  sub               4  (  0.8%) [C]
+  bnez              3  (  0.6%) [P]
+  lbu               2  (  0.4%) [C]
+  bgeu              2  (  0.4%) [C]
+  ebreak            1  (  0.2%) [C]
+  bgtz              1  (  0.2%) [P]
+  sltu              1  (  0.2%) [C]
+  beq               1  (  0.2%) [C]
+  lhu               1  (  0.2%) [C]
+  lb                1  (  0.2%) [C]
 
-Canonical instructions NOT seen (33):
-  and  andi  auipc  bgeu  bltu  div  divu  ecall
-  fence  jalr  lb  lbu  lh  lhu  mul  mulh
-  mulhsu  mulhu  or  ori  rem  remu  sb  sh
-  sll  slt  slti  sltiu  sltu  sra  srl  xor
-  xori
+Canonical instructions NOT seen (19):
+  andi  auipc  bge  blt  bltu  ecall  fence  jalr
+  lh  ori  sh  sll  slt  slti  sltiu  sra
+  srai  srl  xori
