@@ -153,6 +153,7 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
                 regs_read=["pc"],
                 regs_write=["pc"],
                 operands=[str(op)],
+                target=target,
             ))
             offset += 2
             continue
@@ -208,6 +209,9 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
                 if base_mnem in ("rrc", "rra", "swpb", "sxt"):
                     regs_w.append(operand.reg)
 
+            call_target = None
+            if base_mnem == "call" and operand.mode == Operand.MODE_IMMEDIATE:
+                call_target = operand.value
             instructions.append(Instruction(
                 address=f"{addr:x}",
                 line_num=addr,
@@ -220,6 +224,7 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
                 regs_read=list(dict.fromkeys(regs_r)),
                 regs_write=list(dict.fromkeys(regs_w)),
                 operands=[str(operand)],
+                target=call_target,
             ))
             offset += size
             continue

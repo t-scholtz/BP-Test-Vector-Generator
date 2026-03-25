@@ -23,9 +23,6 @@ def main():
     elf_file = sys.argv[1]
     arch     = sys.argv[2] if len(sys.argv) > 2 else None
 
-    out_dir = os.path.join(_SYNTAX_DIR, "output")
-    os.makedirs(out_dir, exist_ok=True)
-
     try:
         analyzer = Analyzer(elf_file, arch)
         analyzer.generate_vectors()

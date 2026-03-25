@@ -38,7 +38,7 @@ class Instruction:
     mnemonic: Optional[str] = None
     operands: List[str] = field(default_factory=list)
     parent_label: Optional[str] = None
-    target: str = ""
+    target: int = None
     op_str: str = ""
     regs_read: List[str] = field(default_factory=list)
     regs_write: List[str] = field(default_factory=list)

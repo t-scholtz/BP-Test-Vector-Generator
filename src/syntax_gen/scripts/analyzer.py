@@ -15,6 +15,7 @@ Gen methods delegate to self.arch_gen (a SyntaxArch subclass) once implemented.
 """
 from __future__ import annotations
 
+import shutil
 import sys
 import os
 from typing import Dict, List, Optional, Set
@@ -78,6 +79,9 @@ class Analyzer:
         self.branches:    List[int] = []
         self.cmps:        List[int] = []
         self.code_blocks: List[List[int]] = []
+
+        # Output directory
+        self.output_dir: str = os.path.join(_SYNTAX_DIR, "output")
 
         # Arch-specific code-gen object (set after _load resolves self.arch)
         self.arch_gen: SyntaxArch
@@ -180,10 +184,6 @@ class Analyzer:
                 target = self._extract_target(insn)
                 if target is not None and target in self.lookup:
                     entrances.add(target)
-                # Fall-through path is also an entrance
-                nxt = self._next_addr(insn.line_num)
-                if nxt is not None:
-                    entrances.add(nxt)
 
             elif itype == "cmp":
                 self.cmps.append(insn.line_num)
@@ -201,6 +201,10 @@ class Analyzer:
             if block:
                 self.code_blocks.append(block)
 
+        # --- Pass 3: cmp compression ---
+        # Remove redundant cmps where comprason is repeated
+        self.cmps = self.arch_gen.compress_cmp(self.cmps, self.branches, self.lookup)
+
         print(f"  Jumps: {len(self.jumps)}"
               f"  |  Branches: {len(self.branches)}"
               f"  |  Cmps: {len(self.cmps)}"
@@ -211,40 +215,31 @@ class Analyzer:
     # ------------------------------------------------------------------
 
     def generate_vectors(self) -> None:
-        """Generate all mutant test vectors."""
+        """Generate all mutant test vectors, clearing the output directory first."""
+        shutil.rmtree(self.output_dir, ignore_errors=True)
+        os.makedirs(self.output_dir, exist_ok=True)
+
+        out = self.output_dir
+
         print("\nGen jumps")
         for i, addr in enumerate(self.jumps):
-            self._gen_jump(addr, f"jump_vect{i}")
-
-        print("Gen code blocks")
-        for block in self.code_blocks:
-            self._gen_code_block(block, f"code_vect[{block[0]}-{block[-1]}]")
+            self.arch_gen.out_jump(addr, self.lookup, os.path.join(out, f"jump_vect{i}.s"))
 
         print("Gen branches")
         for i, addr in enumerate(self.branches):
-            self._gen_branch(addr, f"branch_vect{i}")
+            self.arch_gen.out_branch(addr, self.lookup, os.path.join(out, f"branch_vect{i}.s"))
 
         print("Gen cmps")
         for i, addr in enumerate(self.cmps):
-            self._gen_cmp(addr, f"cmp_vect{i}")
+            self.arch_gen.out_cmp(addr, self.lookup,os.path.join(out, f"cmp_vect{i}.s"))
+
+        print("Gen code blocks")
+        for block in self.code_blocks:
+            self.arch_gen.out_code_block(block, self.lookup,os.path.join(out, f"code_vect_{block[0]:x}-{block[-1]:x}.s"))
 
     # ------------------------------------------------------------------
     # Gen methods — delegate to arch_gen
     # ------------------------------------------------------------------
-
-    def _gen_jump(self, addr: int, name: str) -> None:
-        self.arch_gen.out_jump(addr, self.lookup, name)
-        
-
-    def _gen_branch(self, addr: int, name: str) -> None:
-        self.arch_gen.out_branch(
-            self.lookup[addr], self.lookup, self.end_addr, _SYNTAX_DIR, name
-        )
-
-    def _gen_cmp(self, addr: int, name: str) -> None:
-        self.arch_gen.out_cmp(
-            self.lookup[addr], self.lookup, self.end_addr, _SYNTAX_DIR, name
-        )
 
     def _gen_code_block(self, block: List[int], name: str) -> None:
         self.arch_gen.out_code_block(

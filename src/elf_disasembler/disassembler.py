@@ -42,17 +42,26 @@ def _disasm_riscv(sections: list[ElfSection], arch: str, bits: int) -> list[Inst
     instructions: list[Instruction] = []
     for section in sections:
         for insn in md.disasm(section.data, section.vaddr):
+            capstone_ops = list(insn.operands)
             regs_read, regs_write = _riscv_regs_from_operands(
-                insn.mnemonic, list(insn.operands), insn.reg_name
+                insn.mnemonic, capstone_ops, insn.reg_name
             )
             operands = [op.strip() for op in insn.op_str.split(',') if op.strip()] if insn.op_str else []
             encoding = " ".join(f"{b:02x}" for b in insn.bytes)
+            mnem = insn.mnemonic.lower()
+            itype = _riscv_classify(mnem)
+            target = None
+            if itype in ("branch", "jump") and mnem not in ("jalr", "jr", "ret"):
+                for op in capstone_ops:
+                    if op.type == capstone.CS_OP_IMM:
+                        target = insn.address + op.imm
+                        break
             instructions.append(Instruction(
                 line_num=insn.address,
                 address=f"{insn.address:x}",
                 kind="instruction",
-                itype=_riscv_classify(insn.mnemonic),
-                mnemonic=insn.mnemonic.lower(),
+                itype=itype,
+                mnemonic=mnem,
                 op_str=insn.op_str,
                 operands=operands,
                 size=insn.size,
@@ -60,6 +69,7 @@ def _disasm_riscv(sections: list[ElfSection], arch: str, bits: int) -> list[Inst
                 encoding=encoding,
                 regs_read=regs_read,
                 regs_write=regs_write,
+                target=target,
             ))
 
     instructions.sort(key=lambda i: i.line_num)

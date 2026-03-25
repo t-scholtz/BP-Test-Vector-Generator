@@ -52,11 +52,14 @@ class SyntaxArch:
     @property
     def lwsw_test(self) -> str:
         return ""
+    
+    def compress_cmp(self, cmps: List[int], branches: List[int], lookup: Dict[int, Instruction]) -> List[int]:
+        return self.cmps
 
-    def out_jump(self, addr: int, lookup: dict, file: str) -> None:
+    def out_jump(self, addr: int, lookup: dict, file: str):
         pass
 
-    def out_branch(self, insn, lookup: dict, end_addr: int, out_dir: str, name: str) -> None:
+    def out_branch(self, addr: int, lookup: Dict[int, Instruction], file:str) -> None:
         pass
 
     def out_cmp(self, insn, lookup: dict, end_addr: int, out_dir: str, name: str) -> None:

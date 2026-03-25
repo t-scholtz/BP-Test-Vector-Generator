@@ -1,0 +1,194 @@
+
+./build/programs/rle/rle.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00060137          	lui	x2,0x60
+   4:	00010113          	mv	x2,x2
+   8:	278000ef          	jal	280 <main>
+   c:	0040006f          	j	10 <_exit>
+
+00000010 <_exit>:
+  10:	00100073          	ebreak
+  14:	0000006f          	j	14 <_exit+0x4>
+
+00000018 <rle_encode_block>:
+  18:	00050f13          	mv	x30,x10
+  1c:	fff00813          	li	x16,-1
+  20:	00000513          	li	x10,0
+  24:	00000793          	li	x15,0
+  28:	00300313          	li	x6,3
+  2c:	00279613          	slli	x12,x15,0x2
+  30:	00cf0633          	add	x12,x30,x12
+  34:	00251693          	slli	x13,x10,0x2
+  38:	00d586b3          	add	x13,x11,x13
+  3c:	08f34463          	blt	x6,x15,c4 <rle_encode_block+0xac>
+  40:	00178793          	addi	x15,x15,1
+  44:	00062703          	lw	x14,0(x12)
+  48:	00150893          	addi	x17,x10,1
+  4c:	00e6a023          	sw	x14,0(x13)
+  50:	00460613          	addi	x12,x12,4
+  54:	00468693          	addi	x13,x13,4
+  58:	00e80863          	beq	x16,x14,68 <rle_encode_block+0x50>
+  5c:	00070813          	mv	x16,x14
+  60:	00088513          	mv	x10,x17
+  64:	fd9ff06f          	j	3c <rle_encode_block+0x24>
+  68:	00279693          	slli	x13,x15,0x2
+  6c:	00df06b3          	add	x13,x30,x13
+  70:	00000713          	li	x14,0
+  74:	00400e13          	li	x28,4
+  78:	0ff00e93          	li	x29,255
+  7c:	09c78063          	beq	x15,x28,fc <rle_encode_block+0xe4>
+  80:	0006a603          	lw	x12,0(x13)
+  84:	05061263          	bne	x12,x16,c8 <rle_encode_block+0xb0>
+  88:	00170713          	addi	x14,x14,1
+  8c:	0ff77713          	zext.b	x14,x14
+  90:	00178793          	addi	x15,x15,1
+  94:	00468693          	addi	x13,x13,4
+  98:	ffd712e3          	bne	x14,x29,7c <rle_encode_block+0x64>
+  9c:	00250613          	addi	x12,x10,2
+  a0:	00289893          	slli	x17,x17,0x2
+  a4:	011588b3          	add	x17,x11,x17
+  a8:	0ff00713          	li	x14,255
+  ac:	00e8a023          	sw	x14,0(x17)
+  b0:	00300713          	li	x14,3
+  b4:	02f75263          	bge	x14,x15,d8 <rle_encode_block+0xc0>
+  b8:	00060513          	mv	x10,x12
+  bc:	fff00813          	li	x16,-1
+  c0:	f6dff06f          	j	2c <rle_encode_block+0x14>
+  c4:	00008067          	ret
+  c8:	00250613          	addi	x12,x10,2
+  cc:	00289693          	slli	x13,x17,0x2
+  d0:	00d586b3          	add	x13,x11,x13
+  d4:	00e6a023          	sw	x14,0(x13)
+  d8:	00279713          	slli	x14,x15,0x2
+  dc:	00ef0733          	add	x14,x30,x14
+  e0:	00072803          	lw	x16,0(x14)
+  e4:	00350513          	addi	x10,x10,3
+  e8:	00261713          	slli	x14,x12,0x2
+  ec:	00e58733          	add	x14,x11,x14
+  f0:	01072023          	sw	x16,0(x14)
+  f4:	00178793          	addi	x15,x15,1
+  f8:	f35ff06f          	j	2c <rle_encode_block+0x14>
+  fc:	00250613          	addi	x12,x10,2
+ 100:	00289893          	slli	x17,x17,0x2
+ 104:	011588b3          	add	x17,x11,x17
+ 108:	00e8a023          	sw	x14,0(x17)
+ 10c:	fadff06f          	j	b8 <rle_encode_block+0xa0>
+
+00000110 <rle_decode_block>:
+ 110:	00050e13          	mv	x28,x10
+ 114:	0ab05e63          	blez	x11,1d0 <rle_decode_block+0xc0>
+ 118:	fff00313          	li	x6,-1
+ 11c:	00000793          	li	x15,0
+ 120:	00000693          	li	x13,0
+ 124:	0700006f          	j	194 <rle_decode_block+0x84>
+ 128:	00b8c463          	blt	x17,x11,130 <rle_decode_block+0x20>
+ 12c:	00008067          	ret
+ 130:	00268693          	addi	x13,x13,2
+ 134:	010e0833          	add	x16,x28,x16
+ 138:	00482883          	lw	x17,4(x16)
+ 13c:	03105c63          	blez	x17,174 <rle_decode_block+0x64>
+ 140:	00300813          	li	x16,3
+ 144:	02a84e63          	blt	x16,x10,180 <rle_decode_block+0x70>
+ 148:	00078813          	mv	x16,x15
+ 14c:	011507b3          	add	x15,x10,x17
+ 150:	00400893          	li	x17,4
+ 154:	00150513          	addi	x10,x10,1
+ 158:	00e82223          	sw	x14,4(x16)
+ 15c:	02f50863          	beq	x10,x15,18c <rle_decode_block+0x7c>
+ 160:	00480813          	addi	x16,x16,4
+ 164:	ff1518e3          	bne	x10,x17,154 <rle_decode_block+0x44>
+ 168:	00050793          	mv	x15,x10
+ 16c:	fff00313          	li	x6,-1
+ 170:	0200006f          	j	190 <rle_decode_block+0x80>
+ 174:	00050793          	mv	x15,x10
+ 178:	fff00313          	li	x6,-1
+ 17c:	0140006f          	j	190 <rle_decode_block+0x80>
+ 180:	00050793          	mv	x15,x10
+ 184:	fff00313          	li	x6,-1
+ 188:	0080006f          	j	190 <rle_decode_block+0x80>
+ 18c:	fff00313          	li	x6,-1
+ 190:	02b6dc63          	bge	x13,x11,1c8 <rle_decode_block+0xb8>
+ 194:	00168893          	addi	x17,x13,1
+ 198:	00269813          	slli	x16,x13,0x2
+ 19c:	010e0733          	add	x14,x28,x16
+ 1a0:	00072703          	lw	x14,0(x14)
+ 1a4:	00178513          	addi	x10,x15,1
+ 1a8:	00279793          	slli	x15,x15,0x2
+ 1ac:	00f607b3          	add	x15,x12,x15
+ 1b0:	00e7a023          	sw	x14,0(x15)
+ 1b4:	f6670ae3          	beq	x14,x6,128 <rle_decode_block+0x18>
+ 1b8:	00070313          	mv	x6,x14
+ 1bc:	00050793          	mv	x15,x10
+ 1c0:	00088693          	mv	x13,x17
+ 1c4:	fcdff06f          	j	190 <rle_decode_block+0x80>
+ 1c8:	00078513          	mv	x10,x15
+ 1cc:	00008067          	ret
+ 1d0:	00000513          	li	x10,0
+ 1d4:	00008067          	ret
+
+000001d8 <benchmark_main>:
+ 1d8:	fb010113          	addi	x2,x2,-80 # 5ffb0 <__heap_start+0x1ffb0>
+ 1dc:	04112623          	sw	x1,76(x2)
+ 1e0:	04812423          	sw	x8,72(x2)
+ 1e4:	04912223          	sw	x9,68(x2)
+ 1e8:	05212023          	sw	x18,64(x2)
+ 1ec:	03010413          	addi	x8,x2,48
+ 1f0:	04010493          	addi	x9,x2,64
+ 1f4:	0a8000ef          	jal	29c <getchar_uart>
+ 1f8:	00a42023          	sw	x10,0(x8)
+ 1fc:	00440413          	addi	x8,x8,4
+ 200:	fe941ae3          	bne	x8,x9,1f4 <benchmark_main+0x1c>
+ 204:	01010593          	addi	x11,x2,16
+ 208:	03010513          	addi	x10,x2,48
+ 20c:	e0dff0ef          	jal	18 <rle_encode_block>
+ 210:	00050913          	mv	x18,x10
+ 214:	02a05063          	blez	x10,234 <benchmark_main+0x5c>
+ 218:	01010493          	addi	x9,x2,16
+ 21c:	00000413          	li	x8,0
+ 220:	0004a503          	lw	x10,0(x9)
+ 224:	084000ef          	jal	2a8 <putchar_uart>
+ 228:	00140413          	addi	x8,x8,1
+ 22c:	00448493          	addi	x9,x9,4
+ 230:	fe8918e3          	bne	x18,x8,220 <benchmark_main+0x48>
+ 234:	00010613          	mv	x12,x2
+ 238:	00090593          	mv	x11,x18
+ 23c:	01010513          	addi	x10,x2,16
+ 240:	ed1ff0ef          	jal	110 <rle_decode_block>
+ 244:	00050913          	mv	x18,x10
+ 248:	02a05063          	blez	x10,268 <benchmark_main+0x90>
+ 24c:	00010493          	mv	x9,x2
+ 250:	00000413          	li	x8,0
+ 254:	0004a503          	lw	x10,0(x9)
+ 258:	050000ef          	jal	2a8 <putchar_uart>
+ 25c:	00140413          	addi	x8,x8,1
+ 260:	00448493          	addi	x9,x9,4
+ 264:	fe8918e3          	bne	x18,x8,254 <benchmark_main+0x7c>
+ 268:	04c12083          	lw	x1,76(x2)
+ 26c:	04812403          	lw	x8,72(x2)
+ 270:	04412483          	lw	x9,68(x2)
+ 274:	04012903          	lw	x18,64(x2)
+ 278:	05010113          	addi	x2,x2,80
+ 27c:	00008067          	ret
+
+00000280 <main>:
+ 280:	ff010113          	addi	x2,x2,-16
+ 284:	00112623          	sw	x1,12(x2)
+ 288:	f51ff0ef          	jal	1d8 <benchmark_main>
+ 28c:	00000513          	li	x10,0
+ 290:	00c12083          	lw	x1,12(x2)
+ 294:	01010113          	addi	x2,x2,16
+ 298:	00008067          	ret
+
+0000029c <getchar_uart>:
+ 29c:	400007b7          	lui	x15,0x40000
+ 2a0:	0007a503          	lw	x10,0(x15) # 40000000 <IO_BASE>
+ 2a4:	00008067          	ret
+
+000002a8 <putchar_uart>:
+ 2a8:	400007b7          	lui	x15,0x40000
+ 2ac:	00a7a223          	sw	x10,4(x15) # 40000004 <IO_BASE+0x4>
+ 2b0:	00008067          	ret
