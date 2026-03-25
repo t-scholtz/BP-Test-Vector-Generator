@@ -1,0 +1,31 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/InSort/InSort.elf
+Architecture: riscvim
+Instructions: 72
+Canonical   : 11 / 48  (22.9%)
+Pseudos used: 4  (bltz, j, mv, ret)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  addi             16  ( 22.2%) [C]
+  mv                9  ( 12.5%) [P]
+  sw                9  ( 12.5%) [C]
+  lw                9  ( 12.5%) [C]
+  jal               5  (  6.9%) [C]
+  ret               5  (  6.9%) [P]
+  j                 4  (  5.6%) [P]
+  lui               3  (  4.2%) [C]
+  bne               3  (  4.2%) [C]
+  bge               2  (  2.8%) [C]
+  slli              2  (  2.8%) [C]
+  add               2  (  2.8%) [C]
+  ebreak            1  (  1.4%) [C]
+  beq               1  (  1.4%) [C]
+  bltz              1  (  1.4%) [P]
+
+Canonical instructions NOT seen (37):
+  and  andi  auipc  bgeu  blt  bltu  div  divu
+  ecall  fence  jalr  lb  lbu  lh  lhu  mul
+  mulh  mulhsu  mulhu  or  ori  rem  remu  sb
+  sh  sll  slt  slti  sltiu  sltu  sra  srai
+  srl  srli  sub  xor  xori

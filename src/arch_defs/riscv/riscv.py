@@ -10,7 +10,7 @@ from unicodedata import lookup
 import os
 
 from arch_defs.base.base import SyntaxArch
-from arch_defs.riscv.info import mem_ops
+from arch_defs.riscv.info import mem_ops, false_branch
 from data_classes.instruction import Instruction
 
 
@@ -105,7 +105,6 @@ class RISCVSyntaxGen(SyntaxArch):
                     f.write('nop\n')
                 pc+=self.word_size
 
-#todo from here
     def out_cmp(self, addr: int, lookup: Dict[int, Instruction], file:str):
         with open(file, 'w') as f:
             #write setup
@@ -131,6 +130,9 @@ main:''')
             for reg in branch.regs_read:
                 f.write("\n\t" + self.set_reg_to_input(reg))
             f.write(f"\n\t{branch.mnemonic} {','.join(branch.regs_read)}, _exit\n")
+            f.write("\tj\t_exit")
+            f.write("\n\tnop")
+            f.write("\n\tnop\n")
 
     def out_code_block(self, block: List[int], lookup: Dict[int, Instruction], file:str):
         ops_def = set()
@@ -143,13 +145,8 @@ main:''')
         
         for line in block:
             inst = lookup[line]
-            if inst.regs_write and inst.regs_write[0] not in ops_def:
-                ops_def.add(inst.regs_write[0])
-                
             for reg in inst.regs_read:
-                if reg not in ops_def:
-                    ops_to_def.add(reg)
-                    ops_def.add(reg)
+                ops_to_def.add(reg)
            
         with open(file, "w") as f:
             f.write('''
@@ -173,7 +170,7 @@ _exit:
                 if inst.mnemonic in mem_ops_set:
                     f.write(f"\n\t{inst.mnemonic}  {inst.op_str.split('(')[0]}{"(t6)"}")
                 elif inst.itype == "branch":
-                    f.write("\n\tnop")
+                    f.write(f"\n\t{false_branch(inst.mnemonic,'_exit')}")
                 else:
                     comment = f"{inst.mnemonic}  {inst.op_str}".rstrip()
                     val = int.from_bytes(inst.raw_bytes, "little")
@@ -194,7 +191,9 @@ getchar_uart:
         io_file = os.path.join(out_dir, f"write.s")
         with open(io_file, "w") as f:
             f.write(self.io_test)
-
+        io_file = os.path.join(out_dir, f"mem.s")
+        with open(io_file, "w") as f:
+            f.write(self.mem_test)
 
     @property
     def io_test(self) -> str:
@@ -222,6 +221,54 @@ putchar_uart:
 \tsw\ta0,4(a5)
 \tret\n
 """
+
+    @property
+    def mem_test(self) -> str:
+        return """\
+.section .text
+.globl _start
+
+_start:
+\tlui\tsp,0x60
+\tjal\tgetchar_uart
+\tsw\ta0, -4(sp)
+\tlw\ta0, -4(sp)
+\tmv\tsp, a0
+\tli\tsp, 0x7fffc
+\tsw\ta0, 0(sp)
+\tlw\ta0, 0(sp)
+\tli\tsp, 0x00000
+\tsw\ta0, 0(sp)
+\tlw\ta0, 0(sp)
+\tli\ta1, 0x600
+\tjal\tgetchar_uart
+\tsw\ta0, 2044(a1)
+\tlw\ta0, 2044(a1)
+\tli\ta1, 0x2000
+\tsw\ta0, -2048(a1)
+\tlw\ta0, -2048(a1)
+\tlui\tsp,0x60
+\tli\tra,0x0
+\tsw\tra, 0-4(sp)
+\tlw\tra, 0-4(sp)
+\tjal\tgetchar_uart
+\tmv\tra, a0
+\tsw\tra, 0-8(sp)
+\tlw\tra, 0-8(sp)
+\tmv\tsp, a0
+\tnop
+\tj\t_exit
+
+_exit:
+\tebreak
+\tj\t_exit
+
+getchar_uart:
+\tlui\ta5,0x40000
+\tlw\ta0,0(a5)
+\tret
+"""
+
 
     def set_reg_to_input(self, reg: str) -> str:
         return f"mv\t{reg}, a0"

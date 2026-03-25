@@ -24,7 +24,7 @@ def main():
 
     input_file = sys.argv[1]
     arch       = sys.argv[2] if len(sys.argv) > 2 else None
-    out_dir    = sys.argv[3] if len(sys.argv) > 3 else os.path.join(_ELF_DIR, "output")
+    out_dir    = sys.argv[3] if len(sys.argv) > 3 else "./output" 
 
     os.makedirs(out_dir, exist_ok=True)
 

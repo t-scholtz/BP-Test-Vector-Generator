@@ -70,8 +70,8 @@ STATS_GEN =    {
     }
 
 SYN_GEN =    {
-        "name": "syntax_anaylsis",
-        "cwd": PROJECT_ROOT / "src" / "syntax_anaylsis",
+        "name": "syntax_gen",
+        "cwd": PROJECT_ROOT / "src" / "syntax_gen",
         "cmd": ["python3", "gen_syntax_paths.py","{elf}" ,"{ver}"],
     }
 
@@ -207,7 +207,7 @@ def main():
         os.system(f"mkdir -p {PROJECT_ROOT}/gen_data/output/{test}/source")
         os.system(f"cp {PROJECT_ROOT}/src/elf_disasembler/output/data.txt {PROJECT_ROOT}/gen_data/output/{test}/data.txt")
         os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
-        os.system(f"cp -r {PROJECT_ROOT}/src/elf_disasembler/output/asm.s {PROJECT_ROOT}/src/assembler/input/asm.s")
+        os.system(f"cp {PROJECT_ROOT}/src/elf_disasembler/output/asm.s {PROJECT_ROOT}/src/assembler/input/asm.s")
 
         if not run_step( ASM, subs) : 
             print(f"Crash {test} -assembler")
@@ -223,7 +223,7 @@ def main():
             continue
         
         os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
-        os.system(f"cp -r {PROJECT_ROOT}/src/syntax_anaylsis/output/* {PROJECT_ROOT}/src/assembler/input/")
+        os.system(f"cp -r {PROJECT_ROOT}/src/syntax_gen/output/* {PROJECT_ROOT}/src/assembler/input/")
 
         if not run_step( ASM, subs) : 
             print(f"Crash {test} -assembler")

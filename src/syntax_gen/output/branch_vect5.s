@@ -2,7 +2,7 @@
 .globl _start
 
 _start:
-j L1 #0x9c
+j L1 #0xc4
 nop
 _exit:
 ebreak
@@ -23,22 +23,32 @@ nop
 nop
 nop
 nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
 L1:
 beq zero,zero,L2
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 nop
 nop
 nop

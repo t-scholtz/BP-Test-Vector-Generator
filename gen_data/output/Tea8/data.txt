@@ -1,0 +1,32 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/Tea8/Tea8.elf
+Architecture: riscvim
+Instructions: 119
+Canonical   : 12 / 48  (25.0%)
+Pseudos used: 4  (bnez, j, mv, ret)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  lw               24  ( 20.2%) [C]
+  add              16  ( 13.4%) [C]
+  addi             15  ( 12.6%) [C]
+  sw               14  ( 11.8%) [C]
+  jal              10  (  8.4%) [C]
+  xor               8  (  6.7%) [C]
+  lui               7  (  5.9%) [C]
+  ret               6  (  5.0%) [P]
+  slli              4  (  3.4%) [C]
+  srli              4  (  3.4%) [C]
+  mv                3  (  2.5%) [P]
+  j                 2  (  1.7%) [P]
+  sub               2  (  1.7%) [C]
+  bnez              2  (  1.7%) [P]
+  ebreak            1  (  0.8%) [C]
+  bne               1  (  0.8%) [C]
+
+Canonical instructions NOT seen (36):
+  and  andi  auipc  beq  bge  bgeu  blt  bltu
+  div  divu  ecall  fence  jalr  lb  lbu  lh
+  lhu  mul  mulh  mulhsu  mulhu  or  ori  rem
+  remu  sb  sh  sll  slt  slti  sltiu  sltu
+  sra  srai  srl  xori

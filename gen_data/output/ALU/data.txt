@@ -1,0 +1,39 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/ALU/ALU.elf
+Architecture: riscvim
+Instructions: 85
+Canonical   : 16 / 48  (33.3%)
+Pseudos used: 8  (beqz, j, mv, neg, not, ret, seqz, snez)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  jal              25  ( 29.4%) [C]
+  mv               12  ( 14.1%) [P]
+  sw                7  (  8.2%) [C]
+  lw                7  (  8.2%) [C]
+  addi              5  (  5.9%) [C]
+  ret               4  (  4.7%) [P]
+  lui               3  (  3.5%) [C]
+  j                 2  (  2.4%) [P]
+  not               2  (  2.4%) [P]
+  slli              2  (  2.4%) [C]
+  srai              2  (  2.4%) [C]
+  snez              2  (  2.4%) [P]
+  ebreak            1  (  1.2%) [C]
+  add               1  (  1.2%) [C]
+  sub               1  (  1.2%) [C]
+  mul               1  (  1.2%) [C]
+  div               1  (  1.2%) [C]
+  rem               1  (  1.2%) [C]
+  and               1  (  1.2%) [C]
+  or                1  (  1.2%) [C]
+  xor               1  (  1.2%) [C]
+  neg               1  (  1.2%) [P]
+  beqz              1  (  1.2%) [P]
+  seqz              1  (  1.2%) [P]
+
+Canonical instructions NOT seen (32):
+  andi  auipc  beq  bge  bgeu  blt  bltu  bne
+  divu  ecall  fence  jalr  lb  lbu  lh  lhu
+  mulh  mulhsu  mulhu  ori  remu  sb  sh  sll
+  slt  slti  sltiu  sltu  sra  srl  srli  xori

@@ -1,9 +1,9 @@
 ISA Coverage Report
 ==================================================
-Source      : /Users/tim_main/Desktop/BSG_Project/InputData/riscvi/sha256/sha256.elf
-Architecture: riscvi
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/sha256/sha256.elf
+Architecture: riscvim
 Instructions: 514
-Canonical   : 21 / 40  (52.5%)
+Canonical   : 21 / 48  (43.8%)
 Pseudos used: 6  (beqz, bgtz, bnez, j, mv, ret)
 
 Instruction frequency  [C]=canonical  [P]=pseudo:
@@ -35,7 +35,8 @@ Instruction frequency  [C]=canonical  [P]=pseudo:
   lhu               1  (  0.2%) [C]
   lb                1  (  0.2%) [C]
 
-Canonical instructions NOT seen (19):
-  andi  auipc  bge  blt  bltu  ecall  fence  jalr
-  lh  ori  sh  sll  slt  slti  sltiu  sra
+Canonical instructions NOT seen (27):
+  andi  auipc  bge  blt  bltu  div  divu  ecall
+  fence  jalr  lh  mul  mulh  mulhsu  mulhu  ori
+  rem  remu  sh  sll  slt  slti  sltiu  sra
   srai  srl  xori

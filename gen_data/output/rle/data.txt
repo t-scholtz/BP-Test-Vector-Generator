@@ -1,0 +1,33 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/rle/rle.elf
+Architecture: riscvim
+Instructions: 173
+Canonical   : 13 / 48  (27.1%)
+Pseudos used: 4  (blez, j, mv, ret)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  addi             46  ( 26.6%) [C]
+  mv               28  ( 16.2%) [P]
+  sw               14  (  8.1%) [C]
+  lw               13  (  7.5%) [C]
+  add              12  (  6.9%) [C]
+  j                11  (  6.4%) [P]
+  slli             10  (  5.8%) [C]
+  ret               8  (  4.6%) [P]
+  jal               7  (  4.0%) [C]
+  bne               6  (  3.5%) [C]
+  beq               4  (  2.3%) [C]
+  blez              4  (  2.3%) [P]
+  lui               3  (  1.7%) [C]
+  blt               3  (  1.7%) [C]
+  bge               2  (  1.2%) [C]
+  ebreak            1  (  0.6%) [C]
+  andi              1  (  0.6%) [C]
+
+Canonical instructions NOT seen (35):
+  and  auipc  bgeu  bltu  div  divu  ecall  fence
+  jalr  lb  lbu  lh  lhu  mul  mulh  mulhsu
+  mulhu  or  ori  rem  remu  sb  sh  sll
+  slt  slti  sltiu  sltu  sra  srai  srl  srli
+  sub  xor  xori

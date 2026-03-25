@@ -10,11 +10,11 @@ j _exit
 nop
 nop
 nop
+nop
+nop
+nop
 L1:
 beq zero,zero,L2
-nop
-nop
-nop
 nop
 nop
 nop
