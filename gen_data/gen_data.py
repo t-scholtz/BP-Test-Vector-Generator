@@ -42,31 +42,37 @@ LOG_DIR = PROJECT_ROOT / "logs"
 # The steps below mirror the manual workflow you described.  Tweak as needed.
 # ──────────────────────────────────────────────────────────────────────────────
 
-PATH_GEN = {
-        "name": "path_generation",
-        "cwd": PROJECT_ROOT / "src" / "path_generation",
-        "cmd": ["python3", "all_paths.py", "{arch}", "{elf}"],
-    }
-SIM =    {
-        "name": "isa_sim",
-        "cwd": PROJECT_ROOT / "src" / "isa_sim",
-        "cmd": ["python3", "process.py", "{test}","{arch}" ,"{sim}"],
-    }
-FLOW_GEN =    {
-        "name": "cntrl_flow_processor",
-        "cwd": PROJECT_ROOT / "src" / "cntrl_flow_processor",
-        "cmd": ["python3", "main.py", "input/", "{arch}"],
-    }
+# PATH_GEN = {
+#         "name": "path_generation",
+#         "cwd": PROJECT_ROOT / "src" / "path_generation",
+#         "cmd": ["python3", "all_paths.py", "{arch}", "{elf}"],
+#     }
+# SIM =    {
+#         "name": "isa_sim",
+#         "cwd": PROJECT_ROOT / "src" / "isa_sim",
+#         "cmd": ["python3", "process.py", "{test}","{arch}" ,"{sim}"],
+#     }
+# FLOW_GEN =    {
+#         "name": "cntrl_flow_processor",
+#         "cwd": PROJECT_ROOT / "src" / "cntrl_flow_processor",
+#         "cmd": ["python3", "main.py", "input/", "{arch}"],
+#     }
 ASM =    {
         "name": "assembler",
         "cwd": PROJECT_ROOT / "src" / "assembler",
         "cmd": ["bash", "build.sh", "{arch}"],
     }
 
+STATS_GEN =    {
+        "name": "elf_disasembler",
+        "cwd": PROJECT_ROOT / "src" / "elf_disasembler",
+        "cmd": ["python3", "run.py","{elf}" ,"{ver}"],
+    }
+
 SYN_GEN =    {
         "name": "syntax_anaylsis",
         "cwd": PROJECT_ROOT / "src" / "syntax_anaylsis",
-        "cmd": ["python3", "gen_syntax_paths.py","{asm}" ,"{arch}"],
+        "cmd": ["python3", "gen_syntax_paths.py","{elf}" ,"{ver}"],
     }
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -77,141 +83,6 @@ def expand(template: str, **kwargs) -> str:
     return template.format(**kwargs)
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Analysis report
-# ──────────────────────────────────────────────────────────────────────────────
-
-def write_analysis_report(elf_path: str, output_path: str, arch: str) -> None:
-    """
-    Generate an ISA/control-flow analysis report for *elf_path* and write it
-    to *output_path* as plain text.
-
-    Uses the Elf-ISA-Analyser for disassembly and frequency analysis, and the
-    asm_parser for control-flow classification (branches, jumps, calls, cmps).
-    Silently skips if the ELF does not exist or capstone/pyelftools are absent.
-    """
-    if not Path(elf_path).exists():
-        print(f"  [analysis] ELF not found, skipping report: {elf_path}")
-        return
-
-    # ── Add Elf-ISA-Analyser to the search path ───────────────────────────
-    _src = Path(__file__).resolve().parent.parent   # …/src
-    _elf_isa = str(_src / "Elf-ISA-Analyser")
-    if _elf_isa not in sys.path:
-        sys.path.insert(0, _elf_isa)
-    if str(_src) not in sys.path:
-        sys.path.insert(0, str(_src))
-
-    try:
-        from elf_loader import load_elf
-        from disassembler import disassemble
-        from analyser import analyse
-        from asm_parser import arch_map
-    except ImportError as e:
-        print(f"  [analysis] Skipping report (missing dependency: {e})")
-        return
-
-    try:
-        elf_info   = load_elf(elf_path)
-        insns      = disassemble(elf_info)
-        result     = analyse(insns, elf_info.arch)
-    except Exception as e:
-        print(f"  [analysis] Disassembly/analysis failed: {e}")
-        return
-
-    freq = result.frequency
-    regs = result.registers
-
-    # ── Control-flow counts via asm_parser ────────────────────────────────
-    arch_obj = arch_map.get(arch.lower()) or arch_map.get("riscvim")
-    arch_inst = arch_obj()
-    n_branch = sum(1 for i in insns if i.mnemonic in arch_inst.branch_instructions)
-    n_jump   = sum(1 for i in insns if i.mnemonic in arch_inst.jump_instructions)
-    n_link   = sum(1 for i in insns if i.mnemonic in arch_inst.link_instructions)
-    n_cmp    = sum(1 for i in insns if i.mnemonic in arch_inst.cmp_instructions
-                   and i.mnemonic not in arch_inst.branch_instructions)
-
-    SEP  = "=" * 62
-    sep2 = "-" * 40
-
-    def _pct(v: float) -> str:
-        return f"{v:6.2f}%"
-
-    lines = [
-        SEP,
-        f"  BSG Analysis Report",
-        f"  Application : {Path(elf_path).stem}",
-        f"  Architecture: {elf_info.arch}  ({elf_info.bits}-bit,"
-        f" {'LE' if elf_info.little_endian else 'BE'})",
-        f"  ELF         : {elf_path}",
-        f"  Generated   : {datetime.now().strftime('%Y-%m-%d %H:%M')}",
-        SEP,
-        "",
-        "ISA COVERAGE",
-        sep2,
-        f"  Total instructions        : {freq.total_instructions:,}",
-        f"  Unique instances          : {freq.unique_instances:,}",
-        f"  Canonical ISA size        : {freq.canonical_isa_size}",
-        f"  Canonical mnemonics used  : {freq.canonical_mnemonics_used}"
-        f" / {freq.canonical_isa_size}",
-        f"  ISA coverage              : {_pct(freq.isa_coverage_pct)}",
-        "",
-    ]
-
-    if freq.unused_canonical:
-        lines.append(f"  Unused canonical mnemonics ({len(freq.unused_canonical)}):")
-        chunk: list[str] = []
-        for m in sorted(freq.unused_canonical):
-            chunk.append(f"{m:<10}")
-            if len(chunk) == 6:
-                lines.append("    " + "  ".join(chunk))
-                chunk = []
-        if chunk:
-            lines.append("    " + "  ".join(chunk))
-        lines.append("")
-
-    lines += [
-        "MNEMONIC FREQUENCY  (top 25)",
-        sep2,
-        f"  {'Mnemonic':<14} {'Count':>8}  {'% Total':>8}  Type",
-    ]
-    for e in freq.entries[:25]:
-        tag = "canonical" if e.is_canonical else ("pseudo" if e.is_pseudo else "other")
-        lines.append(f"  {e.mnemonic:<14} {e.count:>8,}  {_pct(e.pct_total):>9}  {tag}")
-    lines.append("")
-
-    lines += [
-        "REGISTER USAGE  (top 15)",
-        sep2,
-        f"  Total reads : {regs.total_reg_reads:,}",
-        f"  Total writes: {regs.total_reg_writes:,}",
-        "",
-        f"  {'Register':<8} {'Reads':>8}  {'Writes':>8}  {'Total':>8}",
-    ]
-    total_ops = regs.total_reg_reads + regs.total_reg_writes
-    for e in regs.entries[:15]:
-        pct = (e.total / total_ops * 100) if total_ops else 0.0
-        lines.append(
-            f"  {e.name:<8} {e.reads:>8,}  {e.writes:>8,}  {e.total:>8,}"
-            f"  ({pct:.1f}%)"
-        )
-    lines.append("")
-
-    lines += [
-        "CONTROL FLOW SUMMARY",
-        sep2,
-        f"  Conditional branches : {n_branch}",
-        f"  Unconditional jumps  : {n_jump}",
-        f"  Calls (link)         : {n_link}",
-        f"  Compare instructions : {n_cmp}",
-        "",
-        SEP,
-    ]
-
-    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(output_path).write_text("\n".join(lines) + "\n")
-    print(f"  Analysis report → {output_path}")
-
 def limit_memory(max_mem_mb):
     max_bytes = max_mem_mb * 1024 * 1024
     resource.setrlimit(resource.RLIMIT_AS, (max_bytes, max_bytes))
@@ -221,9 +92,9 @@ def log(log_data: dict, test:str, stage: str):
     print("logging data")
     with open(f"{PROJECT_ROOT}/Logs/{test}.log", 'w') as f:
         f.write(f"Error during data generation: {test} | {stage}\n")
-        f.write(f"stdout : {log_data["stdout"]}\n")
-        f.write(f"stderr : {log_data["stderr"]}\n")
-        f.write(f"returncode : {log_data["returncode"]}\n")
+        f.write(f"stdout : {log_data['stdout']}\n")
+        f.write(f"stderr : {log_data['stderr']}\n")
+        f.write(f"returncode : {log_data['returncode']}\n")
 
 def run_step(step: dict, subs: dict, timeout: int = 500) -> dict:
     """
@@ -281,12 +152,13 @@ def run_step(step: dict, subs: dict, timeout: int = 500) -> dict:
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage:   python3 gen_data.py <ARCH> <TEST_DIR> <ISA_Sim>")
+        print("Usage:   python3 gen_data.py <ARCH> <TEST_DIR/VER> <ISA_Sim>")
         print("Example: python3 gen_data.py riscv riscvi rv32db")
         sys.exit(1)
 
     arch = sys.argv[1]
     test_dir = sys.argv[2]
+    ver = test_dir
     sim = sys.argv[3] if len(sys.argv) > 3 else "rv32db" #msp430db
     test_root = TESTS_ROOT / test_dir   
 
@@ -300,7 +172,7 @@ def main():
         print(f"[WARN]  No subdirectories found in {test_root}")
         sys.exit(0)
 
-    os.system(f"rm -rf {PROJECT_ROOT}/src/gen_data/output/*")
+    os.system(f"rm -rf {PROJECT_ROOT}/gen_data/output/*")
     
     # ── Summary counters ──────────────────────────────────────────────────────
     total = len(tests)
@@ -315,6 +187,7 @@ def main():
         test_dir = test_root / test
         subs = {
             "arch": arch,
+            "ver": ver,
             "test": test,
             "test_dir": str(test_dir),
             "elf": str(test_dir / f"{test}.elf"),
@@ -323,7 +196,26 @@ def main():
         }
 
         print(f"running test {test}")
-        
+
+        #Gen stats and extract core code
+        if not run_step( STATS_GEN, subs) : 
+            print(f"Crash {test} - syntax")
+            sys.exit()
+            continue
+
+
+        os.system(f"mkdir -p {PROJECT_ROOT}/gen_data/output/{test}/source")
+        os.system(f"cp {PROJECT_ROOT}/src/elf_disasembler/output/data.txt {PROJECT_ROOT}/gen_data/output/{test}/data.txt")
+        os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
+        os.system(f"cp -r {PROJECT_ROOT}/src/elf_disasembler/output/asm.s {PROJECT_ROOT}/src/assembler/input/asm.s")
+
+        if not run_step( ASM, subs) : 
+            print(f"Crash {test} -assembler")
+            sys.exit()
+            continue
+
+        os.system(f"mv {PROJECT_ROOT}/src/assembler/output/asm.hex {PROJECT_ROOT}/gen_data/output/{test}/source/{test}.hex")
+
         #Use syntax gen
         if not run_step( SYN_GEN, subs) : 
             print(f"Crash {test} - syntax")
@@ -338,51 +230,43 @@ def main():
             sys.exit()
             continue
 
-        os.system(f"mkdir -p {PROJECT_ROOT}/src/gen_data/output/{test}/syn")
-        os.system(f"mkdir -p {PROJECT_ROOT}/src/gen_data/output/{test}/source")
-        os.system(f"mv {PROJECT_ROOT}/src/assembler/output/asm.hex {PROJECT_ROOT}/src/gen_data/output/{test}/source/{test}.hex")
-        os.system(f"mv {PROJECT_ROOT}/src/assembler/output/* {PROJECT_ROOT}/src/gen_data/output/{test}/syn/")
+        os.system(f"mkdir -p {PROJECT_ROOT}/gen_data/output/{test}/syn")
+        
+        os.system(f"mv {PROJECT_ROOT}/src/assembler/output/* {PROJECT_ROOT}/gen_data/output/{test}/syn/")
         partial += 1
 
-        # ── ISA analysis report ───────────────────────────────────────────
-        write_analysis_report(
-            elf_path=subs["elf"],
-            output_path=str(PROJECT_ROOT / "src" / "gen_data" / "output" / test / "analysis.txt"),
-            arch=arch,
-        )
-
-        #Use syntax gen
-        if not run_step( PATH_GEN, subs) : 
-            print(f"Crash {test} - path gen")
-            continue
+        # #Use syntax gen
+        # if not run_step( PATH_GEN, subs) : 
+        #     print(f"Crash {test} - path gen")
+        #     continue
         
-        os.system(f"cp -r {PROJECT_ROOT}/src/path_generation/output/* {PROJECT_ROOT}/src/isa_sim/input/")
+        # os.system(f"cp -r {PROJECT_ROOT}/src/path_generation/output/* {PROJECT_ROOT}/src/isa_sim/input/")
 
-        if not run_step( SIM, subs) : 
-            print(f"Crash {test} - ISA sim")
-            sys.exit()
-            continue
+        # if not run_step( SIM, subs) : 
+        #     print(f"Crash {test} - ISA sim")
+        #     sys.exit()
+        #     continue
 
-        os.system(f"rm -rf {PROJECT_ROOT}/src/cntrl_flow_processor/input/*")
-        os.system(f"cp -r {PROJECT_ROOT}/src/isa_sim/output/* {PROJECT_ROOT}/src/cntrl_flow_processor/input/")
-        # Copy the ELF so cntrl_flow_processor can use the Elf-ISA-Analyser backend
-        os.system(f"cp {subs['elf']} {PROJECT_ROOT}/src/cntrl_flow_processor/input/")
+        # os.system(f"rm -rf {PROJECT_ROOT}/src/cntrl_flow_processor/input/*")
+        # os.system(f"cp -r {PROJECT_ROOT}/src/isa_sim/output/* {PROJECT_ROOT}/src/cntrl_flow_processor/input/")
+        # # Copy the ELF so cntrl_flow_processor can use the Elf-ISA-Analyser backend
+        # os.system(f"cp {subs['elf']} {PROJECT_ROOT}/src/cntrl_flow_processor/input/")
 
-        if not run_step( FLOW_GEN, subs) : 
-            print(f"Crash {test} - Control Flow Processor sim")
-            sys.exit()
-            continue
+        # if not run_step( FLOW_GEN, subs) : 
+        #     print(f"Crash {test} - Control Flow Processor sim")
+        #     sys.exit()
+        #     continue
 
-        os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
-        os.system(f"cp -r {PROJECT_ROOT}/src/cntrl_flow_processor/output/* {PROJECT_ROOT}/src/assembler/input/")
+        # os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
+        # os.system(f"cp -r {PROJECT_ROOT}/src/cntrl_flow_processor/output/* {PROJECT_ROOT}/src/assembler/input/")
 
-        if not run_step( ASM, subs) : 
-            print(f"Crash {test} -assembler")
-            sys.exit()
-            continue
+        # if not run_step( ASM, subs) : 
+        #     print(f"Crash {test} -assembler")
+        #     sys.exit()
+        #     continue
 
-        os.system(f"mkdir -p {PROJECT_ROOT}/src/gen_data/output/{test}/path")
-        os.system(f"mv {PROJECT_ROOT}/src/assembler/output/* {PROJECT_ROOT}/src/gen_data/output/{test}/path/")
+        # os.system(f"mkdir -p {PROJECT_ROOT}/gen_data/output/{test}/path")
+        # os.system(f"mv {PROJECT_ROOT}/src/assembler/output/* {PROJECT_ROOT}/gen_data/output/{test}/path/")
 
         passed += 1
 
