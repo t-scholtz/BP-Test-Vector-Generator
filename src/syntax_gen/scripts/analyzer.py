@@ -32,8 +32,8 @@ for _p in (_SRC_DIR, _ELF_DIS_DIR):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from elf_loader import load_elf
-from disassembler import disassemble
+from elf_disasembler.elf_loader import load_elf
+from elf_disasembler.disassembler import disassemble
 from data_classes.instruction import Instruction
 from arch_defs.base.base import SyntaxArch, get_syntax_arch
 
@@ -123,24 +123,6 @@ class Analyzer:
         except (ValueError, IndexError):
             return None
 
-    def _extract_target(self, insn: Instruction) -> Optional[int]:
-        """
-        Try to extract a direct branch/jump target from the instruction's
-        operands.  Returns None for indirect / register-only targets.
-
-        Both RISC-V (Capstone) and MSP430 (our decoder) encode direct targets
-        as a '0x…' hex string in the last matching operand.
-        MSP430 absolute addresses are prefixed with '&'; strip that first.
-        """
-        for op in reversed(insn.operands):
-            op = op.strip().lstrip("&")
-            if op.startswith(("0x", "0X")):
-                try:
-                    return int(op, 16)
-                except ValueError:
-                    continue
-        return None
-
     def _is_link(self, insn: Instruction) -> bool:
         """True if this jump saves a return address (call-like instruction)."""
         return insn.itype == "jump" and insn.mnemonic in _LINK_MNEMS.get(self.arch, set())
@@ -170,7 +152,8 @@ class Analyzer:
 
             if itype == "jump":
                 self.jumps.append(insn.line_num)
-                target = self._extract_target(insn)
+                target = insn.target
+                print(f"Jump check where {insn} | target {target}")
                 if target is not None and target in self.lookup:
                     entrances.add(target)
                 # Calls: fall-through (return site) is also an entrance
@@ -181,7 +164,7 @@ class Analyzer:
 
             elif itype == "branch":
                 self.branches.append(insn.line_num)
-                target = self._extract_target(insn)
+                target = insn.target
                 if target is not None and target in self.lookup:
                     entrances.add(target)
 
@@ -195,7 +178,7 @@ class Analyzer:
             block: List[int] = []
             for addr in self.addrs[self.addrs.index(start):]:
                 insn = self.lookup[addr]
-                if insn.itype in ("jump", "return", "branch"):
+                if insn.itype in ("jump", "return"):
                     break
                 block.append(addr)
             if block:
@@ -237,11 +220,4 @@ class Analyzer:
         for block in self.code_blocks:
             self.arch_gen.out_code_block(block, self.lookup,os.path.join(out, f"code_vect_{block[0]:x}-{block[-1]:x}.s"))
 
-    # ------------------------------------------------------------------
-    # Gen methods — delegate to arch_gen
-    # ------------------------------------------------------------------
-
-    def _gen_code_block(self, block: List[int], name: str) -> None:
-        self.arch_gen.out_code_block(
-            block, self.lookup, self.end_addr, _SYNTAX_DIR, name
-        )
+        self.arch_gen.out_coverage(out)

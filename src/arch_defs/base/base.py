@@ -62,10 +62,13 @@ class SyntaxArch:
     def out_branch(self, addr: int, lookup: Dict[int, Instruction], file:str) -> None:
         pass
 
-    def out_cmp(self, insn, lookup: dict, end_addr: int, out_dir: str, name: str) -> None:
+    def out_cmp(self, addr: int, lookup: Dict[int, Instruction], file:str) -> None:
         pass
 
-    def out_code_block(self, block: list, lookup: dict, end_addr: int, out_dir: str, name: str) -> None:
+    def out_code_block(self, block: List[int], lookup: Dict[int, Instruction], file:str) -> None:
+        pass
+
+    def out_coverage(out_dir: str):
         pass
 
     def set_reg_to_input(self, reg: str) -> str:

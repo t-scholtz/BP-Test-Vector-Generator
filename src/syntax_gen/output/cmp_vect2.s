@@ -15,4 +15,4 @@ getchar_uart:
 	ret
 main:
 	mv	a7, a0
-	bltz a7 _exit
+	bltz a7, _exit

@@ -7,8 +7,10 @@ Stub — out_* methods are not yet implemented.
 from __future__ import annotations
 from typing import Dict, List
 from unicodedata import lookup
+import os
 
 from arch_defs.base.base import SyntaxArch
+from arch_defs.riscv.info import mem_ops
 from data_classes.instruction import Instruction
 
 
@@ -128,21 +130,21 @@ main:''')
  
             for reg in branch.regs_read:
                 f.write("\n\t" + self.set_reg_to_input(reg))
-            f.write(f"\n\t{branch.mnemonic} {','.join(branch.regs_read)} _exit\n")
+            f.write(f"\n\t{branch.mnemonic} {','.join(branch.regs_read)}, _exit\n")
 
     def out_code_block(self, block: List[int], lookup: Dict[int, Instruction], file:str):
         ops_def = set()
         ops_to_def = set()
-        to_write: List[str] =[]
         start_line = block[0]
+        mem_ops_set = mem_ops()
 
         if (start_line<20):
             return
         
         for line in block:
             inst = lookup[line]
-            if inst.regs_written and inst.regs_written not in ops_def:
-                ops_def.add(inst.regs_written)
+            if inst.regs_write and inst.regs_write[0] not in ops_def:
+                ops_def.add(inst.regs_write[0])
                 
             for reg in inst.regs_read:
                 if reg not in ops_def:
@@ -150,6 +152,76 @@ main:''')
                     ops_def.add(reg)
            
         with open(file, "w") as f:
+            f.write('''
+.section .text
+.globl _start
+
+_start:
+\tjal\tgetchar_uart
+\tj\tmain
+_exit:
+\tebreak
+\tj\t_exit
+''')        
+            pc = 16
+            while( pc <start_line):
+                f.write("\n\tnop")
+                pc += self.word_size
+            f.write("\nL1:")
+            for line in block:
+                inst = lookup[line]
+                if inst.mnemonic in mem_ops_set:
+                    f.write(f"\n\t{inst.mnemonic}  {inst.op_str.split('(')[0]}{"(t6)"}")
+                elif inst.itype == "branch":
+                    f.write("\n\tnop")
+                else:
+                    comment = f"{inst.mnemonic}  {inst.op_str}".rstrip()
+                    val = int.from_bytes(inst.raw_bytes, "little")
+                    f.write(f"\n\t.word  0x{val:08x}  # {comment}")
+            f.write("\n\tj _exit")
+            f.write("\nmain:")
+            for reg in ops_to_def:
+                f.write("\n\t" + self.set_reg_to_input(reg))
+            f.write("\n\tlui	t6,0x50")
+            f.write("\n\tj L1")
+            f.write('''
+getchar_uart:
+\tlui\ta5,0x40000
+\tlw\ta0,0(a5)
+\tret\n''')
+            
+    def out_coverage(self, out_dir: str):
+        io_file = os.path.join(out_dir, f"write.s")
+        with open(io_file, "w") as f:
+            f.write(self.io_test)
+
+
+    @property
+    def io_test(self) -> str:
+        return """\
+.section .text
+.globl _start
+
+_start:
+\tjal\tgetchar_uart
+\tjal\tputchar_uart
+\tnop
+\tj\t_exit
+
+_exit:
+\tebreak
+\tj\t_exit
+
+getchar_uart:
+\tlui\ta5,0x40000
+\tlw\ta0,0(a5)
+\tret
+
+putchar_uart:
+\tlui\ta5,0x40000
+\tsw\ta0,4(a5)
+\tret\n
+"""
 
     def set_reg_to_input(self, reg: str) -> str:
         return f"mv\t{reg}, a0"

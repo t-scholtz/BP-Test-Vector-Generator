@@ -16,4 +16,4 @@ getchar_uart:
 main:
 	mv	a2, a0
 	mv	a3, a0
-	bge a2,a3 _exit
+	bge a2,a3, _exit
