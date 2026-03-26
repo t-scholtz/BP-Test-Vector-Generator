@@ -5,8 +5,10 @@ MSP430 implementation of SyntaxArch.
 Stub — out_* methods are not yet implemented.
 """
 from __future__ import annotations
+from ast import Dict, List
 
 from arch_defs.base.base import SyntaxArch
+from arch_defs.riscv.info import mem_ops
 from data_classes.instruction import Instruction
 
 
@@ -119,14 +121,93 @@ class MSP430SyntaxGen(SyntaxArch):
                     f.write('nop\n')
                 pc+=self.word_size
 
-    def out_cmp(self, insn, lookup: dict, end_addr: int, out_dir: str, name: str) -> None:
-        # TODO: port from asm_parser(old)/msp430.py MSP430Arch.out_cmp
-        pass
+    def out_cmp(self, addr: int, lookup: Dict[int, Instruction], file:str):
+        cmp = lookup[addr]
+        print(f"out_cmp: file {file} addr=0x{addr:x}, {cmp} | {cmp.regs_read}")
+        with open(file, 'w') as f:
+            #write setup
+            f.write("""
+.section .text
+.globl _start
 
-    def out_code_block(self, block: list, lookup: dict, end_addr: int, out_dir: str, name: str) -> None:
-        # TODO: port from asm_parser(old)/msp430.py MSP430Arch.out_code_block
-        pass
+_start:
+    mov	#10752,	r1 ;#Set SP
+    call #getchar_uart
+    jmp main
+    nop
+_exit:
+    jmp	_exit  
+    nop
+getchar_uart:
+    .byte 0x1c, 0x42, 0x02, 0x00  ;#mov	&0x0002,r12	;0x0002
+	.byte 0x1d, 0x42, 0x04, 0x00  ;#mov	&0x0004,r13	;0x0004
+	.byte 0x30, 0x41 ;# ret	
+""")
+            f.write(f"\nmain:")
+            for reg in cmp.regs_read:
+                f.write("\n\t" + self.set_reg_to_input(reg))
+            f.write(f"\n\tcmp {','.join(cmp.regs_read)}\n")
+
+            f.write(f"\tjmp _exit\n")
+            f.write(f"\nop\n")
+
+    def out_code_block(self, block: List[int], lookup: Dict[int, Instruction], file:str):
+        ops_to_def = set()
+        to_write: List[str] =[]
+        start_line = block[0]
+        pc = int('401e',16)
+
+        if start_line < pc: 
+            return
+        
+        for line in block:
+            inst = lookup[line]
+            for reg in inst.regs_read:
+                ops_to_def.add(reg)
+
+        with open(file, 'w') as f:
+            #write setup
+            f.write('''
+.section .text
+.globl _start
+
+_start:
+    mov	#10752,	r1 ;#Set SP
+    call #getchar_uart
+    jmp main
+    nop
+_exit:
+    jmp	_exit  
+    nop''')
+            
+            while(pc < start_line):
+                pc+=self.word_size
+                f.write("\tnop\n")
+            f.write("codeblock:\n")
+            #Copy code
+            for instr in to_write:
+                f.write(instr+"\n")
+
+            #write return + setup
+            f.write(f"\n\tjmp _exit")
+            f.write(f"\n\tnop")
+            f.write(f"\n\tmain")
+            
+
+            f.write(self.setup_end)
+            for operand in ops_to_def:
+                f.write(self.set_reg_to_input(operand)+"\n")
+            
+            f.write(f"\tjmp codeblock\n")
+            f.write(f"\nop\n")
+            
+    def out_coverage(self, out_dir: str):
+        io_file = os.path.join(out_dir, f"write.s")
+        with open(io_file, "w") as f:
+            f.write(self.io_test)
+        io_file = os.path.join(out_dir, f"mem.s")
+        with open(io_file, "w") as f:
+            f.write(self.mem_test)
 
     def set_reg_to_input(self, reg: str) -> str:
-        # TODO: return f"\tmov r13, {reg}"
-        return ""
+        return f"\tmov r13, {reg}"
