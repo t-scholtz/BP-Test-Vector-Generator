@@ -33,7 +33,7 @@ class RISCVSyntaxGen(SyntaxArch):
     def compress_cmp(self, cmps: List[int], branches: List[int], lookup: Dict[int, Instruction]) -> List[int]:
         unique_cmps = set()
         for branch in branches:
-            regs = ','.join((lookup[branch].regs_read))
+            regs = f"{lookup[branch].mnemonic}{','.join((lookup[branch].regs_read))}"
             if regs not in unique_cmps:
                 unique_cmps.add(regs)
                 cmps.append(branch)

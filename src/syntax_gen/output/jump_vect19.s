@@ -2,11 +2,93 @@
 .globl _start
 
 _start:
-jal L1 #0xe0
+mov	#10752,	r1 ;#Set SP
+jmp L1 ;#0x415c
 nop
 _exit:
-ebreak
-j _exit
+jmp _exit
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 nop
 nop
 nop
@@ -60,8 +142,16 @@ nop
 nop
 nop
 L1:
-jal L2 #0x128
-j _exit
+call #L2 ;#0x415c
+jmp _exit
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 nop
 nop
 nop
@@ -80,3 +170,6 @@ nop
 nop
 L2:
 ret
+
+	nop
+	nop

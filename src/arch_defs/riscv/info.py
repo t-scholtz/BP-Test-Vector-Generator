@@ -185,7 +185,7 @@ _BRANCH_FALSE_TEMPLATE: dict[str, str | None] = {
     "bltz": "bltz\tx0",      # 0 < 0?  No → not taken
     "bgtz": "bgtz\tx0",      # 0 > 0?  No → not taken
     "blez": "blez\tra",      # ra <= 0? No → not taken
-    "bgez": "lui\tt6 0xffff\n\tbgez\tt6",             # needs rs < 0; impossible with x0/ra only
+    "bgez": "lui\tt6, 0xffff\n\tbgez\tt6",             # needs rs < 0; impossible with x0/ra only
 }
 
 

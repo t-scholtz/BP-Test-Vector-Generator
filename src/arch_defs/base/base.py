@@ -54,7 +54,7 @@ class SyntaxArch:
         return ""
     
     def compress_cmp(self, cmps: List[int], branches: List[int], lookup: Dict[int, Instruction]) -> List[int]:
-        return self.cmps
+        return cmps
 
     def out_jump(self, addr: int, lookup: dict, file: str):
         pass

@@ -10,6 +10,8 @@ so no information is lost.
 """
 from __future__ import annotations
 
+import re
+
 from elf_loader import ElfInfo
 from data_classes.instruction import Instruction
 
@@ -38,7 +40,7 @@ def _insn_directive(insn: Instruction, arch: str) -> str:
         for i in range(0, insn.size, 2):
             w = int.from_bytes(insn.raw_bytes[i : i + 2], "little")
             words.append(f"0x{w:04x}")
-        return f"    .word  {', '.join(words)}  # {comment}"
+        return f"    .word  {', '.join(words)}  ; {comment}"
 
     # Fallback
     val = int.from_bytes(insn.raw_bytes, "little") if insn.raw_bytes else 0
@@ -50,6 +52,39 @@ def _section_attr(arch: str, exec_: bool) -> str:
     if exec_:
         return '"ax",@progbits'
     return '"a",@progbits'
+
+
+# GAS allows: letters, digits, underscore, dot (start only), $, @
+_VALID_LABEL_RE = re.compile(r'^[A-Za-z_.][A-Za-z0-9_.@$]*$')
+
+
+def _sanitize_label(name: str) -> str | None:
+    """Sanitize an ELF symbol name for use as a GAS label.
+
+    ELF symbol names can contain arbitrary bytes (e.g. compiler-generated
+    names like b'.L1\\x022' which contain raw control characters).  GAS
+    rejects any non-printable or non-ASCII byte, and also rejects labels
+    starting with '.' followed by a lowercase letter (treating them as
+    unknown pseudo-ops, e.g. '.l1').
+
+    Returns the cleaned name ready to emit, or None to skip the label.
+    """
+    # 1. Strip non-ASCII and non-printable bytes — preserve only printable ASCII
+    clean = ''.join(c for c in name if 0x20 <= ord(c) <= 0x7E)
+
+    if not clean:
+        return None
+
+    # 2. GAS local-label convention: '.L' (uppercase).  '.l...' or any
+    #    '.' + lowercase triggers 'unknown pseudo-op'.
+    if clean.startswith('.') and (len(clean) < 2 or not clean[1].isupper()):
+        return None
+
+    # 3. Validate the full character set
+    if not _VALID_LABEL_RE.match(clean):
+        return None
+
+    return clean
 
 
 # ---------------------------------------------------------------------------
@@ -78,6 +113,13 @@ def write_asm(
 
     align_dir = "2" if elf_info.arch != "msp430" else "1"
 
+    # Track emitted label names across all sections to prevent duplicates.
+    # The ELF symbol table can legally have the same name at two different
+    # addresses (e.g. compiler-generated debug labels like .Loc.38.1 that
+    # appear in multiple inlined/unrolled copies of a function).  GAS rejects
+    # a second definition of the same symbol, so we skip any repeat.
+    seen_labels: set[str] = set()
+
     # ----------------------------------------------------------------
     # Code sections
     # ----------------------------------------------------------------
@@ -94,10 +136,12 @@ def write_asm(
         for insn in sec_insns:
             addr = insn.line_num
             if addr in sym:
-                name = sym[addr]
-                if addr in glob_syms:
-                    out.append(f"    .globl {name}")
-                out.append(f"{name}:")
+                clean_name = _sanitize_label(sym[addr])
+                if clean_name is not None and clean_name not in seen_labels:
+                    seen_labels.add(clean_name)
+                    if addr in glob_syms:
+                        out.append(f"    .globl {clean_name}")
+                    out.append(f"{clean_name}:")
             out.append(_insn_directive(insn, elf_info.arch))
 
         out.append("")

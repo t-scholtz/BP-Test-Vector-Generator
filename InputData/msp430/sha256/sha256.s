@@ -1696,3 +1696,4 @@ Disassembly of section .rodata:
     50c8:	6d c6       	bic.b	@r6,	r13	;
     50ca:	31 a8       	dadd	@r8+,	r1	;
     50cc:	c8 27       	jz	$-110    	;abs 0x505e
+    50ce:	

@@ -130,6 +130,26 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
         bits_15_10 = (word >> 10) & 0x3F
 
         # ----------------------------------------------------------------
+        # Pseudo-instruction: RET  (MOV @SP+, PC  ==  0x4130)
+        # ----------------------------------------------------------------
+        if word == 0x4130:
+            instructions.append(Instruction(
+                address=f"{addr:x}",
+                line_num=addr,
+                kind="instruction",
+                itype="return",
+                mnemonic="ret",
+                op_str="",
+                size=2,
+                raw_bytes=data[offset : offset + 2],
+                regs_read=["sp"],
+                regs_write=["pc", "sp"],
+                operands=[],
+            ))
+            offset += 2
+            continue
+
+        # ----------------------------------------------------------------
         # Format III — conditional jump  (bits 15-13 == 001)
         # ----------------------------------------------------------------
         if bits_15_13 == 0b001:

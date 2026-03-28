@@ -6,7 +6,7 @@ from typing import Optional
 # Register names
 # ---------------------------------------------------------------------------
 REG_NAMES = [
-    "pc", "sp", "sr", "cg",  # r0-r3 (special)
+    #"pc", "sp", "sr", "cg",  # r0-r3 (special)
     "r0", "r1", "r2", "r3",  # (general-purpose aliases)
     "r4", "r5", "r6", "r7", "r8", "r9",
     "r10", "r11", "r12", "r13", "r14", "r15",
@@ -120,7 +120,7 @@ def classify_instruction(
       6. arithmetic — everything else
     """
     mnem = mnemonic.lower()
-    if mnem == "reti":
+    if mnem == "reti" or mnem == "ret":
         return "return"
     if mnem in _JUMP_MNEMS:
         return "jump"

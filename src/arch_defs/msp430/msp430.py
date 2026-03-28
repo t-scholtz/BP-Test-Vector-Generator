@@ -6,6 +6,8 @@ Stub — out_* methods are not yet implemented.
 """
 from __future__ import annotations
 from ast import Dict, List
+import os
+import sys
 
 from arch_defs.base.base import SyntaxArch
 from arch_defs.riscv.info import mem_ops
@@ -45,7 +47,6 @@ class MSP430SyntaxGen(SyntaxArch):
             'jl':  ['cmp r0, r3', 'cmp r3, r0'],   # N^V=1: r0-r3 sets N            | N=V=0: r3(0)-r0 clear
         }
 
-
     # ------------------------------------------------------------------
     # Gen stubs
     # ------------------------------------------------------------------
@@ -53,73 +54,113 @@ class MSP430SyntaxGen(SyntaxArch):
     def out_jump(self, addr: int, lookup: Dict[int, Instruction], file:str):
         jump = lookup[addr]
         target = jump.target
-        print(f"out_jump: file {file} addr=0x{addr:x}, target=0x{target:x} | {jump}")
-        if (target<26 or addr < 26 or abs(target - addr) <=self.word_size):
-            return
-        with open(file, "w") as f:
-            f.write(".section .text\n.globl _start\n\n")
-            f.write("_start:\n")
-            f.write("mov	#10752,	r1 ;#Set SP\n")
-            f.write(f"jmp L1 ;#0x{target:x}\n")
-            f.write(f"nop\n")
-            f.write('_exit:\n')
-            f.write('jmp _exit\n')
+        pc = int('401a',16)
+        if(target is not None):
+            print(f"out_jump: file {file} addr=0x{addr:x} , target=0x{target:x} | {jump}")
+            if (target<pc or addr < pc or abs(target - addr) <=self.word_size*3):
+                return
+            with open(file, "w") as f:
+                f.write(".section .text\n.globl _start\n\n")
+                f.write("_start:\n")
+                f.write("mov	#10752,	r1 ;#Set SP\n")
+                f.write(f"jmp L1 ;#0x{target:x}\n")
+                f.write(f"nop\n")
+                f.write('_exit:\n')
+                f.write('jmp _exit\n')
+                wait_target = True
+                wait_dest = True
+                while ((wait_target or wait_dest)):
+                    if( pc == addr):
+                        f.write("L1:\n")
+                        if (jump.mnemonic == 'call'):
+                            f.write(f"call #L2 ;#0x{target:x}\n")
+                            pc+=self.word_size
+                        else:
+                            f.write(f"jmp L2 ;#0x{target:x}\n")
+                        f.write("jmp _exit\n")
+                        pc+=self.word_size
+                        wait_target = False
+                    elif( pc == target):
+                        f.write("L2:\n")
+                        if (jump.mnemonic == 'call'):
+                            f.write("ret\n")
+                        else:
+                            f.write("jmp _exit\n")
+                        wait_dest = False
+                    else:
+                        f.write('nop\n')
+                    pc+=self.word_size
+                f.write(f"\n\tnop")
+                f.write(f"\n\tnop\n")
+        else:
+            print(f"out_jump: file {file} addr=0x{addr:x} , {jump} | Registor jump {jump.regs_read}")
+            #In this case the jump is registor based and needs to be handled differently
             pc = int('401a',16)
-            wait_target = True
-            wait_dest = True
-            while ((wait_target or wait_dest)):
-                if( pc == addr):
-                    f.write("L1:\n")
-                    f.write(f"call #L2 ;#0x{target:x}\n")
-                    f.write("jmp _exit\n")
-                    pc+=self.word_size*2
-                    wait_target = False
-                elif( pc == target):
-                    f.write("L2:\n")
-                    f.write("ret\n")
-                    wait_dest = False
-                else:
-                    f.write('nop\n')
-                pc+=self.word_size
-
+            target = int('aaaa',16)
+            
+            with open(file, "w") as f:
+                f.write(".section .text\n.globl _start\n\n")
+                f.write("_start:\n")
+                f.write("mov	#0x5123,	r13 ;#Set SP\n")
+                for reg in jump.regs_read:
+                     f.write("\n" + self.set_reg_to_input(reg))
+                f.write("\t\nmov	#10752,	r1 ;#Set SP\n")
+                f.write(f"\t{self.inst_to_string(jump)}\n")
+                f.write(f"\tnop\n")
+                f.write('_exit:\n')
+                f.write('\tjmp _exit\n')
+                wait_target = True
+                while ((wait_target )):
+                    if( pc >= target):
+                        f.write("L2:\n")
+                        f.write("\tret\n")
+                        wait_target = False
+                    else:
+                        f.write('\tnop\n')
+                    pc+=self.word_size
+                f.write(f"\n\tnop")
+                f.write(f"\n\tnop\n")
 
     def out_branch(self, addr: int, lookup: Dict[int, Instruction], file:str):
         branch = lookup[addr]
         target = branch.target
-        print(f"out_branch: file {file} addr=0x{addr:x}, target=0x{target:x} | {branch}")
-        if (target<int('401a',16) or addr < int('401a',16) or abs(target - addr) <=self.word_size):
+        pc = int('401e',16)
+
+        print(f"out_branch: file addr=0x{addr:x}, target=0x{target:x} | {branch}")
+        if (target<pc or addr < pc or abs(target - addr) <=self.word_size):
             return
         with open(file, "w") as f:
             f.write(".section .text\n.globl _start\n\n")
             f.write("_start:\n")
-            f.write("mov	#10752,	r1 ;#Set SP\n")
+            f.write("\tmov	#10752,	r1 ;#Set SP\n")
             #false branch
-            f.write(f"{self.cond_setup[branch.mnemonic][1]}\n")
-            f.write(f"{branch.mnemonic} _exit;#{target:x}\n")
-            f.write(f"jmp L1 ;#0x{addr:x}\n")
-            f.write(f"nop\n")
+            f.write(f"\t{self.cond_setup[branch.mnemonic][1]}\n")
+            f.write(f"\t{branch.mnemonic} _start;#{target:x}\n")
+            f.write(f"\tjmp L1 ;#0x{addr:x}\n")
+            f.write(f"\tnop\n")
             f.write('_exit:\n')
-            f.write('jmp _exit\n')
+            f.write('\tjmp _exit\n')
             
-            pc = int('401e',16)
             wait_target = True
             wait_dest = True
             while ((wait_target or wait_dest)):
                 if( pc >= addr -2 and wait_target ):
                     f.write("L1:\n")
                     #set up true cond
-                    f.write(f"{self.cond_setup[branch.mnemonic][0]}\n")
+                    f.write(f"\t{self.cond_setup[branch.mnemonic][0]}\n")
                     #write jump
-                    f.write(f"{branch.mnemonic} L2;#{target:x}\n")
+                    f.write(f"\t{branch.mnemonic} L2;#{target:x}\n")
                     wait_target = False
                     pc+=self.word_size
                 elif( pc >= target and wait_dest):
                     f.write("L2:\n")
-                    f.write("jmp _exit\n")
+                    f.write("\tjmp _exit\n")
                     wait_dest = False
                 else:
-                    f.write('nop\n')
+                    f.write('\tnop\n')
                 pc+=self.word_size
+            f.write(f"\n\tnop")
+            f.write(f"\n\tnop\n")
 
     def out_cmp(self, addr: int, lookup: Dict[int, Instruction], file:str):
         cmp = lookup[addr]
@@ -145,25 +186,27 @@ getchar_uart:
 """)
             f.write(f"\nmain:")
             for reg in cmp.regs_read:
-                f.write("\n\t" + self.set_reg_to_input(reg))
-            f.write(f"\n\tcmp {','.join(cmp.regs_read)}\n")
+                f.write("\n" + self.set_reg_to_input(reg))
+            f.write(f"\n\t{self.inst_to_string(cmp)}\n")
 
-            f.write(f"\tjmp _exit\n")
-            f.write(f"\nop\n")
+            f.write(f"\tjmp _exit")
+            f.write(f"\n\tnop")
+            f.write(f"\n\tnop\n")
 
     def out_code_block(self, block: List[int], lookup: Dict[int, Instruction], file:str):
         ops_to_def = set()
-        to_write: List[str] =[]
         start_line = block[0]
-        pc = int('401e',16)
+        pc = int('4020',16)
+        
 
         if start_line < pc: 
             return
-        
+        print(f"Setting up code block {start_line:x} to {block[-1]:x}")
         for line in block:
             inst = lookup[line]
             for reg in inst.regs_read:
-                ops_to_def.add(reg)
+                if reg not in ('r0','pc','sp','r1','r2','r3'):
+                    ops_to_def.add(reg)
 
         with open(file, 'w') as f:
             #write setup
@@ -178,28 +221,40 @@ _start:
     nop
 _exit:
     jmp	_exit  
-    nop''')
+    nop\n''')
             
             while(pc < start_line):
                 pc+=self.word_size
-                f.write("\tnop\n")
-            f.write("codeblock:\n")
-            #Copy code
-            for instr in to_write:
-                f.write(instr+"\n")
+                f.write("\n\tnop")
+            f.write("\ncodeblock:")
 
+            for i, line in enumerate(block):
+                inst = lookup[line]
+                if inst.itype == "branch":
+                    f.write(f"\n\tnop")
+                else:
+                    if self._needs_mem_patch(inst):
+                        effective = self._patch_mem_to_r9(inst)
+                    else:
+                        effective = inst
+                    inst_string = self.inst_to_string(effective)
+                    f.write(f"\n\t{inst_string}")
             #write return + setup
             f.write(f"\n\tjmp _exit")
             f.write(f"\n\tnop")
-            f.write(f"\n\tmain")
-            
-
-            f.write(self.setup_end)
+            f.write(f"\nmain:\n")
             for operand in ops_to_def:
                 f.write(self.set_reg_to_input(operand)+"\n")
-            
-            f.write(f"\tjmp codeblock\n")
-            f.write(f"\nop\n")
+            f.write("\t\nmov	#5632,	r9 ")
+            f.write(f"\n\tjmp codeblock")
+            f.write(f"\n\tnop\n")
+            f.write('''
+    getchar_uart:
+	.byte 0x1c, 0x42, 0x02, 0x00
+	.byte 0x1d, 0x42, 0x04, 0x00
+	.byte 0x30, 0x41\n''')
+            f.write(f"\n\tnop")
+            f.write(f"\n\tnop\n")
             
     def out_coverage(self, out_dir: str):
         io_file = os.path.join(out_dir, f"write.s")
@@ -209,5 +264,180 @@ _exit:
         with open(io_file, "w") as f:
             f.write(self.mem_test)
 
+    @property
+    def io_test(self) -> str:
+        return """
+.section .text
+.globl _start
+
+_start:
+    mov	#10752,	r1 ;#Set SP
+    call #getchar_uart
+    call #putchar_uart
+    nop
+_exit:
+    jmp	_exit  
+getchar_uart:
+	.byte 0x1c, 0x42, 0x02, 0x00
+	.byte 0x1d, 0x42, 0x04, 0x00
+	.byte 0x30, 0x41
+putchar_uart:
+	.byte 0x82, 0x4c, 0x06, 0x00
+	.byte 0x82, 0x4d, 0x08, 0x00
+	.byte 0x30, 0x41	
+"""
+
+    @property
+    def mem_test(self) -> str:
+        return """
+.section .text
+.globl _start
+
+_start:
+    mov	#10752,	r1 ;#Set SP
+    call #getchar_uart
+    mov #0x0202 , r1
+    push r13
+    pop r13
+    mov #0x03ffe , r1
+    push r13
+    pop r13
+    add r13,r1
+_exit:
+    jmp	_exit  
+getchar_uart:
+	.byte 0x1c, 0x42, 0x02, 0x00
+	.byte 0x1d, 0x42, 0x04, 0x00
+	.byte 0x30, 0x41
+
+"""
+
     def set_reg_to_input(self, reg: str) -> str:
         return f"\tmov r13, {reg}"
+
+    def inst_to_string(self, inst: Instruction) -> str:
+        words = []
+        comment = f"{inst.mnemonic}  {inst.op_str}".rstrip()
+        for i in range(0, inst.size, 2):
+            w = int.from_bytes(inst.raw_bytes[i : i + 2], "little")
+            words.append(f"0x{w:04x}")
+        return f".word  {', '.join(words)}  ; {comment}"
+    
+
+
+    def _needs_mem_patch(self, inst: Instruction) -> bool:
+        """
+        Return True if *inst* has a memory operand whose base register should
+        be redirected to r9.  Only the register field is checked; constant
+        generators and special registers (r0/r2/r3) are excluded.
+        """
+        if len(inst.raw_bytes) < 2:
+            return False
+
+        word = int.from_bytes(inst.raw_bytes[0:2], 'little')
+        bits_15_12 = (word >> 12) & 0xF
+        bits_15_10 = (word >> 10) & 0x3F
+
+        _CG      = frozenset({2, 3})
+        _SPECIAL = frozenset({0, 2, 3})
+
+        # Format II — single-operand
+        if bits_15_10 == 0b000100:
+            as_  = (word >> 4) & 0x3
+            reg  = word & 0xF
+            return (
+                (as_ == 1 and reg not in _CG) or
+                (as_ == 2 and reg not in _CG) or
+                (as_ == 3 and reg not in _SPECIAL)
+            )
+
+        # Format I — double-operand
+        if bits_15_12 in range(4, 16):
+            src_reg = (word >> 8) & 0xF
+            ad      = (word >> 7) & 0x1
+            as_     = (word >> 4) & 0x3
+            # as_==3 is auto-increment (@Rn+): the register is both the
+            # memory pointer and gets incremented — skip the mem patch.
+            src_mem = (
+                (as_ == 1 and src_reg not in _CG) or
+                (as_ == 2 and src_reg not in _CG)
+            )
+            dst_mem = (ad == 1)
+            return src_mem or dst_mem
+
+        return False
+
+    def _patch_mem_to_r9(self, inst: Instruction) -> Instruction:
+        """
+        Return a copy of *inst* with memory operand *registers* replaced by r9.
+
+        Only the Rsrc / Rdst fields in the base instruction word are changed.
+        Addressing-mode bits (As, Ad) and all extension words are preserved
+        exactly, so the instruction stays the same length and the original
+        offset / immediate values are kept intact.
+
+        Example: ``84 4b 04 00``  (mov r11, 4(r4))
+                 → ``89 4b 04 00``  (mov r11, 4(r9))
+
+        Bit layout (Format I word, little-endian):
+          15-12  opcode
+          11-8   Rsrc
+          7      Ad
+          6      B/W
+          5-4    As
+          3-0    Rdst
+        """
+        if len(inst.raw_bytes) < 2:
+            return inst
+
+        word = int.from_bytes(inst.raw_bytes[0:2], 'little')
+        bits_15_12 = (word >> 12) & 0xF
+        bits_15_10 = (word >> 10) & 0x3F
+
+        _CG      = frozenset({2, 3})
+        _SPECIAL = frozenset({0, 2, 3})
+        new_word = word
+
+        # ------------------------------------------------------------------
+        # Format II — single-operand  (bits 15-10 == 0b000100)
+        # ------------------------------------------------------------------
+        if bits_15_10 == 0b000100:
+            as_  = (word >> 4) & 0x3
+            reg  = word & 0xF
+            is_mem = (
+                (as_ == 1 and reg not in _CG) or
+                (as_ == 2 and reg not in _CG) or
+                (as_ == 3 and reg not in _SPECIAL)
+            )
+            if is_mem:
+                new_word = (word & 0xFFF0) | 9  # replace operand register → r9
+
+        # ------------------------------------------------------------------
+        # Format I — double-operand  (opcode bits 15-12 in 4..15)
+        # ------------------------------------------------------------------
+        elif bits_15_12 in range(4, 16):
+            src_reg = (word >> 8) & 0xF
+            ad      = (word >> 7) & 0x1
+            as_     = (word >> 4) & 0x3
+            src_mem = (
+                (as_ == 1 and src_reg not in _CG) or
+                (as_ == 2 and src_reg not in _CG) or
+                (as_ == 3 and src_reg not in _SPECIAL)
+            )
+            dst_mem = (ad == 1)
+
+            if src_mem:
+                new_word = (new_word & 0xF0FF) | (9 << 8)  # Rsrc → r9
+            if dst_mem:
+                new_word = (new_word & 0xFFF0) | 9          # Rdst → r9
+
+        if new_word == word:
+            return inst  # nothing to patch
+
+        patched = inst.copy()
+        # Rebuild: patched base word + all original extension words unchanged
+        result = bytearray(new_word.to_bytes(2, 'little'))
+        result += inst.raw_bytes[2:]
+        patched.raw_bytes = bytes(result)
+        patched.size = len(result)
+        return patched
