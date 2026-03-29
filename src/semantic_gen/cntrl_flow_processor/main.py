@@ -16,17 +16,17 @@ from scripts.gen_mutants import gen_mutants
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: python main.py <input_directory> <ARCH>")
-        print("Example: python main.py input/tHold/ msp430")
+        print("Usage: python main.py <input_elf> <ARCH>")
+        print("Example: python main.py input/tHold/tHold.elf msp430")
         sys.exit(1)
     
     os.system("rm -rf output/*")
     os.system("mkdir -p output/")
-    input_dir = sys.argv[1]
+    input_elf = sys.argv[1]
     arch = sys.argv[2]
 
     try:
-        analyzer = TraceAnalyzer(input_dir, arch)
+        analyzer = TraceAnalyzer(input_elf, arch)
         analyzer.run()
         gen_mutants(analyzer=analyzer)
     except Exception as e:

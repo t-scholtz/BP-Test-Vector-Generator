@@ -42,21 +42,21 @@ LOG_DIR = PROJECT_ROOT / "logs"
 # The steps below mirror the manual workflow you described.  Tweak as needed.
 # ──────────────────────────────────────────────────────────────────────────────
 
-# PATH_GEN = {
-#         "name": "path_generation",
-#         "cwd": PROJECT_ROOT / "src" / "path_generation",
-#         "cmd": ["python3", "all_paths.py", "{arch}", "{elf}"],
-#     }
-# SIM =    {
-#         "name": "isa_sim",
-#         "cwd": PROJECT_ROOT / "src" / "isa_sim",
-#         "cmd": ["python3", "process.py", "{test}","{arch}" ,"{sim}"],
-#     }
-# FLOW_GEN =    {
-#         "name": "cntrl_flow_processor",
-#         "cwd": PROJECT_ROOT / "src" / "cntrl_flow_processor",
-#         "cmd": ["python3", "main.py", "input/", "{arch}"],
-#     }
+PATH_GEN = {
+        "name": "path_generation",
+        "cwd": PROJECT_ROOT / "src" / "semantic_gen" / "path_generation",
+        "cmd": ["python3", "all_paths.py", "{arch}", "{elf}"],
+    }
+SIM =    {
+        "name": "isa_sim",
+        "cwd": PROJECT_ROOT / "src" / "semantic_gen" /  "isa_sim",
+        "cmd": ["python3", "process.py", "{test}","{arch}" ,"{sim}"],
+    }
+FLOW_GEN =    {
+        "name": "cntrl_flow_processor",
+        "cwd": PROJECT_ROOT / "src" / "semantic_gen" /  "cntrl_flow_processor",
+        "cmd": ["python3", "main.py", "input/", "{arch}"],
+    }
 ASM =    {
         "name": "assembler",
         "cwd": PROJECT_ROOT / "src" / "assembler",

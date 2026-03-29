@@ -23,12 +23,21 @@ class MSP430SyntaxGen(SyntaxArch):
     """
 
     @property
+    def name(self) -> str:
+        return "msp430"
+    
+    @property
     def word_size(self) -> int:
         return 2
 
     @property
     def setup_start_len(self) -> int:
         return int("401c", 16)
+    
+    @property
+    def pc_trace_id(self) -> str:
+        """Trace PC counter line name"""
+        return "r0"
     
     @property
     def cond_setup(self) -> str:
@@ -46,6 +55,27 @@ class MSP430SyntaxGen(SyntaxArch):
             'jge': ['cmp r3, r0', 'cmp r0, r3'],   # N=V=0: r3(0)-r0, no overflow   | N^V=1: r0-r3 sets N
             'jl':  ['cmp r0, r3', 'cmp r3, r0'],   # N^V=1: r0-r3 sets N            | N=V=0: r3(0)-r0 clear
         }
+    
+
+    # ------------------------------------------------------------------
+    # Gen stubs
+    # ------------------------------------------------------------------
+
+    def control_compress(self, cmps: List[int], branches: List[int]) -> List[int]:
+        return  cmps
+    
+    @property
+    def branch_size(self) -> int:
+        return 4
+
+    def set_true_branch(self,branch: Instruction ) -> str :
+        return 'jmp '+ branch.target
+    
+    def set_false_branch(self,branch: Instruction) -> str :
+        return 'nop'
+
+    def set_tramp_jump(self):
+        return 'jmp path_cntrl'
 
     # ------------------------------------------------------------------
     # Gen stubs
@@ -441,3 +471,35 @@ getchar_uart:
         patched.raw_bytes = bytes(result)
         patched.size = len(result)
         return patched
+    
+
+    @property
+    def setup_tramp(self) -> str:
+        return """\
+.section .inj, "ax"     ; executable, allocatable
+.global path_cntrl
+path_cntrl:
+    push r4                 ; save r4 (t1 equivalent)
+    push r5                 ; save r5 (t2 equivalent)
+    mov.w #counter, r4      ; r4 <- address of counter
+    mov.w @r4, r9           ; r6 <- load counter value
+    mov.w r9, r5            ; copy value of r6 to r5
+    add.w #1, r9            ; r6 <- r6 + 1
+    mov.w r9, 0(r4)         ; store updated counter back
+    rla.w r5                ; shift left by 1 (index * 2 for 16-bit addresses)
+    mov.w #jump_table, r4   ; r4 <- base address of jump_table
+    add.w r5, r4            ; r4 <- &jump_table[index]
+    mov.w @r4, r9           ; r6 <- target_address
+    pop r5                  ; restore r5
+    pop r4                  ; restore r4
+    br r9                   ; jump to target address
+
+jump_table:
+"""
+
+    @property
+    def end_tramp(self) -> str:
+        return """\
+.section .bss
+counter:
+    .word 0x0000"""

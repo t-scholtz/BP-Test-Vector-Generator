@@ -154,3 +154,54 @@ class EdgeTracker:
         total = len(self.edge_coverage)
         return (covered / total) if total > 0 else 0
     
+    def get_coverage_stats(self):
+        """Get detailed coverage statistics"""
+        total = len(self.edge_coverage)
+        covered = sum(1 for count in self.edge_coverage.values() if count > 0)
+        total_hits = sum(self.edge_coverage.values())
+        
+        # Loop statistics
+        loop_stats = {}
+        for loop_addr in self.loops:
+            loop_stats[loop_addr] = {
+                'total_edges': len(self.loop_to_edges[loop_addr]),
+                'covered_edges': sum(1 for edge in self.loop_to_edges[loop_addr] 
+                                    if self.edge_coverage.get(edge, 0) > 0),
+                'coverage_percentage': self.get_loop_coverage_percentage(loop_addr),
+                'times_entered': self.loop_coverage[loop_addr]
+            }
+        
+        return {
+            'total_edges': total,
+            'covered_edges': covered,
+            'uncovered_edges': total - covered,
+            'coverage_percentage': (covered / total * 100) if total > 0 else 0,
+            'total_hits': total_hits,
+            'avg_hits_per_edge': total_hits / total if total > 0 else 0,
+            'total_loops': len(self.loops),
+            'loop_stats': loop_stats
+        }
+    
+    def print_coverage_summary(self):
+        """Print coverage summary including loop information"""
+        stats = self.get_coverage_stats()
+        
+        print(f"\n=== Edge Coverage Summary ===")
+        print(f"Total edges:      {stats['total_edges']}")
+        print(f"Covered edges:    {stats['covered_edges']}")
+        print(f"Uncovered edges:  {stats['uncovered_edges']}")
+        print(f"Coverage:         {stats['coverage_percentage']:.2f}%")
+        print(f"Total hits:       {stats['total_hits']}")
+        print(f"Avg hits/edge:    {stats['avg_hits_per_edge']:.2f}")
+        
+        if stats['total_loops'] > 0:
+            print(f"\n=== Loop Coverage ===")
+            print(f"Total loops:      {stats['total_loops']}")
+            
+            for loop_addr, loop_stat in stats['loop_stats'].items():
+                print(f"\n  Loop @ {hex(loop_addr)}:")
+                print(f"    Edges: {loop_stat['covered_edges']}/{loop_stat['total_edges']}")
+                print(f"    Coverage: {loop_stat['coverage_percentage']:.2f}%")
+                print(f"    Entered: {loop_stat['times_entered']} times")
+        
+        print()

@@ -21,6 +21,9 @@ class RISCVSyntaxGen(SyntaxArch):
     Properties and out_* methods mirror the old RISCVArch code-gen in
     asm_parser(old)/riscv.py and will be ported here incrementally.
     """
+    @property
+    def name(self) -> str:
+        return "riscv"
 
     @property
     def word_size(self) -> int:
@@ -30,6 +33,15 @@ class RISCVSyntaxGen(SyntaxArch):
     def setup_start_len(self) -> int:
         return 5 * 4   # 5 instructions × 4 bytes
     
+    @property
+    def pc_trace_id(self) -> str:
+        """Trace PC counter line name"""
+        return "PC"
+    
+    @property
+    def branch_size(self) -> int:
+        return 4
+
     def compress_cmp(self, cmps: List[int], branches: List[int], lookup: Dict[int, Instruction]) -> List[int]:
         unique_cmps = set()
         for branch in branches:
@@ -38,6 +50,29 @@ class RISCVSyntaxGen(SyntaxArch):
                 unique_cmps.add(regs)
                 cmps.append(branch)
         return  cmps
+    
+    def control_compress(self, cmps: List[int], branches: List[int]  ) -> List[int]:
+        return  branches
+
+
+    def inst_to_string(self, inst: Instruction) -> str:
+        comment = f"{inst.mnemonic}  {inst.op_str}".rstrip()
+        val = int.from_bytes(inst.raw_bytes, "little")
+        return(f".word  0x{val:08x}  # {comment}")
+    
+    
+    # ------------------------------------------------------------------
+    # Gen stubs
+    # ------------------------------------------------------------------
+
+    def set_true_branch(self,branch: Instruction) -> str :
+        return f'beq x0, 0x, {branch.target:x}'
+    
+    def set_false_branch(self,branch: Instruction ) -> str :
+        return f'bne x0, 0x, {branch.target:x}'
+
+    def set_tramp_jump(self):
+        return 'j path_cntrl'
 
     # ------------------------------------------------------------------
     # Gen stubs
@@ -172,9 +207,7 @@ _exit:
                 elif inst.itype == "branch":
                     f.write(f"\n\t{false_branch(inst.mnemonic,'_exit')}")
                 else:
-                    comment = f"{inst.mnemonic}  {inst.op_str}".rstrip()
-                    val = int.from_bytes(inst.raw_bytes, "little")
-                    f.write(f"\n\t.word  0x{val:08x}  # {comment}")
+                    f.write(f"\n\t{self.inst_to_string(inst)}")
             f.write("\n\tj _exit")
             f.write("\nmain:")
             for reg in ops_to_def:
@@ -272,4 +305,41 @@ getchar_uart:
 
     def set_reg_to_input(self, reg: str) -> str:
         return f"mv\t{reg}, a0"
+    
 
+    @property
+    def setup_tramp(self) -> str:
+        return """\
+.section .inj, "ax"     # executable, alloc
+.global path_cntrl
+path_cntrl:
+addi  sp, sp, -12       # allocate stack frame (multiple of 4)
+    sw    s1, 8(sp)
+    sw    s2, 4(sp)
+
+    la    s1, counter       # t1 <- address of counter
+    lw    t6, 0(s1)         # t6 <- counter
+    addi  s2, t6, 1         # t6 <- t6 + 1
+    sw    s2, 0(s1)         # store updated counter back
+
+    add   s2, t6, t6
+    add   t6, s2, s2
+    la    s1, jump_table    # base address of table
+    add   s1, s1, t6        # t1 <- &jump_table[index]
+    lw    t6, 0(s1)         # t6 <- target_address (t6 now holds the jump target)
+
+    lw    s2, 4(sp)
+    lw    s1, 8(sp)
+
+    addi  sp, sp, 12        # deallocate stack frame
+    jalr  x0, 0(t6)
+
+    .section .inj_path, "aw"      # make data allocatable, writable (may need exec+write for some setups)
+counter:
+    .word 0x00000000
+
+jump_table:
+"""
+    @property
+    def end_tramp(self) -> str:
+        return """"""

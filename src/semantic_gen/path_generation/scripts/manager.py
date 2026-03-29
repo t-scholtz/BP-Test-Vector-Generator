@@ -1,7 +1,8 @@
 """
 Path exploration using symbolic execution
 """
-from typing import List
+import csv
+from typing import List, Optional
 from .cores import ArchitectureConfig, PathInfo
 from .path_explorer import PathExplorer
 import angr
@@ -110,6 +111,7 @@ def setup(
     
     paths = analyze_paths(states)
 
+    width = explorer.arch_config.bit_width //4
     display_summary(paths,25)
     output_paths(paths)
     return paths

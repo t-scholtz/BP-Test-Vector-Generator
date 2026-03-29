@@ -29,7 +29,6 @@ def main(program, arch,sim):
     # Set up program-specific paths
     SIM_PATH = f"sim/{sim}"
     BIN = f"programs/bin/{arch}/{program}.bin"
-    SOURCE = f"programs/{arch}/{program}/{program}.s"
     
     print(f"Running simulations for program: {program}")
     print(f"Using simulator: {sim}\n")
@@ -37,15 +36,7 @@ def main(program, arch,sim):
     # Step 1: Clean output directory
     clean_directory(OUTPUT_DIR)
     
-    # Step 2: Copy the source file into outputs
-    source_path = os.path.join(PATH, SOURCE)
-    if os.path.exists(source_path):
-        shutil.copy2(source_path, OUTPUT_DIR)
-        print(f"  Copied {SOURCE} to {OUTPUT_DIR}")
-    else:
-        print(f"  Warning: Source file not found at {source_path}")
-    
-    # Step 3: Process each input file
+    # Step 2: Process each input file
     
     # Check if input directory exists
     if not os.path.exists(INPUT_DIR):

@@ -1,6 +1,5 @@
 
 capstone>=5.0.7
 pyelftools>=0.32
-angr>=9.2.0
+angr
 networkx>=3.0
-pycparser==2.21

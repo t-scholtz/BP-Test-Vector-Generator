@@ -151,6 +151,8 @@ class PathExplorer:
                 print("Warning: Could not find entry node, using all edges")
                 reachable_edges = all_edges
             
+            print(f"Dumping edges {reachable_edges}")
+            
             # Analyze loops
             loop_finder = self.proj.analyses.LoopFinder()
             loops = loop_finder.loops
@@ -260,6 +262,31 @@ class PathExplorer:
                 graph = PathGraph()
                 self.loop_search(simgr, loop, graph)
                 print(f"Returned from {loop} with {len(simgr.active)} states")
+
+                # if len(simgr.active) > 3:
+                #     print(f"Compressing states\t\t{len(simgr.active)}")
+                #     states_to_remove_set = []
+                #     paths = graph.get_paths()
+                #     print(f"Paths {paths}")
+                #     for state in simgr.active:
+                #         addresses = []
+                #         hist = state.history
+                #         while hist is not None:
+                #             if hist.addr is not None:
+                #                 addresses.append(hist.addr)
+                #             hist = hist.parent
+                #         addresses.reverse()
+                #         id = ''.join(str(x) for x in addresses)
+                #         if id not in paths:
+                #             states_to_remove_set.append(state)
+                #     simgr.stashes['loop'] = [
+                #         s for s in simgr.active
+                #         if s not in states_to_remove_set
+                #     ]  
+                #     print(f"Compressed to\t\t{len(simgr.active)}")
+
+                # for state in simgr.stashes['active']:
+                #     state.simplify()
 
                 # Move states that completed the loop to bag so that they don't re-run through method
                 simgr.stash(
@@ -483,7 +510,7 @@ class PathExplorer:
 
         simgr.stash(from_stash=loop_stash, to_stash='active')
         del seen_track
-        gc.collect()
+        gc.collect
         print(f"\nExiting Loop at {step_count}")
         print(f"  Active paths:\t\t{len(simgr.active)}")
         print(f"  Deadended paths:\t{len(simgr.deadended)}")
@@ -503,6 +530,34 @@ class PathExplorer:
         current_addr = state.addr
         return current_addr in loop_addrs
 
+    def _compress(self, simgr , graph: PathGraph):
+        states_to_remove_set = []
+        state_under_review = {}
+        for state in simgr.active:
+            addresses = []
+            hist = state.history
+            while hist is not None:
+                if hist.addr is not None:
+                    addresses.append(hist.addr)
+                hist = hist.parent
+            addresses.reverse()
+            id = ''.join(str(x) for x in addresses)
+            state_under_review[id] = state
+            graph.add_node(addresses)
+
+        graph.visualize_graph()
+        paths = graph.get_paths()
+        print(f"compressed paths to {paths}")
+        for id, state in state_under_review.items():
+            if id not in paths:
+                states_to_remove_set.append(state)
+
+        simgr.stashes['active'] = [
+            s for s in simgr.stashes['active']
+            if s not in states_to_remove_set
+        ]  
+                                       
+    
 def create_graph(cfg):
     try:
         nx.drawing.nx_pydot.write_dot(cfg.graph, "output/cfg.dot")
@@ -510,3 +565,12 @@ def create_graph(cfg):
     except:
         print("Error Creating Graph!")
 
+def smallest_repeat(seq):
+        n = len(seq)
+        for size in range(1, n + 1):
+            if n % size != 0:
+                continue
+            unit = seq[:size]
+            if unit * (n // size) == seq:
+                return unit
+        return seq
