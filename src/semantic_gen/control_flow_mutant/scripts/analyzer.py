@@ -318,6 +318,12 @@ class Analyzer:
         # --- Generate one mutant file per path ---
         word_fmt = "0x{:04x}" if self.arch == "msp430" else "0x{:08x}"
 
+        branches_to_setup  = list(set(all_branches) - branches_trimmed)
+
+        print(f"All branches in code {all_branches}")
+        print(f"Consensus branches left in {branches_trimmed}")
+        print(f"Traing data {branches_to_setup}")
+
         for mutant_num, path in enumerate(self.paths):
             # Build the ordered jump-table by replaying the trace.
             # Only variable branches (len > 1 after compression) feed the table.
@@ -347,17 +353,14 @@ class Analyzer:
                             left_over.add(addr)
                             f.write("\n\t" + self.arch_gen.set_tramp_jump())
                     else:
-                        f.write(self.arch_gen.inst_to_string(inst))
+                        f.write(f"\n\t{self.arch_gen.inst_to_string(inst)}")
 
                 # setup_tramp emits the path_cntrl dispatcher, counter, and
                 # the jump_table: label — our .word entries fill the table.
-                f.write(self.arch_gen.setup_tramp)
+                f.write("\n" +self.arch_gen.setup_tramp)
                 for dest in trampoline_list:
-                    f.write(f"    .word {word_fmt.format(dest)}\n")
-                f.write(self.arch_gen.end_tramp)
-
-
-        branches_to_setup = result = list(set(all_branches) - branches_trimmed)
+                    f.write(f"\n\t.word {word_fmt.format(dest)}")
+                f.write("\n" +self.arch_gen.end_tramp)
 
         # --- Generate one branch vector file per unique branch address ---
         print("Gen branches")

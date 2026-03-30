@@ -1,4 +1,0 @@
-00400801
-ffbfffff
-ffbffffe
-00000000

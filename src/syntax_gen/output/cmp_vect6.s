@@ -3,21 +3,19 @@
 .globl _start
 
 _start:
-    mov	#10752,	r1 ;#Set SP
-    call #getchar_uart
-    jmp main
-    nop
-_exit:
-    jmp	_exit  
-    nop
-getchar_uart:
-    .byte 0x1c, 0x42, 0x02, 0x00  ;#mov	&0x0002,r12	;0x0002
-	.byte 0x1d, 0x42, 0x04, 0x00  ;#mov	&0x0004,r13	;0x0004
-	.byte 0x30, 0x41 ;# ret	
+	jal	getchar_uart
+	j	main
 
+_exit:
+	ebreak
+	j	_exit
+getchar_uart:
+	lui	a5,0x40000
+	lw	a0,0(a5)
+	ret
 main:
-	mov r13, r12
-	.word  0x930c  ; cmp  #0, r12
-	jmp _exit
+	mv	a1, a0
+	beqz a1, _exit
+	j	_exit
 	nop
 	nop

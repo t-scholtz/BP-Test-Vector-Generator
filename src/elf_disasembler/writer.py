@@ -20,8 +20,6 @@ from data_classes.instruction import Instruction
 # Arch-specific helpers
 # ---------------------------------------------------------------------------
 
-
-
 def _insn_directive(insn: Instruction, arch: str) -> str:
     """Return a .word / .hword line that encodes the instruction bytes."""
     comment = f"{insn.mnemonic}  {insn.op_str}".rstrip()

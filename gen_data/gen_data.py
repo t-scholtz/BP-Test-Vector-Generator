@@ -55,7 +55,7 @@ SIM =    {
 FLOW_GEN =    {
         "name": "cntrl_flow_processor",
         "cwd": PROJECT_ROOT / "src" / "semantic_gen" /  "cntrl_flow_processor",
-        "cmd": ["python3", "main.py", "input/", "{arch}"],
+        "cmd": ["python3", "main.py", "{elf}", "{arch}"],
     }
 ASM =    {
         "name": "assembler",
@@ -235,38 +235,36 @@ def main():
         os.system(f"mv {PROJECT_ROOT}/src/assembler/output/* {PROJECT_ROOT}/gen_data/output/{test}/syn/")
         partial += 1
 
-        # #Use syntax gen
-        # if not run_step( PATH_GEN, subs) : 
-        #     print(f"Crash {test} - path gen")
-        #     continue
+        #Use syntax gen
+        if not run_step( PATH_GEN, subs) : 
+            print(f"Crash {test} - path gen")
+            continue
         
-        # os.system(f"cp -r {PROJECT_ROOT}/src/path_generation/output/* {PROJECT_ROOT}/src/isa_sim/input/")
+        os.system(f"cp -r {PROJECT_ROOT}/src/semantic_gen/path_generation/output/* {PROJECT_ROOT}/src/semantic_gen/isa_sim/input/")
 
-        # if not run_step( SIM, subs) : 
-        #     print(f"Crash {test} - ISA sim")
-        #     sys.exit()
-        #     continue
+        if not run_step( SIM, subs) : 
+            print(f"Crash {test} - ISA sim")
+            sys.exit()
+            continue
 
-        # os.system(f"rm -rf {PROJECT_ROOT}/src/cntrl_flow_processor/input/*")
-        # os.system(f"cp -r {PROJECT_ROOT}/src/isa_sim/output/* {PROJECT_ROOT}/src/cntrl_flow_processor/input/")
-        # # Copy the ELF so cntrl_flow_processor can use the Elf-ISA-Analyser backend
-        # os.system(f"cp {subs['elf']} {PROJECT_ROOT}/src/cntrl_flow_processor/input/")
+        os.system(f"rm -rf {PROJECT_ROOT}/src/semantic_gen/control_flow_mutant/input/*")
+        os.system(f"cp -r {PROJECT_ROOT}/src/semantic_gen/isa_sim/output/* {PROJECT_ROOT}/src/semantic_gen/control_flow_mutant/input/")
 
-        # if not run_step( FLOW_GEN, subs) : 
-        #     print(f"Crash {test} - Control Flow Processor sim")
-        #     sys.exit()
-        #     continue
+        if not run_step( FLOW_GEN, subs) : 
+            print(f"Crash {test} - Control Flow Processor sim")
+            sys.exit()
+            continue
 
-        # os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
-        # os.system(f"cp -r {PROJECT_ROOT}/src/cntrl_flow_processor/output/* {PROJECT_ROOT}/src/assembler/input/")
+        os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
+        os.system(f"cp -r {PROJECT_ROOT}/src/semantic_gen/control_flow_mutant/output/* {PROJECT_ROOT}/src/assembler/input/")
 
-        # if not run_step( ASM, subs) : 
-        #     print(f"Crash {test} -assembler")
-        #     sys.exit()
-        #     continue
+        if not run_step( ASM, subs) : 
+            print(f"Crash {test} -assembler")
+            sys.exit()
+            continue
 
-        # os.system(f"mkdir -p {PROJECT_ROOT}/gen_data/output/{test}/path")
-        # os.system(f"mv {PROJECT_ROOT}/src/assembler/output/* {PROJECT_ROOT}/gen_data/output/{test}/path/")
+        os.system(f"mkdir -p {PROJECT_ROOT}/gen_data/output/{test}/path")
+        os.system(f"mv {PROJECT_ROOT}/src/assembler/output/* {PROJECT_ROOT}/gen_data/output/{test}/path/")
 
         passed += 1
 

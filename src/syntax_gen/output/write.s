@@ -1,19 +1,23 @@
-
 .section .text
 .globl _start
 
 _start:
-    mov	#10752,	r1 ;#Set SP
-    call #getchar_uart
-    call #putchar_uart
-    nop
+	jal	getchar_uart
+	jal	putchar_uart
+	nop
+	j	_exit
+
 _exit:
-    jmp	_exit  
+	ebreak
+	j	_exit
+
 getchar_uart:
-	.byte 0x1c, 0x42, 0x02, 0x00
-	.byte 0x1d, 0x42, 0x04, 0x00
-	.byte 0x30, 0x41
+	lui	a5,0x40000
+	lw	a0,0(a5)
+	ret
+
 putchar_uart:
-	.byte 0x82, 0x4c, 0x06, 0x00
-	.byte 0x82, 0x4d, 0x08, 0x00
-	.byte 0x30, 0x41	
+	lui	a5,0x40000
+	sw	a0,4(a5)
+	ret
+

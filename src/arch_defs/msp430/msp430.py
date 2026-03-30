@@ -353,8 +353,6 @@ getchar_uart:
             words.append(f"0x{w:04x}")
         return f".word  {', '.join(words)}  ; {comment}"
     
-
-
     def _needs_mem_patch(self, inst: Instruction) -> bool:
         """
         Return True if *inst* has a memory operand whose base register should
@@ -496,6 +494,9 @@ path_cntrl:
 
 jump_table:
 """
+
+    def format_tramp_jump(self, addr:int) -> str:
+        return f".word {addr::04x}"
 
     @property
     def end_tramp(self) -> str:

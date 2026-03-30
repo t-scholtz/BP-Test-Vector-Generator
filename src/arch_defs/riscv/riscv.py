@@ -66,13 +66,15 @@ class RISCVSyntaxGen(SyntaxArch):
     # ------------------------------------------------------------------
 
     def set_true_branch(self,branch: Instruction) -> str :
-        return f'beq x0, 0x, {branch.target:x}'
+        comment = f"{branch.mnemonic}  {branch.op_str}".rstrip()
+        return f'j 0x{branch.target:x} #Always True {comment}'
     
     def set_false_branch(self,branch: Instruction ) -> str :
-        return f'bne x0, 0x, {branch.target:x}'
+        comment = f"{branch.mnemonic}  {branch.op_str}".rstrip()
+        return f'nop #Always false {comment}'
 
     def set_tramp_jump(self):
-        return 'j path_cntrl'
+        return 'j path_cntrl #Trampoline Jump'
 
     # ------------------------------------------------------------------
     # Gen stubs
@@ -302,10 +304,8 @@ getchar_uart:
 \tret
 """
 
-
     def set_reg_to_input(self, reg: str) -> str:
         return f"mv\t{reg}, a0"
-    
 
     @property
     def setup_tramp(self) -> str:
@@ -340,6 +340,9 @@ counter:
 
 jump_table:
 """
+    def format_tramp_jump(self, addr:int) -> str:
+        return f".word  0x{addr:08x}"
+
     @property
     def end_tramp(self) -> str:
         return """"""
