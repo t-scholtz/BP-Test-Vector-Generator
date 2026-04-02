@@ -13,6 +13,8 @@ from scripts.analyzer import Analyzer
 
 
 def main():
+    os.system('rm -rf output/*')
+
     if len(sys.argv) < 2:
         print("Usage: python3 main.py <elf_file> [arch]")
         print("  elf_file : path to the ELF binary to analyse")

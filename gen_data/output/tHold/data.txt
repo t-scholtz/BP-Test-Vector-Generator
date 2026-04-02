@@ -1,0 +1,25 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/msp430/tHold/tHold.elf
+Architecture: msp430
+Instructions: 133
+Canonical   : 8 / 50  (16.0%)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  mov.b            33  ( 24.8%) [C]
+  cmp              30  ( 22.6%) [C]
+  call             14  ( 10.5%) [C]
+  jmp              12  (  9.0%) [C]
+  jne              11  (  8.3%) [C]
+  mov              10  (  7.5%) [C]
+  jc               10  (  7.5%) [C]
+  jeq               9  (  6.8%) [C]
+  ret               4  (  3.0%)
+
+Canonical instructions NOT seen (42):
+  add  add.b  addc  addc.b  and  and.b  bic  bic.b
+  bis  bis.b  bit  bit.b  cmp.b  dadd  dadd.b  jc.b
+  jeq.b  jge  jge.b  jl  jl.b  jmp.b  jn  jn.b
+  jnc  jnc.b  jne.b  push  push.b  reti  rra  rra.b
+  rrc  rrc.b  sub  sub.b  subc  subc.b  swpb  sxt
+  xor  xor.b

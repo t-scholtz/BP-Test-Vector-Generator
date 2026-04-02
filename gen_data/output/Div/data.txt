@@ -1,0 +1,34 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/msp430/Div/Div.elf
+Architecture: msp430
+Instructions: 143
+Canonical   : 19 / 50  (38.0%)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  mov              44  ( 30.8%) [C]
+  mov.b            18  ( 12.6%) [C]
+  cmp              13  (  9.1%) [C]
+  push             11  (  7.7%) [C]
+  jmp               7  (  4.9%) [C]
+  call              7  (  4.9%) [C]
+  ret               5  (  3.5%)
+  sub               5  (  3.5%) [C]
+  add               4  (  2.8%) [C]
+  subc              4  (  2.8%) [C]
+  rrc               4  (  2.8%) [C]
+  jnc               3  (  2.1%) [C]
+  jne               3  (  2.1%) [C]
+  jeq               3  (  2.1%) [C]
+  jge               3  (  2.1%) [C]
+  bis               3  (  2.1%) [C]
+  addc              2  (  1.4%) [C]
+  bic               2  (  1.4%) [C]
+  jc                1  (  0.7%) [C]
+  xor               1  (  0.7%) [C]
+
+Canonical instructions NOT seen (31):
+  add.b  addc.b  and  and.b  bic.b  bis.b  bit  bit.b
+  cmp.b  dadd  dadd.b  jc.b  jeq.b  jge.b  jl  jl.b
+  jmp.b  jn  jn.b  jnc.b  jne.b  push.b  reti  rra
+  rra.b  rrc.b  sub.b  subc.b  swpb  sxt  xor.b

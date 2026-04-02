@@ -103,15 +103,12 @@ def setup(
 
     if (search_type == 'all'):
         states = explorer.all_path(max_steps)
-    elif( search_type == 'edge'):
-        states = explorer.explore(max_steps)
     else:
         print(f"Invalid search type - {search_type}")
         return None
     
     paths = analyze_paths(states)
 
-    width = explorer.arch_config.bit_width //4
     display_summary(paths,25)
     output_paths(paths)
     return paths

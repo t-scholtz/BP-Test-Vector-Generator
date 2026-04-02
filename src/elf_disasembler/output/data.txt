@@ -1,43 +1,25 @@
 ISA Coverage Report
 ==================================================
-Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvi/ALU/ALU.elf
-Architecture: riscvi
-Instructions: 211
-Canonical   : 18 / 40  (45.0%)
-Pseudos used: 11  (beqz, bgez, bltz, bnez, j, mv, neg, not, ret, seqz, snez)
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/msp430/tHold/tHold.elf
+Architecture: msp430
+Instructions: 133
+Canonical   : 8 / 50  (16.0%)
 
 Instruction frequency  [C]=canonical  [P]=pseudo:
-  mv               37  ( 17.5%) [P]
-  jal              35  ( 16.6%) [C]
-  addi             19  (  9.0%) [C]
-  j                14  (  6.6%) [P]
-  sw               14  (  6.6%) [C]
-  lw               14  (  6.6%) [C]
-  ret              14  (  6.6%) [P]
-  beqz             12  (  5.7%) [P]
-  neg               9  (  4.3%) [P]
-  bltz              6  (  2.8%) [P]
-  slli              5  (  2.4%) [C]
-  srli              5  (  2.4%) [C]
-  lui               3  (  1.4%) [C]
-  add               3  (  1.4%) [C]
-  sub               2  (  0.9%) [C]
-  not               2  (  0.9%) [P]
-  srai              2  (  0.9%) [C]
-  snez              2  (  0.9%) [P]
-  bltu              2  (  0.9%) [C]
-  bgeu              2  (  0.9%) [C]
-  ebreak            1  (  0.5%) [C]
-  and               1  (  0.5%) [C]
-  or                1  (  0.5%) [C]
-  xor               1  (  0.5%) [C]
-  seqz              1  (  0.5%) [P]
-  andi              1  (  0.5%) [C]
-  bgez              1  (  0.5%) [P]
-  bnez              1  (  0.5%) [P]
-  beq               1  (  0.5%) [C]
+  mov.b            33  ( 24.8%) [C]
+  cmp              30  ( 22.6%) [C]
+  call             14  ( 10.5%) [C]
+  jmp              12  (  9.0%) [C]
+  jne              11  (  8.3%) [C]
+  mov              10  (  7.5%) [C]
+  jc               10  (  7.5%) [C]
+  jeq               9  (  6.8%) [C]
+  ret               4  (  3.0%)
 
-Canonical instructions NOT seen (22):
-  auipc  bge  blt  bne  ecall  fence  jalr  lb
-  lbu  lh  lhu  ori  sb  sh  sll  slt
-  slti  sltiu  sltu  sra  srl  xori
+Canonical instructions NOT seen (42):
+  add  add.b  addc  addc.b  and  and.b  bic  bic.b
+  bis  bis.b  bit  bit.b  cmp.b  dadd  dadd.b  jc.b
+  jeq.b  jge  jge.b  jl  jl.b  jmp.b  jn  jn.b
+  jnc  jnc.b  jne.b  push  push.b  reti  rra  rra.b
+  rrc  rrc.b  sub  sub.b  subc  subc.b  swpb  sxt
+  xor  xor.b

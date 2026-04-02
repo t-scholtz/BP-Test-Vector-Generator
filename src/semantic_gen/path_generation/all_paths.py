@@ -67,9 +67,6 @@ def main():
     print("COMPLETE")
     print(f"{'='*60}")
     print(f"Found {len(paths)} unique paths")
-    print()
-
-    
 
     return 0
 

@@ -69,7 +69,7 @@ class MSP430SyntaxGen(SyntaxArch):
         return 4
 
     def set_true_branch(self,branch: Instruction ) -> str :
-        return 'jmp '+ branch.target
+        return f'jmp ${ branch.target - branch.line_num }; Jump target is 0x{branch.target:4x}' 
     
     def set_false_branch(self,branch: Instruction) -> str :
         return 'nop'

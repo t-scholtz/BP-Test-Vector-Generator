@@ -11,6 +11,7 @@ continues with the next test rather than aborting everything.
 
 import sys
 import os
+import signal
 import subprocess
 import resource
 from datetime import datetime
@@ -50,12 +51,12 @@ PATH_GEN = {
 SIM =    {
         "name": "isa_sim",
         "cwd": PROJECT_ROOT / "src" / "semantic_gen" /  "isa_sim",
-        "cmd": ["python3", "process.py", "{test}","{arch}" ,"{sim}"],
+        "cmd": ["python3", "process.py", "{test}","{ver}" ,"{sim}"],
     }
 FLOW_GEN =    {
-        "name": "cntrl_flow_processor",
-        "cwd": PROJECT_ROOT / "src" / "semantic_gen" /  "cntrl_flow_processor",
-        "cmd": ["python3", "main.py", "{elf}", "{arch}"],
+        "name": "control_flow_mutant",
+        "cwd": PROJECT_ROOT / "src" / "semantic_gen" /  "control_flow_mutant",
+        "cmd": ["python3", "main.py", "{elf}", "{ver}"],
     }
 ASM =    {
         "name": "assembler",
@@ -96,10 +97,12 @@ def log(log_data: dict, test:str, stage: str):
         f.write(f"stderr : {log_data['stderr']}\n")
         f.write(f"returncode : {log_data['returncode']}\n")
 
-def run_step(step: dict, subs: dict, timeout: int = 500) -> dict:
+def run_step(step: dict, subs: dict, timeout: int = 500, max_mem_mb: int = 32000) -> dict:
     """
     Run one pipeline step.  Returns a result dict:
         { "ok": bool, "stdout": str, "stderr": str, "returncode": int }
+    The child process is limited to max_mem_mb MB of virtual address space;
+    if it exceeds that limit the OS kills it and the step is logged as failed.
     """
     cwd = Path(expand(str(step["cwd"]), **subs))
     cmd = [expand(tok, **subs) for tok in step["cmd"]]
@@ -120,16 +123,24 @@ def run_step(step: dict, subs: dict, timeout: int = 500) -> dict:
             cmd,
             cwd=cwd,
             timeout=timeout,
+            preexec_fn=lambda: limit_memory(max_mem_mb),
         )
 
         if result.returncode == 0:
             return True
         else:
-            print(f"Process failed with code {result.returncode}")
+            # Negative returncode on Linux means the process was killed by that signal
+            killed_by_signal = result.returncode < 0
+            oom_killed = killed_by_signal and abs(result.returncode) == signal.SIGKILL
+            if oom_killed:
+                stderr_msg = f"Process exceeded memory limit ({max_mem_mb} MB) and was killed"
+            else:
+                stderr_msg = f"Process failed with return code {result.returncode}"
+            print(stderr_msg)
             data_log = {
-                "stdout": "Timeout",
-                "stderr": f"Step timed out after {timeout}s",
-                "returncode": -1,
+                "stdout": "",
+                "stderr": stderr_msg,
+                "returncode": result.returncode,
             }
             log(data_log , subs["test"], cwd)
             return False
@@ -137,6 +148,14 @@ def run_step(step: dict, subs: dict, timeout: int = 500) -> dict:
         data_log = {
                 "stdout": "Timeout",
                 "stderr": f"Step timed out after {timeout}s",
+                "returncode": -1,
+            }
+        log(data_log , subs["test"], cwd)
+        return False
+    except MemoryError:
+        data_log = {
+                "stdout": "",
+                "stderr": f"Process exceeded memory limit ({max_mem_mb} MB)",
                 "returncode": -1,
             }
         log(data_log , subs["test"], cwd)
