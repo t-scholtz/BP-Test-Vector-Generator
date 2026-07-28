@@ -1,33 +1,33 @@
 ISA Coverage Report
 ==================================================
-Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/msp430/rle/rle.elf
-Architecture: msp430
-Instructions: 376
-Canonical   : 17 / 50  (34.0%)
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/rle/rle.elf
+Architecture: riscvim
+Instructions: 173
+Canonical   : 13 / 48  (27.1%)
+Pseudos used: 4  (blez, j, mv, ret)
 
 Instruction frequency  [C]=canonical  [P]=pseudo:
-  mov             135  ( 35.9%) [C]
-  add              70  ( 18.6%) [C]
-  cmp              42  ( 11.2%) [C]
-  mov.b            22  (  5.9%) [C]
-  jne              21  (  5.6%) [C]
-  jmp              17  (  4.5%) [C]
-  push             16  (  4.3%) [C]
-  addc             13  (  3.5%) [C]
-  jeq               8  (  2.1%) [C]
-  call              7  (  1.9%) [C]
-  ret               6  (  1.6%)
-  jge               6  (  1.6%) [C]
-  sub               3  (  0.8%) [C]
-  jl                3  (  0.8%) [C]
-  jc                3  (  0.8%) [C]
-  jnc               2  (  0.5%) [C]
-  add.b             1  (  0.3%) [C]
-  cmp.b             1  (  0.3%) [C]
+  addi             46  ( 26.6%) [C]
+  mv               28  ( 16.2%) [P]
+  sw               14  (  8.1%) [C]
+  lw               13  (  7.5%) [C]
+  add              12  (  6.9%) [C]
+  j                11  (  6.4%) [P]
+  slli             10  (  5.8%) [C]
+  ret               8  (  4.6%) [P]
+  jal               7  (  4.0%) [C]
+  bne               6  (  3.5%) [C]
+  beq               4  (  2.3%) [C]
+  blez              4  (  2.3%) [P]
+  lui               3  (  1.7%) [C]
+  blt               3  (  1.7%) [C]
+  bge               2  (  1.2%) [C]
+  ebreak            1  (  0.6%) [C]
+  andi              1  (  0.6%) [C]
 
-Canonical instructions NOT seen (33):
-  addc.b  and  and.b  bic  bic.b  bis  bis.b  bit
-  bit.b  dadd  dadd.b  jc.b  jeq.b  jge.b  jl.b  jmp.b
-  jn  jn.b  jnc.b  jne.b  push.b  reti  rra  rra.b
-  rrc  rrc.b  sub.b  subc  subc.b  swpb  sxt  xor
-  xor.b
+Canonical instructions NOT seen (35):
+  and  auipc  bgeu  bltu  div  divu  ecall  fence
+  jalr  lb  lbu  lh  lhu  mul  mulh  mulhsu
+  mulhu  or  ori  rem  remu  sb  sh  sll
+  slt  slti  sltiu  sltu  sra  srai  srl  srli
+  sub  xor  xori

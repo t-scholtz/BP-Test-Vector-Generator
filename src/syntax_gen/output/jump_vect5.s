@@ -2,40 +2,11 @@
 .globl _start
 
 _start:
-mov	#10752,	r1 ;#Set SP
-jmp L1 ;#0x409e
+j L1 #0x7c
 nop
 _exit:
-jmp _exit
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
+ebreak
+j _exit
 nop
 nop
 nop
@@ -64,18 +35,8 @@ nop
 nop
 nop
 L1:
-jmp L2 ;#0x409e
-jmp _exit
-nop
-nop
-nop
-nop
-nop
-nop
-nop
+jal L2 #0x88
+j _exit
 nop
 L2:
-jmp _exit
-
-	nop
-	nop
+ret

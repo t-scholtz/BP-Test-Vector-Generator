@@ -1,40 +1,39 @@
 ISA Coverage Report
 ==================================================
-Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/msp430/ALU/ALU.elf
-Architecture: msp430
-Instructions: 397
-Canonical   : 25 / 50  (50.0%)
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/ALU/ALU.elf
+Architecture: riscvim
+Instructions: 85
+Canonical   : 16 / 48  (33.3%)
+Pseudos used: 8  (beqz, j, mv, neg, not, ret, seqz, snez)
 
 Instruction frequency  [C]=canonical  [P]=pseudo:
-  mov             124  ( 31.2%) [C]
-  call             34  (  8.6%) [C]
-  mov.b            33  (  8.3%) [C]
-  rrc              25  (  6.3%) [C]
-  push             24  (  6.0%) [C]
-  cmp              19  (  4.8%) [C]
-  bic              18  (  4.5%) [C]
-  sub              15  (  3.8%) [C]
-  add              14  (  3.5%) [C]
-  bis              13  (  3.3%) [C]
-  jmp              11  (  2.8%) [C]
-  xor              11  (  2.8%) [C]
-  subc             10  (  2.5%) [C]
-  addc              9  (  2.3%) [C]
-  ret               7  (  1.8%)
-  jeq               7  (  1.8%) [C]
-  jne               5  (  1.3%) [C]
-  rra               4  (  1.0%) [C]
-  jge               4  (  1.0%) [C]
-  jnc               3  (  0.8%) [C]
-  and               2  (  0.5%) [C]
-  bit               1  (  0.3%) [C]
-  jc                1  (  0.3%) [C]
-  add.b             1  (  0.3%) [C]
-  cmp.b             1  (  0.3%) [C]
-  and.b             1  (  0.3%) [C]
+  jal              25  ( 29.4%) [C]
+  mv               12  ( 14.1%) [P]
+  sw                7  (  8.2%) [C]
+  lw                7  (  8.2%) [C]
+  addi              5  (  5.9%) [C]
+  ret               4  (  4.7%) [P]
+  lui               3  (  3.5%) [C]
+  j                 2  (  2.4%) [P]
+  not               2  (  2.4%) [P]
+  slli              2  (  2.4%) [C]
+  srai              2  (  2.4%) [C]
+  snez              2  (  2.4%) [P]
+  ebreak            1  (  1.2%) [C]
+  add               1  (  1.2%) [C]
+  sub               1  (  1.2%) [C]
+  mul               1  (  1.2%) [C]
+  div               1  (  1.2%) [C]
+  rem               1  (  1.2%) [C]
+  and               1  (  1.2%) [C]
+  or                1  (  1.2%) [C]
+  xor               1  (  1.2%) [C]
+  neg               1  (  1.2%) [P]
+  beqz              1  (  1.2%) [P]
+  seqz              1  (  1.2%) [P]
 
-Canonical instructions NOT seen (25):
-  addc.b  bic.b  bis.b  bit.b  dadd  dadd.b  jc.b  jeq.b
-  jge.b  jl  jl.b  jmp.b  jn  jn.b  jnc.b  jne.b
-  push.b  reti  rra.b  rrc.b  sub.b  subc.b  swpb  sxt
-  xor.b
+Canonical instructions NOT seen (32):
+  andi  auipc  beq  bge  bgeu  blt  bltu  bne
+  divu  ecall  fence  jalr  lb  lbu  lh  lhu
+  mulh  mulhsu  mulhu  ori  remu  sb  sh  sll
+  slt  slti  sltiu  sltu  sra  srl  srli  xori

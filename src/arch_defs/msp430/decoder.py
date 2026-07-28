@@ -148,6 +148,25 @@ def decode(data: bytes, base_addr: int) -> list[Instruction]:
             ))
             offset += 2
             continue
+        # ----------------------------------------------------------------
+        # Pseudo-instruction: BR  (MOV IMMD, PC  ==  0x4030)
+        # ----------------------------------------------------------------
+        if word == 0x4030:
+            instructions.append(Instruction(
+                address=f"{addr:x}",
+                line_num=addr,
+                kind="instruction",
+                itype="return",
+                mnemonic="br",
+                op_str="",
+                size=4,
+                raw_bytes=data[offset : offset + 4],
+                regs_read=[],
+                regs_write=["pc"],
+                operands=[],
+            ))
+            offset += 4
+            continue
 
         # ----------------------------------------------------------------
         # Format III — conditional jump  (bits 15-13 == 001)

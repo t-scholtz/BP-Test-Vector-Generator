@@ -1,31 +1,32 @@
 ISA Coverage Report
 ==================================================
-Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/msp430/Tea8/Tea8.elf
-Architecture: msp430
-Instructions: 319
-Canonical   : 15 / 50  (30.0%)
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/Tea8/Tea8.elf
+Architecture: riscvim
+Instructions: 119
+Canonical   : 12 / 48  (25.0%)
+Pseudos used: 4  (bnez, j, mv, ret)
 
 Instruction frequency  [C]=canonical  [P]=pseudo:
-  mov             128  ( 40.1%) [C]
-  add              37  ( 11.6%) [C]
-  addc             31  (  9.7%) [C]
-  rrc              30  (  9.4%) [C]
-  call             18  (  5.6%) [C]
-  xor              16  (  5.0%) [C]
-  bic              15  (  4.7%) [C]
-  push             14  (  4.4%) [C]
-  ret               8  (  2.5%)
-  sub               5  (  1.6%) [C]
-  mov.b             4  (  1.3%) [C]
-  cmp               4  (  1.3%) [C]
-  jne               4  (  1.3%) [C]
-  jmp               2  (  0.6%) [C]
-  subc              2  (  0.6%) [C]
-  bis               1  (  0.3%) [C]
+  lw               24  ( 20.2%) [C]
+  add              16  ( 13.4%) [C]
+  addi             15  ( 12.6%) [C]
+  sw               14  ( 11.8%) [C]
+  jal              10  (  8.4%) [C]
+  xor               8  (  6.7%) [C]
+  lui               7  (  5.9%) [C]
+  ret               6  (  5.0%) [P]
+  slli              4  (  3.4%) [C]
+  srli              4  (  3.4%) [C]
+  mv                3  (  2.5%) [P]
+  j                 2  (  1.7%) [P]
+  sub               2  (  1.7%) [C]
+  bnez              2  (  1.7%) [P]
+  ebreak            1  (  0.8%) [C]
+  bne               1  (  0.8%) [C]
 
-Canonical instructions NOT seen (35):
-  add.b  addc.b  and  and.b  bic.b  bis.b  bit  bit.b
-  cmp.b  dadd  dadd.b  jc  jc.b  jeq  jeq.b  jge
-  jge.b  jl  jl.b  jmp.b  jn  jn.b  jnc  jnc.b
-  jne.b  push.b  reti  rra  rra.b  rrc.b  sub.b  subc.b
-  swpb  sxt  xor.b
+Canonical instructions NOT seen (36):
+  and  andi  auipc  beq  bge  bgeu  blt  bltu
+  div  divu  ecall  fence  jalr  lb  lbu  lh
+  lhu  mul  mulh  mulhsu  mulhu  or  ori  rem
+  remu  sb  sh  sll  slt  slti  sltiu  sltu
+  sra  srai  srl  xori

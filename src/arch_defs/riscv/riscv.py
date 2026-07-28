@@ -73,7 +73,7 @@ class RISCVSyntaxGen(SyntaxArch):
         comment = f"{branch.mnemonic}  {branch.op_str}".rstrip()
         return f'nop #Always false {comment}'
 
-    def set_tramp_jump(self,branch: Instruction):
+    def set_tramp_jump(self):
         return 'j path_cntrl #Trampoline Jump'
 
     # ------------------------------------------------------------------

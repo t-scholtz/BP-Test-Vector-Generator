@@ -2,7 +2,7 @@ Disassembly of section .text:
 
 00004010 <_start>:
     4010:	31 40 00 2a 	mov	#10752,	r1	;#0x2a00
-    4014:	b0 12 2a 42 	call	#16938		;#0x422a
+    4014:	b0 12 6e 41 	call	#16750		;#0x416e
     4018:	03 43       	nop			
     401a:	03 43       	nop			
 
@@ -16,325 +16,193 @@ Disassembly of section .text:
     4024:	06 12       	push	r6		;
     4026:	05 12       	push	r5		;
     4028:	04 12       	push	r4		;
-    402a:	31 80 06 00 	sub	#6,	r1	;
-    402e:	81 4c 00 00 	mov	r12,	0(r1)	;
-    4032:	0c 4e       	mov	r14,	r12	;
-    4034:	4e 43       	clr.b	r14		;
-    4036:	0e 9c       	cmp	r12,	r14	;
-    4038:	0b 34       	jge	$+24     	;abs 0x4050
+    402a:	21 82       	sub	#4,	r1	;r2 As==10
+    402c:	81 4c 00 00 	mov	r12,	0(r1)	;
+    4030:	81 4e 02 00 	mov	r14,	2(r1)	;
+    4034:	4c 43       	clr.b	r12		;
+    4036:	0c 9e       	cmp	r14,	r12	;
+    4038:	33 34       	jge	$+104    	;abs 0x40a0
 
-0000403a <.L11>:
+0000403a <.L2>:
     403a:	25 41       	mov	@r1,	r5	;
     403c:	25 52       	add	#4,	r5	;r2 As==10
-    403e:	3d 53       	add	#-1,	r13	;r3 As==11
-    4040:	81 4d 02 00 	mov	r13,	2(r1)	;
-    4044:	3c 63       	addc	#-1,	r12	;r3 As==11
-    4046:	81 4c 04 00 	mov	r12,	4(r1)	;
-    404a:	46 43       	clr.b	r6		;
-    404c:	47 43       	clr.b	r7		;
-    404e:	17 3c       	jmp	$+48     	;abs 0x407e
+    403e:	56 43       	mov.b	#1,	r6	;r3 As==01
+    4040:	47 43       	clr.b	r7		;
 
-00004050 <.L15>:
-    4050:	0c 93       	cmp	#0,	r12	;r3 As==00
-    4052:	36 20       	jnz	$+110    	;abs 0x40c0
-    4054:	5e 43       	mov.b	#1,	r14	;r3 As==01
-    4056:	0e 9d       	cmp	r13,	r14	;
-    4058:	f0 2b       	jnc	$-30     	;abs 0x403a
-    405a:	32 3c       	jmp	$+102    	;abs 0x40c0
+00004042 <.L11>:
+    4042:	2b 45       	mov	@r5,	r11	;
+    4044:	14 45 02 00 	mov	2(r5),	r4	;
+    4048:	0c 45       	mov	r5,	r12	;
+    404a:	4f 43       	clr.b	r15		;
 
-0000405c <.L17>:
-    405c:	0d 9a       	cmp	r10,	r13	;
-    405e:	02 20       	jnz	$+6      	;abs 0x4064
-    4060:	08 9b       	cmp	r11,	r8	;
-    4062:	1e 28       	jnc	$+62     	;abs 0x40a0
+0000404c <.L4>:
+    404c:	08 4c       	mov	r12,	r8	;
+    404e:	1a 4c fc ff 	mov	-4(r12),r10	;
+    4052:	1e 4c fe ff 	mov	-2(r12),r14	;
+    4056:	04 9e       	cmp	r14,	r4	;
+    4058:	1e 34       	jge	$+62     	;abs 0x4096
 
-00004064 <.L4>:
-    4064:	1e 53       	inc	r14		;
-    4066:	0e 5e       	rla	r14		;
-    4068:	0e 5e       	rla	r14		;
-    406a:	2e 51       	add	@r1,	r14	;
-    406c:	8e 48 00 00 	mov	r8,	0(r14)	;
-    4070:	8e 4a 02 00 	mov	r10,	2(r14)	;
-    4074:	16 53       	inc	r6		;
-    4076:	07 63       	adc	r7		;
-    4078:	16 91 02 00 	cmp	2(r1),	r6	;
-    407c:	1e 24       	jz	$+62     	;abs 0x40ba
+0000405a <.L6>:
+    405a:	8c 4a 00 00 	mov	r10,	0(r12)	;
+    405e:	8c 4e 02 00 	mov	r14,	2(r12)	;
+    4062:	1f 53       	inc	r15		;
+    4064:	3c 50 fc ff 	add	#-4,	r12	;#0xfffc
+    4068:	0f 96       	cmp	r6,	r15	;
+    406a:	f0 23       	jnz	$-30     	;abs 0x404c
+    406c:	28 41       	mov	@r1,	r8	;
 
-0000407e <.L12>:
-    407e:	28 45       	mov	@r5,	r8	;
-    4080:	1a 45 02 00 	mov	2(r5),	r10	;
-    4084:	0c 45       	mov	r5,	r12	;
-    4086:	25 52       	add	#4,	r5	;r2 As==10
-    4088:	0e 46       	mov	r6,	r14	;
-    408a:	0f 47       	mov	r7,	r15	;
-    408c:	07 93       	cmp	#0,	r7	;r3 As==00
-    408e:	ea 3b       	jl	$-42     	;abs 0x4064
-    4090:	3c 50 fc ff 	add	#-4,	r12	;#0xfffc
+0000406e <.L5>:
+    406e:	88 4b 00 00 	mov	r11,	0(r8)	;
+    4072:	88 44 02 00 	mov	r4,	2(r8)	;
+    4076:	16 53       	inc	r6		;
+    4078:	07 63       	adc	r7		;
+    407a:	25 52       	add	#4,	r5	;r2 As==10
+    407c:	0d 96       	cmp	r6,	r13	;
+    407e:	e1 23       	jnz	$-60     	;abs 0x4042
+    4080:	81 97 02 00 	cmp	r7,	2(r1)	;
+    4084:	de 23       	jnz	$-66     	;abs 0x4042
 
-00004094 <.L6>:
-    4094:	04 4c       	mov	r12,	r4	;
-    4096:	2b 4c       	mov	@r12,	r11	;
-    4098:	1d 4c 02 00 	mov	2(r12),	r13	;
-    409c:	0a 9d       	cmp	r13,	r10	;
-    409e:	de 37       	jge	$-66     	;abs 0x405c
+00004086 <.L1>:
+    4086:	21 52       	add	#4,	r1	;r2 As==10
+    4088:	34 41       	pop	r4		;
+    408a:	35 41       	pop	r5		;
+    408c:	36 41       	pop	r6		;
+    408e:	37 41       	pop	r7		;
+    4090:	38 41       	pop	r8		;
+    4092:	3a 41       	pop	r10		;
+    4094:	30 41       	ret			
 
-000040a0 <.L8>:
-    40a0:	84 4b 04 00 	mov	r11,	4(r4)	;
-    40a4:	84 4d 06 00 	mov	r13,	6(r4)	;
-    40a8:	3e 53       	add	#-1,	r14	;r3 As==11
-    40aa:	3f 63       	addc	#-1,	r15	;r3 As==11
-    40ac:	3c 50 fc ff 	add	#-4,	r12	;#0xfffc
-    40b0:	3e 93       	cmp	#-1,	r14	;r3 As==11
-    40b2:	f0 23       	jnz	$-30     	;abs 0x4094
-    40b4:	3f 93       	cmp	#-1,	r15	;r3 As==11
-    40b6:	ee 23       	jnz	$-34     	;abs 0x4094
-    40b8:	d5 3f       	jmp	$-84     	;abs 0x4064
+00004096 <.L15>:
+    4096:	0e 94       	cmp	r4,	r14	;
+    4098:	ea 23       	jnz	$-42     	;abs 0x406e
+    409a:	0b 9a       	cmp	r10,	r11	;
+    409c:	de 2b       	jnc	$-66     	;abs 0x405a
+    409e:	e7 3f       	jmp	$-48     	;abs 0x406e
 
-000040ba <.L16>:
-    40ba:	17 91 04 00 	cmp	4(r1),	r7	;
-    40be:	df 23       	jnz	$-64     	;abs 0x407e
+000040a0 <.L14>:
+    40a0:	0e 93       	cmp	#0,	r14	;r3 As==00
+    40a2:	f1 23       	jnz	$-28     	;abs 0x4086
+    40a4:	5c 43       	mov.b	#1,	r12	;r3 As==01
+    40a6:	0c 9d       	cmp	r13,	r12	;
+    40a8:	c8 2b       	jnc	$-110    	;abs 0x403a
+    40aa:	ed 3f       	jmp	$-36     	;abs 0x4086
 
-000040c0 <.L1>:
-    40c0:	31 50 06 00 	add	#6,	r1	;
-    40c4:	34 41       	pop	r4		;
-    40c6:	35 41       	pop	r5		;
-    40c8:	36 41       	pop	r6		;
-    40ca:	37 41       	pop	r7		;
-    40cc:	38 41       	pop	r8		;
-    40ce:	3a 41       	pop	r10		;
-    40d0:	30 41       	ret			
+000040ac <benchmark_main>:
+    40ac:	0a 12       	push	r10		;
+    40ae:	08 12       	push	r8		;
+    40b0:	07 12       	push	r7		;
+    40b2:	06 12       	push	r6		;
+    40b4:	05 12       	push	r5		;
+    40b6:	04 12       	push	r4		;
+    40b8:	31 80 10 00 	sub	#16,	r1	;#0x0010
+    40bc:	0a 41       	mov	r1,	r10	;
+    40be:	04 41       	mov	r1,	r4	;
+    40c0:	34 50 10 00 	add	#16,	r4	;#0x0010
 
-000040d2 <binary_search>:
-    40d2:	21 83       	decd	r1		;
-    40d4:	91 41 02 00 	mov	2(r1),	0(r1)	;
-    40d8:	00 00 
-    40da:	0a 12       	push	r10		;
-    40dc:	08 12       	push	r8		;
-    40de:	07 12       	push	r7		;
-    40e0:	06 12       	push	r6		;
-    40e2:	05 12       	push	r5		;
-    40e4:	04 12       	push	r4		;
-    40e6:	31 80 06 00 	sub	#6,	r1	;
-    40ea:	81 4c 04 00 	mov	r12,	4(r1)	;
-    40ee:	06 4d       	mov	r13,	r6	;
-    40f0:	07 4e       	mov	r14,	r7	;
-    40f2:	81 4f 14 00 	mov	r15,	20(r1)	; 0x0014
-    40f6:	18 41 18 00 	mov	24(r1),	r8	;0x00018
-    40fa:	1a 41 1a 00 	mov	26(r1),	r10	;0x0001a
-    40fe:	1c 41 16 00 	mov	22(r1),	r12	;0x00016
-    4102:	0c 9e       	cmp	r14,	r12	;
-    4104:	05 38       	jl	$+12     	;abs 0x4110
-    4106:	1e 91 16 00 	cmp	22(r1),	r14	;0x00016
-    410a:	13 20       	jnz	$+40     	;abs 0x4132
-    410c:	0f 9d       	cmp	r13,	r15	;
-    410e:	11 2c       	jc	$+36     	;abs 0x4132
+000040c4 <.L35>:
+    40c4:	b0 12 76 41 	call	#16758		;#0x4176
+    40c8:	8a 4c 00 00 	mov	r12,	0(r10)	;
+    40cc:	8a 4d 02 00 	mov	r13,	2(r10)	;
+    40d0:	2a 52       	add	#4,	r10	;r2 As==10
+    40d2:	0a 94       	cmp	r4,	r10	;
+    40d4:	f7 23       	jnz	$-16     	;abs 0x40c4
+    40d6:	6d 42       	mov.b	#4,	r13	;r2 As==10
+    40d8:	4e 43       	clr.b	r14		;
+    40da:	0c 41       	mov	r1,	r12	;
+    40dc:	b0 12 1e 40 	call	#16414		;#0x401e
+    40e0:	b0 12 76 41 	call	#16758		;#0x4176
+    40e4:	08 4c       	mov	r12,	r8	;
+    40e6:	05 4d       	mov	r13,	r5	;
+    40e8:	4a 43       	clr.b	r10		;
+    40ea:	4b 43       	clr.b	r11		;
+    40ec:	76 40 03 00 	mov.b	#3,	r6	;
+    40f0:	47 43       	clr.b	r7		;
 
-00004110 <.L27>:
-    4110:	3c 43       	mov	#-1,	r12	;r3 As==11
-    4112:	3d 43       	mov	#-1,	r13	;r3 As==11
-    4114:	46 3c       	jmp	$+142    	;abs 0x41a2
+000040f2 <.L47>:
+    40f2:	0e 46       	mov	r6,	r14	;
+    40f4:	0f 47       	mov	r7,	r15	;
+    40f6:	0e 8a       	sub	r10,	r14	;
+    40f8:	0f 7b       	subc	r11,	r15	;
+    40fa:	0f 11       	rra	r15		;
+    40fc:	0e 10       	rrc	r14		;
+    40fe:	0c 4e       	mov	r14,	r12	;
+    4100:	0c 5a       	add	r10,	r12	;
+    4102:	0d 4f       	mov	r15,	r13	;
+    4104:	0d 6b       	addc	r11,	r13	;
+    4106:	0e 4c       	mov	r12,	r14	;
+    4108:	0e 5e       	rla	r14		;
+    410a:	0e 5e       	rla	r14		;
+    410c:	7f 40 10 00 	mov.b	#16,	r15	;#0x0010
+    4110:	0f 51       	add	r1,	r15	;
+    4112:	0e 5f       	add	r15,	r14	;
+    4114:	1f 4e f0 ff 	mov	-16(r14),r15	;0xfffffff0
+    4118:	1e 4e f2 ff 	mov	-14(r14),r14	;0xfffffff2
+    411c:	08 9f       	cmp	r15,	r8	;
+    411e:	24 24       	jz	$+74     	;abs 0x4168
 
-00004116 <.L35>:
-    4116:	0e 9a       	cmp	r10,	r14	;
-    4118:	31 20       	jnz	$+100    	;abs 0x417c
-    411a:	43 3c       	jmp	$+136    	;abs 0x41a2
+00004120 <.L43>:
+    4120:	0e 95       	cmp	r5,	r14	;
+    4122:	04 38       	jl	$+10     	;abs 0x412c
+    4124:	05 9e       	cmp	r14,	r5	;
+    4126:	1b 20       	jnz	$+56     	;abs 0x415e
+    4128:	0f 98       	cmp	r8,	r15	;
+    412a:	19 2c       	jc	$+52     	;abs 0x415e
 
-0000411c <.L29>:
-    411c:	06 4c       	mov	r12,	r6	;
-    411e:	16 53       	inc	r6		;
-    4120:	07 4d       	mov	r13,	r7	;
-    4122:	07 63       	adc	r7		;
+0000412c <.L44>:
+    412c:	0a 4c       	mov	r12,	r10	;
+    412e:	1a 53       	inc	r10		;
+    4130:	0b 4d       	mov	r13,	r11	;
+    4132:	0b 63       	adc	r11		;
 
-00004124 <.L24>:
-    4124:	1c 41 16 00 	mov	22(r1),	r12	;0x00016
-    4128:	0c 97       	cmp	r7,	r12	;
-    412a:	39 38       	jl	$+116    	;abs 0x419e
-    412c:	17 91 16 00 	cmp	22(r1),	r7	;0x00016
-    4130:	32 24       	jz	$+102    	;abs 0x4196
+00004134 <.L40>:
+    4134:	07 9b       	cmp	r11,	r7	;
+    4136:	04 38       	jl	$+10     	;abs 0x4140
+    4138:	0b 97       	cmp	r7,	r11	;
+    413a:	db 23       	jnz	$-72     	;abs 0x40f2
+    413c:	06 9a       	cmp	r10,	r6	;
+    413e:	d9 2f       	jc	$-76     	;abs 0x40f2
 
-00004132 <.L31>:
-    4132:	14 41 14 00 	mov	20(r1),	r4	;0x00014
-    4136:	15 41 16 00 	mov	22(r1),	r5	;0x00016
-    413a:	04 86       	sub	r6,	r4	;
-    413c:	05 77       	subc	r7,	r5	;
-    413e:	0c 45       	mov	r5,	r12	;
-    4140:	b0 12 46 42 	call	#16966		;#0x4246
-    4144:	0d 43       	clr	r13		;
-    4146:	0e 44       	mov	r4,	r14	;
-    4148:	0e 5c       	add	r12,	r14	;
-    414a:	81 4e 00 00 	mov	r14,	0(r1)	;
-    414e:	0e 45       	mov	r5,	r14	;
-    4150:	0e 6d       	addc	r13,	r14	;
-    4152:	81 4e 02 00 	mov	r14,	2(r1)	;
-    4156:	2e 41       	mov	@r1,	r14	;
-    4158:	1f 41 02 00 	mov	2(r1),	r15	;
-    415c:	0f 11       	rra	r15		;
-    415e:	0e 10       	rrc	r14		;
-    4160:	0c 4e       	mov	r14,	r12	;
-    4162:	0c 56       	add	r6,	r12	;
-    4164:	0d 4f       	mov	r15,	r13	;
-    4166:	0d 67       	addc	r7,	r13	;
-    4168:	0e 4c       	mov	r12,	r14	;
-    416a:	0e 5e       	rla	r14		;
-    416c:	0e 5e       	rla	r14		;
-    416e:	1e 51 04 00 	add	4(r1),	r14	;
-    4172:	2f 4e       	mov	@r14,	r15	;
-    4174:	1e 4e 02 00 	mov	2(r14),	r14	;
-    4178:	0f 98       	cmp	r8,	r15	;
-    417a:	cd 27       	jz	$-100    	;abs 0x4116
+00004140 <.L45>:
+    4140:	3c 43       	mov	#-1,	r12	;r3 As==11
+    4142:	3d 43       	mov	#-1,	r13	;r3 As==11
 
-0000417c <.L28>:
-    417c:	0e 9a       	cmp	r10,	r14	;
-    417e:	ce 3b       	jl	$-98     	;abs 0x411c
-    4180:	0a 9e       	cmp	r14,	r10	;
-    4182:	02 20       	jnz	$+6      	;abs 0x4188
-    4184:	0f 98       	cmp	r8,	r15	;
-    4186:	ca 2b       	jnc	$-106    	;abs 0x411c
+00004144 <.L36>:
+    4144:	b0 12 80 41 	call	#16768		;#0x4180
+    4148:	4c 43       	clr.b	r12		;
+    414a:	4d 43       	clr.b	r13		;
+    414c:	31 50 10 00 	add	#16,	r1	;#0x0010
+    4150:	34 41       	pop	r4		;
+    4152:	35 41       	pop	r5		;
+    4154:	36 41       	pop	r6		;
+    4156:	37 41       	pop	r7		;
+    4158:	38 41       	pop	r8		;
+    415a:	3a 41       	pop	r10		;
+    415c:	30 41       	ret			
 
-00004188 <.L22>:
-    4188:	3c 53       	add	#-1,	r12	;r3 As==11
-    418a:	81 4c 14 00 	mov	r12,	20(r1)	; 0x0014
-    418e:	3d 63       	addc	#-1,	r13	;r3 As==11
-    4190:	81 4d 16 00 	mov	r13,	22(r1)	; 0x0016
-    4194:	c7 3f       	jmp	$-112    	;abs 0x4124
+0000415e <.L38>:
+    415e:	06 4c       	mov	r12,	r6	;
+    4160:	36 53       	add	#-1,	r6	;r3 As==11
+    4162:	07 4d       	mov	r13,	r7	;
+    4164:	37 63       	addc	#-1,	r7	;r3 As==11
+    4166:	e6 3f       	jmp	$-50     	;abs 0x4134
 
-00004196 <.L34>:
-    4196:	1c 41 14 00 	mov	20(r1),	r12	;0x00014
-    419a:	0c 96       	cmp	r6,	r12	;
-    419c:	ca 2f       	jc	$-106    	;abs 0x4132
+00004168 <.L48>:
+    4168:	05 9e       	cmp	r14,	r5	;
+    416a:	da 23       	jnz	$-74     	;abs 0x4120
+    416c:	eb 3f       	jmp	$-40     	;abs 0x4144
 
-0000419e <.L30>:
-    419e:	3c 43       	mov	#-1,	r12	;r3 As==11
-    41a0:	3d 43       	mov	#-1,	r13	;r3 As==11
+0000416e <main>:
+    416e:	b0 12 ac 40 	call	#16556		;#0x40ac
+    4172:	4c 43       	clr.b	r12		;
+    4174:	30 41       	ret			
 
-000041a2 <.L18>:
-    41a2:	31 50 06 00 	add	#6,	r1	;
-    41a6:	34 41       	pop	r4		;
-    41a8:	35 41       	pop	r5		;
-    41aa:	36 41       	pop	r6		;
-    41ac:	37 41       	pop	r7		;
-    41ae:	38 41       	pop	r8		;
-    41b0:	3a 41       	pop	r10		;
-    41b2:	a1 41 02 00 	mov	@r1,	2(r1)	;
-    41b6:	21 53       	incd	r1		;
-    41b8:	30 41       	ret			
+00004176 <getchar_uart>:
+    4176:	1c 42 02 00 	mov	&0x0002,r12	;0x0002
+    417a:	1d 42 04 00 	mov	&0x0004,r13	;0x0004
+    417e:	30 41       	ret			
 
-000041ba <benchmark_main>:
-    41ba:	0a 12       	push	r10		;
-    41bc:	05 12       	push	r5		;
-    41be:	04 12       	push	r4		;
-    41c0:	31 80 16 00 	sub	#22,	r1	;#0x0016
-    41c4:	0a 41       	mov	r1,	r10	;
-    41c6:	3a 50 06 00 	add	#6,	r10	;
-    41ca:	04 41       	mov	r1,	r4	;
-    41cc:	34 50 16 00 	add	#22,	r4	;#0x0016
-
-000041d0 <.L37>:
-    41d0:	b0 12 32 42 	call	#16946		;#0x4232
-    41d4:	8a 4c 00 00 	mov	r12,	0(r10)	;
-    41d8:	8a 4d 02 00 	mov	r13,	2(r10)	;
-    41dc:	2a 52       	add	#4,	r10	;r2 As==10
-    41de:	0a 94       	cmp	r4,	r10	;
-    41e0:	f7 23       	jnz	$-16     	;abs 0x41d0
-    41e2:	6d 42       	mov.b	#4,	r13	;r2 As==10
-    41e4:	4e 43       	clr.b	r14		;
-    41e6:	0c 41       	mov	r1,	r12	;
-    41e8:	3c 50 06 00 	add	#6,	r12	;
-    41ec:	b0 12 1e 40 	call	#16414		;#0x401e
-    41f0:	b0 12 32 42 	call	#16946		;#0x4232
-    41f4:	44 43       	clr.b	r4		;
-    41f6:	45 43       	clr.b	r5		;
-    41f8:	81 4c 02 00 	mov	r12,	2(r1)	;
-    41fc:	81 4d 04 00 	mov	r13,	4(r1)	;
-    4200:	81 43 00 00 	mov	#0,	0(r1)	;r3 As==00
-    4204:	7f 40 03 00 	mov.b	#3,	r15	;
-    4208:	0d 44       	mov	r4,	r13	;
-    420a:	0e 45       	mov	r5,	r14	;
-    420c:	0c 41       	mov	r1,	r12	;
-    420e:	3c 50 06 00 	add	#6,	r12	;
-    4212:	b0 12 d2 40 	call	#16594		;#0x40d2
-    4216:	b0 12 3c 42 	call	#16956		;#0x423c
-    421a:	0c 44       	mov	r4,	r12	;
-    421c:	0d 45       	mov	r5,	r13	;
-    421e:	31 50 16 00 	add	#22,	r1	;#0x0016
-    4222:	34 41       	pop	r4		;
-    4224:	35 41       	pop	r5		;
-    4226:	3a 41       	pop	r10		;
-    4228:	30 41       	ret			
-
-0000422a <main>:
-    422a:	b0 12 ba 41 	call	#16826		;#0x41ba
-    422e:	4c 43       	clr.b	r12		;
-    4230:	30 41       	ret			
-
-00004232 <getchar_uart>:
-    4232:	1c 42 02 00 	mov	&0x0002,r12	;0x0002
-    4236:	1d 42 04 00 	mov	&0x0004,r13	;0x0004
-    423a:	30 41       	ret			
-
-0000423c <putchar_uart>:
-    423c:	82 4c 06 00 	mov	r12,	&0x0006	;
-    4240:	82 4d 08 00 	mov	r13,	&0x0008	;
-    4244:	30 41       	ret			
-
-00004246 <__mspabi_srli_15>:
-    4246:	12 c3       	clrc			
-    4248:	0c 10       	rrc	r12		;
-
-0000424a <__mspabi_srli_14>:
-    424a:	12 c3       	clrc			
-    424c:	0c 10       	rrc	r12		;
-
-0000424e <__mspabi_srli_13>:
-    424e:	12 c3       	clrc			
-    4250:	0c 10       	rrc	r12		;
-
-00004252 <__mspabi_srli_12>:
-    4252:	12 c3       	clrc			
-    4254:	0c 10       	rrc	r12		;
-
-00004256 <__mspabi_srli_11>:
-    4256:	12 c3       	clrc			
-    4258:	0c 10       	rrc	r12		;
-
-0000425a <__mspabi_srli_10>:
-    425a:	12 c3       	clrc			
-    425c:	0c 10       	rrc	r12		;
-
-0000425e <__mspabi_srli_9>:
-    425e:	12 c3       	clrc			
-    4260:	0c 10       	rrc	r12		;
-
-00004262 <__mspabi_srli_8>:
-    4262:	12 c3       	clrc			
-    4264:	0c 10       	rrc	r12		;
-
-00004266 <__mspabi_srli_7>:
-    4266:	12 c3       	clrc			
-    4268:	0c 10       	rrc	r12		;
-
-0000426a <__mspabi_srli_6>:
-    426a:	12 c3       	clrc			
-    426c:	0c 10       	rrc	r12		;
-
-0000426e <__mspabi_srli_5>:
-    426e:	12 c3       	clrc			
-    4270:	0c 10       	rrc	r12		;
-
-00004272 <__mspabi_srli_4>:
-    4272:	12 c3       	clrc			
-    4274:	0c 10       	rrc	r12		;
-
-00004276 <__mspabi_srli_3>:
-    4276:	12 c3       	clrc			
-    4278:	0c 10       	rrc	r12		;
-
-0000427a <__mspabi_srli_2>:
-    427a:	12 c3       	clrc			
-    427c:	0c 10       	rrc	r12		;
-
-0000427e <__mspabi_srli_1>:
-    427e:	12 c3       	clrc			
-    4280:	0c 10       	rrc	r12		;
-    4282:	30 41       	ret			
+00004180 <putchar_uart>:
+    4180:	82 4c 06 00 	mov	r12,	&0x0006	;
+    4184:	82 4d 08 00 	mov	r13,	&0x0008	;
+    4188:	30 41       	ret			
 

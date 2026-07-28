@@ -11,9 +11,11 @@ continues with the next test rather than aborting everything.
 
 import sys
 import os
+import shutil
 import signal
 import subprocess
 import resource
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -89,15 +91,22 @@ def limit_memory(max_mem_mb):
     resource.setrlimit(resource.RLIMIT_AS, (max_bytes, max_bytes))
 
 
+def clean_log_dir():
+    """Remove and recreate LOG_DIR so each run starts with a clean logs folder."""
+    if LOG_DIR.exists():
+        shutil.rmtree(LOG_DIR)
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+
 def log(log_data: dict, test:str, stage: str):
     print("logging data")
-    with open(f"{PROJECT_ROOT}/Logs/{test}.log", 'w') as f:
+    with open(LOG_DIR / f"{test}.log", 'w') as f:
         f.write(f"Error during data generation: {test} | {stage}\n")
         f.write(f"stdout : {log_data['stdout']}\n")
         f.write(f"stderr : {log_data['stderr']}\n")
         f.write(f"returncode : {log_data['returncode']}\n")
 
-def run_step(step: dict, subs: dict, timeout: int = 500, max_mem_mb: int = 32000) -> dict:
+def run_step(step: dict, subs: dict, timeout: int = 500, max_mem_mb: int = 24000) -> dict:
     """
     Run one pipeline step.  Returns a result dict:
         { "ok": bool, "stdout": str, "stderr": str, "returncode": int }
@@ -169,6 +178,70 @@ def run_step(step: dict, subs: dict, timeout: int = 500, max_mem_mb: int = 32000
         log(data_log , subs["test"], cwd)
         return False
 
+def timed_run(step: dict, subs: dict, timings: dict, key: str, **kwargs) -> bool:
+    """
+    Run a pipeline step like run_step(), recording only the step's own
+    processing time (subprocess duration) into timings[key] - excludes
+    any file copy/move/mkdir bookkeeping done around the call site.
+    """
+    start = time.perf_counter()
+    ok = run_step(step, subs, **kwargs)
+    timings[key] = time.perf_counter() - start
+    return ok
+
+
+def build_report_row(test: str, timings: dict, status: str) -> dict:
+    syntax_time = (
+        timings.get("elf_disasembler", 0.0)
+        + timings.get("assembler_source", 0.0)
+        + timings.get("syntax_gen", 0.0)
+        + timings.get("assembler_syn", 0.0)
+    )
+    symbolic_time = (
+        timings.get("path_generation", 0.0)
+        + timings.get("isa_sim", 0.0)
+        + timings.get("control_flow_mutant", 0.0)
+        + timings.get("assembler_path", 0.0)
+    )
+    return {
+        "test": test,
+        "syntax_time": syntax_time,
+        "symbolic_time": symbolic_time,
+        "total_time": syntax_time + symbolic_time,
+        "status": status,
+    }
+
+
+def write_timing_report(arch: str, report_rows: list):
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    report_path = LOG_DIR / f"timing_report_{arch}_{ts}.log"
+
+    with open(report_path, "w") as f:
+        f.write(f"{'='*70}\n")
+        f.write(f"BSG Pipeline timing report  |  arch={arch}\n")
+        f.write(f"{'='*70}\n")
+        f.write(f"{'test':<20}{'syntax_s':>12}{'symbolic_s':>12}{'total_s':>12}{'status':>10}\n")
+
+        total_syntax = total_symbolic = 0.0
+        for row in report_rows:
+            f.write(
+                f"{row['test']:<20}"
+                f"{row['syntax_time']:>12.3f}"
+                f"{row['symbolic_time']:>12.3f}"
+                f"{row['total_time']:>12.3f}"
+                f"{row['status']:>10}\n"
+            )
+            total_syntax += row["syntax_time"]
+            total_symbolic += row["symbolic_time"]
+
+        n = len(report_rows) or 1
+        f.write(f"{'-'*66}\n")
+        f.write(f"{'TOTAL':<20}{total_syntax:>12.3f}{total_symbolic:>12.3f}{total_syntax+total_symbolic:>12.3f}\n")
+        f.write(f"{'AVERAGE':<20}{total_syntax/n:>12.3f}{total_symbolic/n:>12.3f}{(total_syntax+total_symbolic)/n:>12.3f}\n")
+
+    print(f"[INFO] Timing report written to {report_path}")
+
+
 def main():
     if len(sys.argv) < 3:
         print("Usage:   python3 gen_data.py <ARCH> <TEST_DIR/VER> <ISA_Sim>")
@@ -192,11 +265,13 @@ def main():
         sys.exit(0)
 
     os.system(f"rm -rf {PROJECT_ROOT}/gen_data/output/*")
+    clean_log_dir()
     
     # ── Summary counters ──────────────────────────────────────────────────────
     total = len(tests)
     passed = 0          # all steps succeeded
     partial = 0         # some steps failed
+    report_rows = []    # per-test timing report rows
 
     print(f"{'='*70}")
     print(f"BSG Pipeline  |  arch={arch}  |  {total} tests")
@@ -216,8 +291,11 @@ def main():
 
         print(f"running test {test}")
 
+        timings = {}
+        status = "partial"
+
         #Gen stats and extract core code
-        if not run_step( STATS_GEN, subs) : 
+        if not timed_run(STATS_GEN, subs, timings, "elf_disasembler"):
             print(f"Crash {test} - syntax")
             sys.exit()
             continue
@@ -228,7 +306,7 @@ def main():
         os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
         os.system(f"cp {PROJECT_ROOT}/src/elf_disasembler/output/asm.s {PROJECT_ROOT}/src/assembler/input/asm.s")
 
-        if not run_step( ASM, subs) : 
+        if not timed_run(ASM, subs, timings, "assembler_source"):
             print(f"Crash {test} -assembler")
             sys.exit()
             continue
@@ -236,32 +314,33 @@ def main():
         os.system(f"mv {PROJECT_ROOT}/src/assembler/output/asm.hex {PROJECT_ROOT}/gen_data/output/{test}/source/{test}.hex")
 
         #Use syntax gen
-        if not run_step( SYN_GEN, subs) : 
+        if not timed_run(SYN_GEN, subs, timings, "syntax_gen"):
             print(f"Crash {test} - syntax")
             sys.exit()
             continue
-        
+
         os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
         os.system(f"cp -r {PROJECT_ROOT}/src/syntax_gen/output/* {PROJECT_ROOT}/src/assembler/input/")
 
-        if not run_step( ASM, subs) : 
+        if not timed_run(ASM, subs, timings, "assembler_syn"):
             print(f"Crash {test} -assembler")
             sys.exit()
             continue
 
         os.system(f"mkdir -p {PROJECT_ROOT}/gen_data/output/{test}/syn")
-        
+
         os.system(f"mv {PROJECT_ROOT}/src/assembler/output/* {PROJECT_ROOT}/gen_data/output/{test}/syn/")
         partial += 1
 
-        #Use syntax gen
-        if not run_step( PATH_GEN, subs) : 
+        #Use symbolic/path gen
+        if not timed_run(PATH_GEN, subs, timings, "path_generation"):
             print(f"Crash {test} - path gen")
+            report_rows.append(build_report_row(test, timings, status))
             continue
-        
+
         os.system(f"cp -r {PROJECT_ROOT}/src/semantic_gen/path_generation/output/* {PROJECT_ROOT}/src/semantic_gen/isa_sim/input/")
 
-        if not run_step( SIM, subs) : 
+        if not timed_run(SIM, subs, timings, "isa_sim"):
             print(f"Crash {test} - ISA sim")
             sys.exit()
             continue
@@ -269,7 +348,7 @@ def main():
         os.system(f"rm -rf {PROJECT_ROOT}/src/semantic_gen/control_flow_mutant/input/*")
         os.system(f"cp -r {PROJECT_ROOT}/src/semantic_gen/isa_sim/output/* {PROJECT_ROOT}/src/semantic_gen/control_flow_mutant/input/")
 
-        if not run_step( FLOW_GEN, subs) : 
+        if not timed_run(FLOW_GEN, subs, timings, "control_flow_mutant"):
             print(f"Crash {test} - Control Flow Processor sim")
             sys.exit()
             continue
@@ -277,7 +356,7 @@ def main():
         os.system(f"rm -rf {PROJECT_ROOT}/src/assembler/input/*")
         os.system(f"cp -r {PROJECT_ROOT}/src/semantic_gen/control_flow_mutant/output/* {PROJECT_ROOT}/src/assembler/input/")
 
-        if not run_step( ASM, subs) : 
+        if not timed_run(ASM, subs, timings, "assembler_path"):
             print(f"Crash {test} -assembler")
             sys.exit()
             continue
@@ -286,6 +365,8 @@ def main():
         os.system(f"mv {PROJECT_ROOT}/src/assembler/output/* {PROJECT_ROOT}/gen_data/output/{test}/path/")
 
         passed += 1
+        status = "passed"
+        report_rows.append(build_report_row(test, timings, status))
 
     # ── Final summary ─────────────────────────────────────────────────────────
     print(f"\n{'='*70}")
@@ -294,6 +375,8 @@ def main():
     print(f"  Full: {passed}")
     print(f"  Partial: {partial}")
     print(f"  Failed: {total - partial}")
+
+    write_timing_report(arch, report_rows)
 
 
 if __name__ == "__main__":

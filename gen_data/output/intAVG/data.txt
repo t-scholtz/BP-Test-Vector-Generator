@@ -1,34 +1,28 @@
 ISA Coverage Report
 ==================================================
-Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/msp430/intAVG/intAVG.elf
-Architecture: msp430
-Instructions: 147
-Canonical   : 19 / 50  (38.0%)
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/intAVG/intAVG.elf
+Architecture: riscvim
+Instructions: 38
+Canonical   : 8 / 48  (16.7%)
+Pseudos used: 4  (bnez, j, mv, ret)
 
 Instruction frequency  [C]=canonical  [P]=pseudo:
-  mov              39  ( 26.5%) [C]
-  mov.b            23  ( 15.6%) [C]
-  cmp              14  (  9.5%) [C]
-  push             11  (  7.5%) [C]
-  jmp               7  (  4.8%) [C]
-  call              6  (  4.1%) [C]
-  add               6  (  4.1%) [C]
-  ret               5  (  3.4%)
-  sub               5  (  3.4%) [C]
-  jne               4  (  2.7%) [C]
-  subc              4  (  2.7%) [C]
-  rrc               4  (  2.7%) [C]
-  addc              3  (  2.0%) [C]
-  jnc               3  (  2.0%) [C]
-  jeq               3  (  2.0%) [C]
-  jge               3  (  2.0%) [C]
-  bis               3  (  2.0%) [C]
-  bic               2  (  1.4%) [C]
-  jc                1  (  0.7%) [C]
-  xor               1  (  0.7%) [C]
+  addi              7  ( 18.4%) [C]
+  sw                5  ( 13.2%) [C]
+  lw                5  ( 13.2%) [C]
+  mv                4  ( 10.5%) [P]
+  jal               4  ( 10.5%) [C]
+  ret               4  ( 10.5%) [P]
+  lui               3  (  7.9%) [C]
+  j                 2  (  5.3%) [P]
+  ebreak            1  (  2.6%) [C]
+  add               1  (  2.6%) [C]
+  bnez              1  (  2.6%) [P]
+  div               1  (  2.6%) [C]
 
-Canonical instructions NOT seen (31):
-  add.b  addc.b  and  and.b  bic.b  bis.b  bit  bit.b
-  cmp.b  dadd  dadd.b  jc.b  jeq.b  jge.b  jl  jl.b
-  jmp.b  jn  jn.b  jnc.b  jne.b  push.b  reti  rra
-  rra.b  rrc.b  sub.b  subc.b  swpb  sxt  xor.b
+Canonical instructions NOT seen (40):
+  and  andi  auipc  beq  bge  bgeu  blt  bltu
+  bne  divu  ecall  fence  jalr  lb  lbu  lh
+  lhu  mul  mulh  mulhsu  mulhu  or  ori  rem
+  remu  sb  sh  sll  slli  slt  slti  sltiu
+  sltu  sra  srai  srl  srli  sub  xor  xori

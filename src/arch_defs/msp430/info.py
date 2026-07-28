@@ -95,7 +95,7 @@ _MEMORY_MODES: frozenset[str] = frozenset({
     Operand.MODE_ABSOLUTE,
 })
 
-_JUMP_MNEMS: frozenset[str] = frozenset({"call", "jmp"})
+_JUMP_MNEMS: frozenset[str] = frozenset({"call", "jmp", "br"})
 _BRANCH_MNEMS: frozenset[str] = frozenset({"jne", "jeq", "jnc", "jc", "jn", "jge", "jl"})
 # cmp / bit set flags only; .b variants included
 _CMP_MNEMS: frozenset[str] = frozenset({"cmp", "cmp.b", "bit", "bit.b"})

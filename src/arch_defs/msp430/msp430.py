@@ -32,7 +32,7 @@ class MSP430SyntaxGen(SyntaxArch):
 
     @property
     def setup_start_len(self) -> int:
-        return int("401c", 16)
+        return int("401e", 16)
     
     @property
     def pc_trace_id(self) -> str:

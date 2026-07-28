@@ -210,6 +210,8 @@ __marimo__/
 .csv
 .pkl
 
+gen_data/output/*
+
 input/**
 inputs/**
 output/**
