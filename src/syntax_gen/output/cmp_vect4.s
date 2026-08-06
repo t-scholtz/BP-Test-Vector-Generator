@@ -14,9 +14,8 @@ getchar_uart:
 	lw	a0,0(a5)
 	ret
 main:
-	mv	a2, a0
-	mv	a7, a0
-	blt a2,a7, _exit
+	mv	t4, a0
+	bltz t4, _exit
 	j	_exit
 	nop
 	nop

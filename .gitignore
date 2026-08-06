@@ -211,6 +211,14 @@ __marimo__/
 .pkl
 
 gen_data/output/*
+src/syntax_gen/output/*
+src/semantic_gen/control_flow_mutant/output/*
+src/semantic_gen/isa_sim/output/*
+src/semantic_gen/isa_sim/input/*
+src/semantic_gen/path_generation/output/*
+src/elf_disasembler/output/*
+src/assembler/output/*
+src/assembler/input/*
 
 input/**
 inputs/**

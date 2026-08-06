@@ -2,20 +2,11 @@
 .globl _start
 
 _start:
-jal L1 #0x90
+j L1 #0x70
 nop
 _exit:
 ebreak
 j _exit
-nop
-nop
-L2:
-ret
-nop
-nop
-nop
-nop
-nop
 nop
 nop
 nop
@@ -41,5 +32,78 @@ nop
 nop
 nop
 L1:
-jal L2 #0x18
+jal L2 #0x194
 j _exit
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+L2:
+ret
