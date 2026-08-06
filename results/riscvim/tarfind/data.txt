@@ -1,0 +1,40 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/tarfind/tarfind.elf
+Architecture: riscvim
+Instructions: 178
+Canonical   : 19 / 48  (39.6%)
+Pseudos used: 6  (beqz, bnez, j, mv, ret, seqz)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  addi             31  ( 17.4%) [C]
+  mv               20  ( 11.2%) [P]
+  sw               20  ( 11.2%) [C]
+  lui              18  ( 10.1%) [C]
+  lw               16  (  9.0%) [C]
+  add              10  (  5.6%) [C]
+  ret              10  (  5.6%) [P]
+  jal               9  (  5.1%) [C]
+  j                 7  (  3.9%) [P]
+  beqz              6  (  3.4%) [P]
+  sb                4  (  2.2%) [C]
+  lbu               4  (  2.2%) [C]
+  slli              3  (  1.7%) [C]
+  srli              3  (  1.7%) [C]
+  beq               3  (  1.7%) [C]
+  rem               2  (  1.1%) [C]
+  bne               2  (  1.1%) [C]
+  bnez              2  (  1.1%) [P]
+  andi              2  (  1.1%) [C]
+  ebreak            1  (  0.6%) [C]
+  remu              1  (  0.6%) [C]
+  seqz              1  (  0.6%) [P]
+  mul               1  (  0.6%) [C]
+  sub               1  (  0.6%) [C]
+  bltu              1  (  0.6%) [C]
+
+Canonical instructions NOT seen (29):
+  and  auipc  bge  bgeu  blt  div  divu  ecall
+  fence  jalr  lb  lh  lhu  mulh  mulhsu  mulhu
+  or  ori  sh  sll  slt  slti  sltiu  sltu
+  sra  srai  srl  xor  xori

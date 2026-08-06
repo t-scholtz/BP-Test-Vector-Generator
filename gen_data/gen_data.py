@@ -106,7 +106,7 @@ def log(log_data: dict, test:str, stage: str):
         f.write(f"stderr : {log_data['stderr']}\n")
         f.write(f"returncode : {log_data['returncode']}\n")
 
-def run_step(step: dict, subs: dict, timeout: int = 500, max_mem_mb: int = 24000) -> dict:
+def run_step(step: dict, subs: dict, timeout: int = 500, max_mem_mb: int = 36000) -> dict:
     """
     Run one pipeline step.  Returns a result dict:
         { "ok": bool, "stdout": str, "stderr": str, "returncode": int }

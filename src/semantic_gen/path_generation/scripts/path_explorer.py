@@ -65,7 +65,7 @@ class PathExplorer:
         
         return state
     
-    def all_path(self,max_steps: int = 3000) -> List[angr.SimState]:
+    def all_path(self,max_steps: int = 200000) -> List[angr.SimState]:
         print(f"\n{'='*60}")
         print(f" Path Exploring")
         print(f"{'='*60}")

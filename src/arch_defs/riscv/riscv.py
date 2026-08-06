@@ -83,7 +83,9 @@ class RISCVSyntaxGen(SyntaxArch):
     def out_jump(self, addr: int, lookup: Dict[int, Instruction], file:str) :
         jump = lookup[addr]
         target = jump.target
-        print(f"out_jump: file {file} addr=0x{addr:x}, target=0x{target:x} | {jump}")
+        if target is None:
+            print(f"Error: Jump has no target - {file} addr=0x{addr:x}, target=None | {jump}")
+            exit(1)
         if (target<20 or addr < 20 or abs(target - addr) <=self.word_size):
             return
         with open(file, "w") as f:
@@ -115,7 +117,6 @@ class RISCVSyntaxGen(SyntaxArch):
     def out_branch(self, addr: int, lookup: Dict[int, Instruction], file:str):
         branch = lookup[addr]
         target = branch.target
-        print(f"out_branch: file {file} addr=0x{addr:x}, target=0x{target:x} | {branch}")
         if (target<20 or addr < 20 or abs(target - addr) <=self.word_size):
             return
         with open(file, "w") as f:
@@ -162,8 +163,7 @@ getchar_uart:
 \tret
 main:''')
             branch = lookup[addr]
-            print(f"out_jump: file {file} addr=0x{addr:x}, {branch} | {branch.regs_read}")
- 
+            
             for reg in branch.regs_read:
                 f.write("\n\t" + self.set_reg_to_input(reg))
             f.write(f"\n\t{branch.mnemonic} {','.join(branch.regs_read)}, _exit\n")

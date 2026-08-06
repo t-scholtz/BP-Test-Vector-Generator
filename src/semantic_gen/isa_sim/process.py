@@ -44,6 +44,7 @@ def run_one(input_file, sim_path, bin_path):
                 cwd=work_dir,
                 capture_output=True,
                 text=True,
+                errors="replace",
                 timeout=SIM_TIMEOUT,
             )
 

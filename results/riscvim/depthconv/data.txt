@@ -1,0 +1,46 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/depthconv/depthconv.elf
+Architecture: riscvim
+Instructions: 508
+Canonical   : 24 / 48  (50.0%)
+Pseudos used: 8  (beqz, blez, bltz, bnez, j, mv, neg, ret)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  lw              125  ( 24.6%) [C]
+  sw              111  ( 21.9%) [C]
+  addi             69  ( 13.6%) [C]
+  mv               63  ( 12.4%) [P]
+  add              29  (  5.7%) [C]
+  j                14  (  2.8%) [P]
+  mul              12  (  2.4%) [C]
+  jal               7  (  1.4%) [C]
+  lh                7  (  1.4%) [C]
+  blez              7  (  1.4%) [P]
+  beq               7  (  1.4%) [C]
+  bne               6  (  1.2%) [C]
+  bge               5  (  1.0%) [C]
+  ret               5  (  1.0%) [P]
+  sh                5  (  1.0%) [C]
+  lui               4  (  0.8%) [C]
+  lb                4  (  0.8%) [C]
+  bltz              3  (  0.6%) [P]
+  slli              3  (  0.6%) [C]
+  sub               3  (  0.6%) [C]
+  sll               3  (  0.6%) [C]
+  or                2  (  0.4%) [C]
+  beqz              2  (  0.4%) [P]
+  srai              2  (  0.4%) [C]
+  sb                2  (  0.4%) [C]
+  neg               2  (  0.4%) [P]
+  ebreak            1  (  0.2%) [C]
+  mulhu             1  (  0.2%) [C]
+  sltu              1  (  0.2%) [C]
+  sra               1  (  0.2%) [C]
+  srl               1  (  0.2%) [C]
+  bnez              1  (  0.2%) [P]
+
+Canonical instructions NOT seen (24):
+  and  andi  auipc  bgeu  blt  bltu  div  divu
+  ecall  fence  jalr  lbu  lhu  mulh  mulhsu  ori
+  rem  remu  slt  slti  sltiu  srli  xor  xori

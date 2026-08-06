@@ -1,0 +1,28 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/loop/loop.elf
+Architecture: riscvim
+Instructions: 39
+Canonical   : 8 / 48  (16.7%)
+Pseudos used: 4  (blez, j, mv, ret)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  addi              7  ( 17.9%) [C]
+  mv                5  ( 12.8%) [P]
+  sw                5  ( 12.8%) [C]
+  lw                5  ( 12.8%) [C]
+  jal               4  ( 10.3%) [C]
+  ret               4  ( 10.3%) [P]
+  lui               3  (  7.7%) [C]
+  j                 2  (  5.1%) [P]
+  ebreak            1  (  2.6%) [C]
+  bge               1  (  2.6%) [C]
+  blez              1  (  2.6%) [P]
+  blt               1  (  2.6%) [C]
+
+Canonical instructions NOT seen (40):
+  add  and  andi  auipc  beq  bgeu  bltu  bne
+  div  divu  ecall  fence  jalr  lb  lbu  lh
+  lhu  mul  mulh  mulhsu  mulhu  or  ori  rem
+  remu  sb  sh  sll  slli  slt  slti  sltiu
+  sltu  sra  srai  srl  srli  sub  xor  xori

@@ -1,0 +1,40 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/dijkstra/dijkstra.elf
+Architecture: riscvim
+Instructions: 264
+Canonical   : 20 / 48  (41.7%)
+Pseudos used: 5  (beqz, j, mv, neg, ret)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  addi             38  ( 14.4%) [C]
+  lui              28  ( 10.6%) [C]
+  lw               26  (  9.8%) [C]
+  sw               24  (  9.1%) [C]
+  mv               21  (  8.0%) [P]
+  sh               21  (  8.0%) [C]
+  slli             17  (  6.4%) [C]
+  lhu              14  (  5.3%) [C]
+  jal              13  (  4.9%) [C]
+  add              12  (  4.5%) [C]
+  j                11  (  4.2%) [P]
+  ret               8  (  3.0%) [P]
+  srli              8  (  3.0%) [C]
+  beq               5  (  1.9%) [C]
+  beqz              4  (  1.5%) [P]
+  bne               3  (  1.1%) [C]
+  bltu              2  (  0.8%) [C]
+  sb                2  (  0.8%) [C]
+  ebreak            1  (  0.4%) [C]
+  lbu               1  (  0.4%) [C]
+  bge               1  (  0.4%) [C]
+  bgeu              1  (  0.4%) [C]
+  sltiu             1  (  0.4%) [C]
+  neg               1  (  0.4%) [P]
+  and               1  (  0.4%) [C]
+
+Canonical instructions NOT seen (28):
+  andi  auipc  blt  div  divu  ecall  fence  jalr
+  lb  lh  mul  mulh  mulhsu  mulhu  or  ori
+  rem  remu  sll  slt  slti  sltu  sra  srai
+  srl  sub  xor  xori

@@ -1,0 +1,47 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/activity_rec/activity_rec.elf
+Architecture: riscvim
+Instructions: 476
+Canonical   : 27 / 48  (56.2%)
+Pseudos used: 6  (beqz, bnez, j, mv, neg, ret)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  addi             83  ( 17.4%) [C]
+  lw               48  ( 10.1%) [C]
+  mv               40  (  8.4%) [P]
+  sw               39  (  8.2%) [C]
+  jal              36  (  7.6%) [C]
+  slli             22  (  4.6%) [C]
+  j                20  (  4.2%) [P]
+  ret              17  (  3.6%) [P]
+  srai             17  (  3.6%) [C]
+  add              15  (  3.2%) [C]
+  sub              15  (  3.2%) [C]
+  sb               14  (  2.9%) [C]
+  srli             10  (  2.1%) [C]
+  andi             10  (  2.1%) [C]
+  mul               9  (  1.9%) [C]
+  lbu               9  (  1.9%) [C]
+  lui               8  (  1.7%) [C]
+  lb                8  (  1.7%) [C]
+  bge               7  (  1.5%) [C]
+  beq               6  (  1.3%) [C]
+  bgeu              6  (  1.3%) [C]
+  sh                5  (  1.1%) [C]
+  bne               4  (  0.8%) [C]
+  slt               4  (  0.8%) [C]
+  beqz              4  (  0.8%) [P]
+  bnez              4  (  0.8%) [P]
+  remu              3  (  0.6%) [C]
+  neg               3  (  0.6%) [P]
+  and               3  (  0.6%) [C]
+  blt               2  (  0.4%) [C]
+  divu              2  (  0.4%) [C]
+  lhu               2  (  0.4%) [C]
+  ebreak            1  (  0.2%) [C]
+
+Canonical instructions NOT seen (21):
+  auipc  bltu  div  ecall  fence  jalr  lh  mulh
+  mulhsu  mulhu  or  ori  rem  sll  slti  sltiu
+  sltu  sra  srl  xor  xori

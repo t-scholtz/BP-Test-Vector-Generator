@@ -1,0 +1,42 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/lzfx_comp/lzfx_comp.elf
+Architecture: riscvim
+Instructions: 275
+Canonical   : 19 / 48  (39.6%)
+Pseudos used: 8  (beqz, bnez, j, mv, not, ret, seqz, snez)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  addi             62  ( 22.5%) [C]
+  lw               34  ( 12.4%) [C]
+  mv               25  (  9.1%) [P]
+  j                17  (  6.2%) [P]
+  lbu              16  (  5.8%) [C]
+  sw               15  (  5.5%) [C]
+  sb               13  (  4.7%) [C]
+  add              13  (  4.7%) [C]
+  bgeu             12  (  4.4%) [C]
+  lui              10  (  3.6%) [C]
+  bne               7  (  2.5%) [C]
+  slli              7  (  2.5%) [C]
+  sub               7  (  2.5%) [C]
+  jal               6  (  2.2%) [C]
+  ret               6  (  2.2%) [P]
+  beqz              4  (  1.5%) [P]
+  or                4  (  1.5%) [C]
+  srli              4  (  1.5%) [C]
+  andi              2  (  0.7%) [C]
+  beq               2  (  0.7%) [C]
+  not               2  (  0.7%) [P]
+  seqz              2  (  0.7%) [P]
+  ebreak            1  (  0.4%) [C]
+  bge               1  (  0.4%) [C]
+  snez              1  (  0.4%) [P]
+  bltu              1  (  0.4%) [C]
+  bnez              1  (  0.4%) [P]
+
+Canonical instructions NOT seen (29):
+  and  auipc  blt  div  divu  ecall  fence  jalr
+  lb  lh  lhu  mul  mulh  mulhsu  mulhu  ori
+  rem  remu  sh  sll  slt  slti  sltiu  sltu
+  sra  srai  srl  xor  xori

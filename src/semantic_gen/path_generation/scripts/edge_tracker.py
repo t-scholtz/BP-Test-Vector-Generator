@@ -204,4 +204,3 @@ class EdgeTracker:
                 print(f"    Coverage: {loop_stat['coverage_percentage']:.2f}%")
                 print(f"    Entered: {loop_stat['times_entered']} times")
         
-        print()

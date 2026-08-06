@@ -20,7 +20,7 @@ def main():
 
     arch_name = sys.argv[1]
     binary_path = sys.argv[2]
-    max_steps = int(sys.argv[3]) if len(sys.argv) > 4 else 50000 # abartiay max length
+    max_steps = int(sys.argv[3]) if len(sys.argv) > 4 else 5000000 # abartiay max length
 
     # -------------------------
     # Architecture config
@@ -66,7 +66,7 @@ def main():
     print(f"\n{'='*60}")
     print("COMPLETE")
     print(f"{'='*60}")
-    print(f"Found {len(paths)} unique paths")
+    print(f"Found {paths} unique paths")
 
     return 0
 

@@ -1,0 +1,37 @@
+ISA Coverage Report
+==================================================
+Source      : /home/tjscholtz/Desktop/BSG_Project/InputData/riscvim/chacha20/chacha20.elf
+Architecture: riscvim
+Instructions: 1915
+Canonical   : 17 / 48  (35.4%)
+Pseudos used: 5  (beqz, bnez, j, mv, ret)
+
+Instruction frequency  [C]=canonical  [P]=pseudo:
+  add             325  ( 17.0%) [C]
+  slli            323  ( 16.9%) [C]
+  or              323  ( 16.9%) [C]
+  xor             321  ( 16.8%) [C]
+  srli            320  ( 16.7%) [C]
+  sw               73  (  3.8%) [C]
+  addi             62  (  3.2%) [C]
+  lw               55  (  2.9%) [C]
+  mv               32  (  1.7%) [P]
+  jal              29  (  1.5%) [C]
+  ret              10  (  0.5%) [P]
+  lui               9  (  0.5%) [C]
+  j                 9  (  0.5%) [P]
+  lbu               7  (  0.4%) [C]
+  bltu              4  (  0.2%) [C]
+  bne               4  (  0.2%) [C]
+  bnez              3  (  0.2%) [P]
+  sb                2  (  0.1%) [C]
+  ebreak            1  (  0.1%) [C]
+  beqz              1  (  0.1%) [P]
+  beq               1  (  0.1%) [C]
+  andi              1  (  0.1%) [C]
+
+Canonical instructions NOT seen (31):
+  and  auipc  bge  bgeu  blt  div  divu  ecall
+  fence  jalr  lb  lh  lhu  mul  mulh  mulhsu
+  mulhu  ori  rem  remu  sh  sll  slt  slti
+  sltiu  sltu  sra  srai  srl  sub  xori

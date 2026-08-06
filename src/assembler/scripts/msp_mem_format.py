@@ -60,9 +60,7 @@ def main():
         with open(filename, 'w') as file:
             for line in output_lines:
                 file.write(line + '\n')
-                
-        print(f"Processed {filename} - converted bytes to words with endianness swap and address translation")
-                
+                       
     except FileNotFoundError:
         print(f"Error: File '{filename}' not found")
         sys.exit(1)

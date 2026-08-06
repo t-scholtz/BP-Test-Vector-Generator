@@ -18,7 +18,6 @@ class PathInfo:
     input_bytes: List[int]
     addresses: List[int]
     constraints: Any = None
-    state: Any = None  # Store state for constraint replay
 
 
 class ArchitectureConfig(ABC):

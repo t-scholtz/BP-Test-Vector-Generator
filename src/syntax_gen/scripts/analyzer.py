@@ -153,7 +153,6 @@ class Analyzer:
             if itype == "jump":
                 self.jumps.append(insn.line_num)
                 target = insn.target
-                print(f"Jump check where {insn} | target {target}")
                 if target is not None and target in self.lookup:
                     entrances.add(target)
                 # Calls: fall-through (return site) is also an entrance
@@ -188,11 +187,6 @@ class Analyzer:
         # Remove redundant cmps where comprason is repeated
         self.cmps = self.arch_gen.compress_cmp(self.cmps, self.branches, self.lookup)
 
-        print(f"  Jumps: {len(self.jumps)}"
-              f"  |  Branches: {len(self.branches)}"
-              f"  |  Cmps: {len(self.cmps)}"
-              f"  |  Code blocks: {len(self.code_blocks)}")
-
     # ------------------------------------------------------------------
     # Gen dispatch
     # ------------------------------------------------------------------
@@ -204,19 +198,15 @@ class Analyzer:
 
         out = self.output_dir
 
-        print("\nGen jumps")
         for i, addr in enumerate(self.jumps):
             self.arch_gen.out_jump(addr, self.lookup, os.path.join(out, f"jump_vect{i}.s"))
 
-        print("Gen branches")
         for i, addr in enumerate(self.branches):
             self.arch_gen.out_branch(addr, self.lookup, os.path.join(out, f"branch_vect{i}.s"))
 
-        print("Gen cmps")
         for i, addr in enumerate(self.cmps):
             self.arch_gen.out_cmp(addr, self.lookup,os.path.join(out, f"cmp_vect{i}.s"))
 
-        print("Gen code blocks")
         for block in self.code_blocks:
             self.arch_gen.out_code_block(block, self.lookup,os.path.join(out, f"code_vect_{block[0]:x}-{block[-1]:x}.s"))
 

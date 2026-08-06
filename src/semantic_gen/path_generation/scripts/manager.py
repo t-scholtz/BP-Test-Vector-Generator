@@ -2,6 +2,7 @@
 Path exploration using symbolic execution
 """
 import csv
+import gc
 from typing import List, Optional
 from .cores import ArchitectureConfig, PathInfo
 from .path_explorer import PathExplorer
@@ -15,28 +16,7 @@ def output_paths(paths: List[PathInfo],) -> None:
             for val  in path.input_bytes:
                 f.write(f"{val:08x}\n")
 
-def display_summary(paths: List[PathInfo], max_display: int = 20) -> None:
-    """Display a summary of discovered paths"""
-    print(f"\n{'='*60}")
-    print(f"DISCOVERED PATHS SUMMARY")
-    print(f"{'='*60}")
-    
-    display_count = min(max_display, len(paths))
-    
-    for path in paths[:display_count]:
-        print(f"\nPath {path.path_id}:")
-        print(f"  Depth:           {path.depth}")
-        print(f"  Num Inputs:      {len(path.input_bytes)}")
-        print(f"  Inputs (hex):    {[f"0x{val:08x}" for val in path.input_bytes]}")
-        print(f"  Inputs (dec):    {path.input_bytes}")
-        print(f"  Address count:   {len(path.addresses)}")
-        print(f"  Constraints:     {path.constraints}")
-        print(f"  History:         {path.addresses}")
-    
-    if len(paths) > display_count:
-        print(f"\n... and {len(paths) - display_count} more paths")
-    
-    print(f"\n{'='*60}")
+
 
 def extract_path_info(state: angr.SimState, path_id: int) -> PathInfo:
     """Extract path information from a state"""
@@ -58,31 +38,50 @@ def extract_path_info(state: angr.SimState, path_id: int) -> PathInfo:
             print("Could not solve constraints - replacing 0")
             val = 0
         input_bytes.append(val)
+
+
+    # Eval'ing above populates z3's native solver + model cache, which is
+    # the bulk of a state's memory footprint and lives outside Python's GC.
+    # Release it now that we've concretized the inputs - the constraint
+    # ASTs themselves survive downsize() and are still returned below.
+    state.downsize()
+
     return PathInfo(
         path_id=path_id,
-        depth=state.history.depth,
+        depth=0,
         input_bytes=input_bytes,
-        addresses=addresses,
-        constraints=state.solver.constraints,
-        state=state  # Store for later constraint analysis
+        addresses=None,
+        constraints=None,
     )
 
 def analyze_paths(states: List[angr.SimState]) -> List[PathInfo]:
     """Analyze all states and extract path information"""
     print(f"\nAnalyzing {len(states)} paths...")
 
+    num_states = len(states)
     paths = []
-    for i, state in enumerate(states):
+    for i in range(num_states):
+        state = states[i]
         path_info = extract_path_info(state, i)
         paths.append(path_info)
 
+        # Drop the only remaining reference to this state so it (symbolic
+        # memory, history chain, solver caches) can be freed before moving
+        # on, rather than staying resident until the whole list is done.
+        states[i] = None
+        del state
+
+        if (i + 1) % 25 == 0:
+            gc.collect()
+
+    gc.collect()
     return paths
 
 def setup(
     binary_path: str,
     arch_config: ArchitectureConfig,
     search_type:str = "all",
-    max_steps: int = 2000,
+    max_steps: int = 2000000,
     verbose: bool = True
 ) -> List[PathInfo]:
     """
@@ -106,9 +105,8 @@ def setup(
     else:
         print(f"Invalid search type - {search_type}")
         return None
-    
+
     paths = analyze_paths(states)
 
-    display_summary(paths,25)
     output_paths(paths)
-    return paths
+    return len(paths)

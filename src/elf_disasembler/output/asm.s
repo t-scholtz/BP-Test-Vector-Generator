@@ -8,76 +8,541 @@
 _start:
     .word  0x00060137  # lui  sp, 0x60
     .word  0x00010113  # mv  sp, sp
-    .word  0x0f8000ef  # jal  0xf8
+    .word  0x734000ef  # jal  0x734
     .word  0x0040006f  # j  4
     .globl _exit
 _exit:
     .word  0x00100073  # ebreak
     .word  0x0000006f  # j  0
 
+    .section .text.accel_sample,"ax",@progbits
+    .align 2
+
+    .globl accel_sample
+accel_sample:
+    .word  0x00451793  # slli  a5, a0, 4
+    .word  0x00a787b3  # add  a5, a5, a0
+    .word  0x05500713  # addi  a4, zero, 0x55
+    .word  0x02e7f7b3  # remu  a5, a5, a4
+    .word  0x00f58023  # sb  a5, 0(a1)
+    .word  0x00351793  # slli  a5, a0, 3
+    .word  0x00a787b3  # add  a5, a5, a0
+    .word  0x00579793  # slli  a5, a5, 5
+    .word  0x00a787b3  # add  a5, a5, a0
+    .word  0x02e7f7b3  # remu  a5, a5, a4
+    .word  0x00f580a3  # sb  a5, 1(a1)
+    .word  0x000017b7  # lui  a5, 1
+    .word  0x33178793  # addi  a5, a5, 0x331
+    .word  0x02f50533  # mul  a0, a0, a5
+    .word  0x02e57533  # remu  a0, a0, a4
+    .word  0x00a58123  # sb  a0, 2(a1)
+    .word  0x00008067  # ret
+
+    .section .text.acquire_window,"ax",@progbits
+    .align 2
+
+    .globl acquire_window
+acquire_window:
+    .word  0xfd010113  # addi  sp, sp, -0x30
+    .word  0x02112623  # sw  ra, 0x2c(sp)
+    .word  0x02812423  # sw  s0, 0x28(sp)
+    .word  0x02912223  # sw  s1, 0x24(sp)
+    .word  0x03212023  # sw  s2, 0x20(sp)
+    .word  0x01312e23  # sw  s3, 0x1c(sp)
+    .word  0x00058993  # mv  s3, a1
+    .word  0x00050413  # mv  s0, a0
+    .word  0x00950913  # addi  s2, a0, 9
+    .word  0x0009a483  # lw  s1, 0(s3)
+    .word  0x00c10593  # addi  a1, sp, 0xc
+    .word  0x01049513  # slli  a0, s1, 0x10
+    .word  0x01055513  # srli  a0, a0, 0x10
+    .word  0xf89ff0ef  # jal  -0x78
+    .word  0x00148493  # addi  s1, s1, 1
+    .word  0x0099a023  # sw  s1, 0(s3)
+    .word  0x00c14783  # lbu  a5, 0xc(sp)
+    .word  0x00f40023  # sb  a5, 0(s0)
+    .word  0x00d14783  # lbu  a5, 0xd(sp)
+    .word  0x00f400a3  # sb  a5, 1(s0)
+    .word  0x00e14783  # lbu  a5, 0xe(sp)
+    .word  0x00f40123  # sb  a5, 2(s0)
+    .word  0x00340413  # addi  s0, s0, 3
+    .word  0xfd2414e3  # bne  s0, s2, -0x38
+    .word  0x02c12083  # lw  ra, 0x2c(sp)
+    .word  0x02812403  # lw  s0, 0x28(sp)
+    .word  0x02412483  # lw  s1, 0x24(sp)
+    .word  0x02012903  # lw  s2, 0x20(sp)
+    .word  0x01c12983  # lw  s3, 0x1c(sp)
+    .word  0x03010113  # addi  sp, sp, 0x30
+    .word  0x00008067  # ret
+
+    .section .text.transform,"ax",@progbits
+    .align 2
+
+    .globl transform
+transform:
+    .word  0xff010113  # addi  sp, sp, -0x10
+    .word  0x00112623  # sw  ra, 0xc(sp)
+    .word  0x00812423  # sw  s0, 8(sp)
+    .word  0x00050413  # mv  s0, a0
+    .word  0x07400513  # addi  a0, zero, 0x74
+    .word  0x678000ef  # jal  0x678
+    .word  0x00040793  # mv  a5, s0
+    .word  0x00940513  # addi  a0, s0, 9
+    .word  0x00900593  # addi  a1, zero, 9
+    .word  0x00a00813  # addi  a6, zero, 0xa
+    .word  0x03c0006f  # j  0x3c
+    .word  0x00000693  # mv  a3, zero
+    .word  0x00d70023  # sb  a3, 0(a4)
+    .word  0x00170603  # lb  a2, 1(a4)
+    .word  0x00c826b3  # slt  a3, a6, a2
+    .word  0x40d006b3  # neg  a3, a3
+    .word  0x00d67633  # and  a2, a2, a3
+    .word  0x00c700a3  # sb  a2, 1(a4)
+    .word  0x00270683  # lb  a3, 2(a4)
+    .word  0x00d82633  # slt  a2, a6, a3
+    .word  0x40c00633  # neg  a2, a2
+    .word  0x00c6f6b3  # and  a3, a3, a2
+    .word  0x00d70123  # sb  a3, 2(a4)
+    .word  0x00378793  # addi  a5, a5, 3
+    .word  0x04a78663  # beq  a5, a0, 0x4c
+    .word  0x00078713  # mv  a4, a5
+    .word  0x00078683  # lb  a3, 0(a5)
+    .word  0xfcd5d0e3  # bge  a1, a3, -0x40
+    .word  0x00178603  # lb  a2, 1(a5)
+    .word  0x02c5d263  # bge  a1, a2, 0x24
+    .word  0x00278883  # lb  a7, 2(a5)
+    .word  0x00900613  # addi  a2, zero, 9
+    .word  0xfd164ee3  # blt  a2, a7, -0x24
+    .word  0x00a00613  # addi  a2, zero, 0xa
+    .word  0x00d62633  # slt  a2, a2, a3
+    .word  0x40c00633  # neg  a2, a2
+    .word  0x00c6f6b3  # and  a3, a3, a2
+    .word  0xf9dff06f  # j  -0x64
+    .word  0x00a00893  # addi  a7, zero, 0xa
+    .word  0x00000613  # mv  a2, zero
+    .word  0xfad8c2e3  # blt  a7, a3, -0x5c
+    .word  0x00000693  # mv  a3, zero
+    .word  0xf89ff06f  # j  -0x78
+    .word  0x00c12083  # lw  ra, 0xc(sp)
+    .word  0x00812403  # lw  s0, 8(sp)
+    .word  0x01010113  # addi  sp, sp, 0x10
+    .word  0x00008067  # ret
+
+    .section .text.featurize,"ax",@progbits
+    .align 2
+
+    .globl featurize
+featurize:
+    .word  0x00958e13  # addi  t3, a1, 9
+    .word  0x00058793  # mv  a5, a1
+    .word  0x00000813  # mv  a6, zero
+    .word  0x00000893  # mv  a7, zero
+    .word  0x00000713  # mv  a4, zero
+    .word  0x0007c683  # lbu  a3, 0(a5)
+    .word  0x00e68733  # add  a4, a3, a4
+    .word  0x01871713  # slli  a4, a4, 0x18
+    .word  0x41875713  # srai  a4, a4, 0x18
+    .word  0x0017c683  # lbu  a3, 1(a5)
+    .word  0x011688b3  # add  a7, a3, a7
+    .word  0x01889893  # slli  a7, a7, 0x18
+    .word  0x4188d893  # srai  a7, a7, 0x18
+    .word  0x0027c683  # lbu  a3, 2(a5)
+    .word  0x01068833  # add  a6, a3, a6
+    .word  0x01881813  # slli  a6, a6, 0x18
+    .word  0x41885813  # srai  a6, a6, 0x18
+    .word  0x00378793  # addi  a5, a5, 3
+    .word  0xfdc796e3  # bne  a5, t3, -0x34
+    .word  0x40275713  # srai  a4, a4, 2
+    .word  0x4028d893  # srai  a7, a7, 2
+    .word  0x40285813  # srai  a6, a6, 2
+    .word  0x00000693  # mv  a3, zero
+    .word  0x00000613  # mv  a2, zero
+    .word  0x00000793  # mv  a5, zero
+    .word  0x0380006f  # j  0x38
+    .word  0x40670333  # sub  t1, a4, t1
+    .word  0x0ff37313  # andi  t1, t1, 0xff
+    .word  0x0440006f  # j  0x44
+    .word  0x40688333  # sub  t1, a7, t1
+    .word  0x0ff37313  # andi  t1, t1, 0xff
+    .word  0x0580006f  # j  0x58
+    .word  0x40680333  # sub  t1, a6, t1
+    .word  0x0ff37313  # andi  t1, t1, 0xff
+    .word  0x006686b3  # add  a3, a3, t1
+    .word  0x01869693  # slli  a3, a3, 0x18
+    .word  0x4186d693  # srai  a3, a3, 0x18
+    .word  0x00358593  # addi  a1, a1, 3
+    .word  0x07c58063  # beq  a1, t3, 0x60
+    .word  0x0ff7f793  # andi  a5, a5, 0xff
+    .word  0x00058e93  # mv  t4, a1
+    .word  0x00058303  # lb  t1, 0(a1)
+    .word  0xfc6750e3  # bge  a4, t1, -0x40
+    .word  0x40e30333  # sub  t1, t1, a4
+    .word  0x0ff37313  # andi  t1, t1, 0xff
+    .word  0x006787b3  # add  a5, a5, t1
+    .word  0x01879793  # slli  a5, a5, 0x18
+    .word  0x4187d793  # srai  a5, a5, 0x18
+    .word  0x0ff67613  # andi  a2, a2, 0xff
+    .word  0x001e8303  # lb  t1, 1(t4)
+    .word  0xfa68d6e3  # bge  a7, t1, -0x54
+    .word  0x41130333  # sub  t1, t1, a7
+    .word  0x0ff37313  # andi  t1, t1, 0xff
+    .word  0x00660633  # add  a2, a2, t1
+    .word  0x01861613  # slli  a2, a2, 0x18
+    .word  0x41865613  # srai  a2, a2, 0x18
+    .word  0x0ff6f693  # andi  a3, a3, 0xff
+    .word  0x002e8303  # lb  t1, 2(t4)
+    .word  0xf8685ce3  # bge  a6, t1, -0x68
+    .word  0x41030333  # sub  t1, t1, a6
+    .word  0x0ff37313  # andi  t1, t1, 0xff
+    .word  0xf95ff06f  # j  -0x6c
+    .word  0x4027d793  # srai  a5, a5, 2
+    .word  0x40265613  # srai  a2, a2, 2
+    .word  0x4026d693  # srai  a3, a3, 2
+    .word  0x02e70733  # mul  a4, a4, a4
+    .word  0x031888b3  # mul  a7, a7, a7
+    .word  0x01170733  # add  a4, a4, a7
+    .word  0x03080833  # mul  a6, a6, a6
+    .word  0x01070733  # add  a4, a4, a6
+    .word  0x01071713  # slli  a4, a4, 0x10
+    .word  0x01075713  # srli  a4, a4, 0x10
+    .word  0x00e52023  # sw  a4, 0(a0)
+    .word  0x02f787b3  # mul  a5, a5, a5
+    .word  0x02c60633  # mul  a2, a2, a2
+    .word  0x00c787b3  # add  a5, a5, a2
+    .word  0x02d686b3  # mul  a3, a3, a3
+    .word  0x00d787b3  # add  a5, a5, a3
+    .word  0x01079793  # slli  a5, a5, 0x10
+    .word  0x0107d793  # srli  a5, a5, 0x10
+    .word  0x00f52223  # sw  a5, 4(a0)
+    .word  0x00008067  # ret
+
+    .section .text.classify,"ax",@progbits
+    .align 2
+
+    .globl classify
+classify:
+    .word  0x00052683  # lw  a3, 0(a0)
+    .word  0x00452703  # lw  a4, 4(a0)
+    .word  0x00058793  # mv  a5, a1
+    .word  0x04058593  # addi  a1, a1, 0x40
+    .word  0x00000613  # mv  a2, zero
+    .word  0x00000513  # mv  a0, zero
+    .word  0x0280006f  # j  0x28
+    .word  0x00160613  # addi  a2, a2, 1
+    .word  0x01061613  # slli  a2, a2, 0x10
+    .word  0x41065613  # srai  a2, a2, 0x10
+    .word  0x06c0006f  # j  0x6c
+    .word  0x00160613  # addi  a2, a2, 1
+    .word  0x01061613  # slli  a2, a2, 0x10
+    .word  0x41065613  # srai  a2, a2, 0x10
+    .word  0x00878793  # addi  a5, a5, 8
+    .word  0x06b78663  # beq  a5, a1, 0x6c
+    .word  0x00078813  # mv  a6, a5
+    .word  0x0007a883  # lw  a7, 0(a5)
+    .word  0x41168eb3  # sub  t4, a3, a7
+    .word  0x0116f463  # bgeu  a3, a7, 8
+    .word  0x40d88eb3  # sub  t4, a7, a3
+    .word  0x00482883  # lw  a7, 4(a6)
+    .word  0x41170333  # sub  t1, a4, a7
+    .word  0x01177463  # bgeu  a4, a7, 8
+    .word  0x40e88333  # sub  t1, a7, a4
+    .word  0x04082883  # lw  a7, 0x40(a6)
+    .word  0x41168e33  # sub  t3, a3, a7
+    .word  0x0116f463  # bgeu  a3, a7, 8
+    .word  0x40d88e33  # sub  t3, a7, a3
+    .word  0x04482803  # lw  a6, 0x44(a6)
+    .word  0x410708b3  # sub  a7, a4, a6
+    .word  0x01077463  # bgeu  a4, a6, 8
+    .word  0x40e808b3  # sub  a7, a6, a4
+    .word  0xf9de5ce3  # bge  t3, t4, -0x68
+    .word  0x00150513  # addi  a0, a0, 1
+    .word  0x01051513  # slli  a0, a0, 0x10
+    .word  0x41055513  # srai  a0, a0, 0x10
+    .word  0xf868dce3  # bge  a7, t1, -0x68
+    .word  0x00150513  # addi  a0, a0, 1
+    .word  0x01051513  # slli  a0, a0, 0x10
+    .word  0x41055513  # srai  a0, a0, 0x10
+    .word  0xf95ff06f  # j  -0x6c
+    .word  0x00a62533  # slt  a0, a2, a0
+    .word  0x00008067  # ret
+
+    .section .text.record_stats,"ax",@progbits
+    .align 2
+
+    .globl record_stats
+record_stats:
+    .word  0xff010113  # addi  sp, sp, -0x10
+    .word  0x00112623  # sw  ra, 0xc(sp)
+    .word  0x00812423  # sw  s0, 8(sp)
+    .word  0x00050413  # mv  s0, a0
+    .word  0x00052783  # lw  a5, 0(a0)
+    .word  0x00178793  # addi  a5, a5, 1
+    .word  0x00f52023  # sw  a5, 0(a0)
+    .word  0x04058c63  # beqz  a1, 0x58
+    .word  0x00100793  # addi  a5, zero, 1
+    .word  0x00f59863  # bne  a1, a5, 0x10
+    .word  0x00452783  # lw  a5, 4(a0)
+    .word  0x00178793  # addi  a5, a5, 1
+    .word  0x00f52223  # sw  a5, 4(a0)
+    .word  0x07300513  # addi  a0, zero, 0x73
+    .word  0x3a0000ef  # jal  0x3a0
+    .word  0x00842503  # lw  a0, 8(s0)
+    .word  0x398000ef  # jal  0x398
+    .word  0x06d00513  # addi  a0, zero, 0x6d
+    .word  0x390000ef  # jal  0x390
+    .word  0x00442503  # lw  a0, 4(s0)
+    .word  0x388000ef  # jal  0x388
+    .word  0x07400513  # addi  a0, zero, 0x74
+    .word  0x380000ef  # jal  0x380
+    .word  0x00042503  # lw  a0, 0(s0)
+    .word  0x378000ef  # jal  0x378
+    .word  0x00c12083  # lw  ra, 0xc(sp)
+    .word  0x00812403  # lw  s0, 8(sp)
+    .word  0x01010113  # addi  sp, sp, 0x10
+    .word  0x00008067  # ret
+    .word  0x00852783  # lw  a5, 8(a0)
+    .word  0x00178793  # addi  a5, a5, 1
+    .word  0x00f52423  # sw  a5, 8(a0)
+    .word  0xfb5ff06f  # j  -0x4c
+
+    .section .text.print_stats,"ax",@progbits
+    .align 2
+
+    .globl print_stats
+print_stats:
+    .word  0xfd010113  # addi  sp, sp, -0x30
+    .word  0x02112623  # sw  ra, 0x2c(sp)
+    .word  0x02812423  # sw  s0, 0x28(sp)
+    .word  0x02912223  # sw  s1, 0x24(sp)
+    .word  0x03212023  # sw  s2, 0x20(sp)
+    .word  0x01312e23  # sw  s3, 0x1c(sp)
+    .word  0x00050493  # mv  s1, a0
+    .word  0x00852703  # lw  a4, 8(a0)
+    .word  0x00052603  # lw  a2, 0(a0)
+    .word  0x06400793  # addi  a5, zero, 0x64
+    .word  0x02f709b3  # mul  s3, a4, a5
+    .word  0x02c9d9b3  # divu  s3, s3, a2
+    .word  0x01099993  # slli  s3, s3, 0x10
+    .word  0x0109d993  # srli  s3, s3, 0x10
+    .word  0x00452683  # lw  a3, 4(a0)
+    .word  0x02f68433  # mul  s0, a3, a5
+    .word  0x02c45433  # divu  s0, s0, a2
+    .word  0x01041413  # slli  s0, s0, 0x10
+    .word  0x01045413  # srli  s0, s0, 0x10
+    .word  0x00d70733  # add  a4, a4, a3
+    .word  0x01071913  # slli  s2, a4, 0x10
+    .word  0x01095913  # srli  s2, s2, 0x10
+    .word  0x07300513  # addi  a0, zero, 0x73
+    .word  0x2f8000ef  # jal  0x2f8
+    .word  0x0084a503  # lw  a0, 8(s1)
+    .word  0x2f0000ef  # jal  0x2f0
+    .word  0x06d00513  # addi  a0, zero, 0x6d
+    .word  0x2e8000ef  # jal  0x2e8
+    .word  0x0044a503  # lw  a0, 4(s1)
+    .word  0x2e0000ef  # jal  0x2e0
+    .word  0x07400513  # addi  a0, zero, 0x74
+    .word  0x2d8000ef  # jal  0x2d8
+    .word  0x0004a503  # lw  a0, 0(s1)
+    .word  0x2d0000ef  # jal  0x2d0
+    .word  0x01311723  # sh  s3, 0xe(sp)
+    .word  0x00811723  # sh  s0, 0xe(sp)
+    .word  0x01211723  # sh  s2, 0xe(sp)
+    .word  0x00e15783  # lhu  a5, 0xe(sp)
+    .word  0x02c12083  # lw  ra, 0x2c(sp)
+    .word  0x02812403  # lw  s0, 0x28(sp)
+    .word  0x02412483  # lw  s1, 0x24(sp)
+    .word  0x02012903  # lw  s2, 0x20(sp)
+    .word  0x01c12983  # lw  s3, 0x1c(sp)
+    .word  0x03010113  # addi  sp, sp, 0x30
+    .word  0x00008067  # ret
+
+    .section .text.warmup_sensor,"ax",@progbits
+    .align 2
+
+    .globl warmup_sensor
+warmup_sensor:
+    .word  0x00052783  # lw  a5, 0(a0)
+    .word  0x00378793  # addi  a5, a5, 3
+    .word  0x00f52023  # sw  a5, 0(a0)
+    .word  0x00008067  # ret
+
+    .section .text.train,"ax",@progbits
+    .align 2
+
+    .globl train
+train:
+    .word  0xfd010113  # addi  sp, sp, -0x30
+    .word  0x02112623  # sw  ra, 0x2c(sp)
+    .word  0x02812423  # sw  s0, 0x28(sp)
+    .word  0x02912223  # sw  s1, 0x24(sp)
+    .word  0x03212023  # sw  s2, 0x20(sp)
+    .word  0x00050493  # mv  s1, a0
+    .word  0x00058913  # mv  s2, a1
+    .word  0x00058513  # mv  a0, a1
+    .word  0xfd1ff0ef  # jal  -0x30
+    .word  0x00048413  # mv  s0, s1
+    .word  0x04048493  # addi  s1, s1, 0x40
+    .word  0x00090593  # mv  a1, s2
+    .word  0x01410513  # addi  a0, sp, 0x14
+    .word  0xb55ff0ef  # jal  -0x4ac
+    .word  0x01410513  # addi  a0, sp, 0x14
+    .word  0xbc9ff0ef  # jal  -0x438
+    .word  0x01410593  # addi  a1, sp, 0x14
+    .word  0x00c10513  # addi  a0, sp, 0xc
+    .word  0xc79ff0ef  # jal  -0x388
+    .word  0x00c12783  # lw  a5, 0xc(sp)
+    .word  0x00f42023  # sw  a5, 0(s0)
+    .word  0x01012783  # lw  a5, 0x10(sp)
+    .word  0x00f42223  # sw  a5, 4(s0)
+    .word  0x00840413  # addi  s0, s0, 8
+    .word  0xfc9416e3  # bne  s0, s1, -0x34
+    .word  0x02c12083  # lw  ra, 0x2c(sp)
+    .word  0x02812403  # lw  s0, 0x28(sp)
+    .word  0x02412483  # lw  s1, 0x24(sp)
+    .word  0x02012903  # lw  s2, 0x20(sp)
+    .word  0x03010113  # addi  sp, sp, 0x30
+    .word  0x00008067  # ret
+
+    .section .text.recognize,"ax",@progbits
+    .align 2
+
+    .globl recognize
+recognize:
+    .word  0xfd010113  # addi  sp, sp, -0x30
+    .word  0x02112623  # sw  ra, 0x2c(sp)
+    .word  0x02812423  # sw  s0, 0x28(sp)
+    .word  0x02912223  # sw  s1, 0x24(sp)
+    .word  0x03212023  # sw  s2, 0x20(sp)
+    .word  0x00050913  # mv  s2, a0
+    .word  0x00058493  # mv  s1, a1
+    .word  0x00012a23  # sw  zero, 0x14(sp)
+    .word  0x00012e23  # sw  zero, 0x1c(sp)
+    .word  0x00012c23  # sw  zero, 0x18(sp)
+    .word  0x02000413  # addi  s0, zero, 0x20
+    .word  0x00048593  # mv  a1, s1
+    .word  0x00810513  # addi  a0, sp, 8
+    .word  0xad9ff0ef  # jal  -0x528
+    .word  0x00810513  # addi  a0, sp, 8
+    .word  0xb4dff0ef  # jal  -0x4b4
+    .word  0x00810593  # addi  a1, sp, 8
+    .word  0x00010513  # mv  a0, sp
+    .word  0xbfdff0ef  # jal  -0x404
+    .word  0x00090593  # mv  a1, s2
+    .word  0x00010513  # mv  a0, sp
+    .word  0xd39ff0ef  # jal  -0x2c8
+    .word  0x00050593  # mv  a1, a0
+    .word  0x01410513  # addi  a0, sp, 0x14
+    .word  0xdddff0ef  # jal  -0x224
+    .word  0xfff40793  # addi  a5, s0, -1
+    .word  0x01079413  # slli  s0, a5, 0x10
+    .word  0x01045413  # srli  s0, s0, 0x10
+    .word  0x01079713  # slli  a4, a5, 0x10
+    .word  0x01075713  # srli  a4, a4, 0x10
+    .word  0xfa071ae3  # bnez  a4, -0x4c
+    .word  0x01410513  # addi  a0, sp, 0x14
+    .word  0xe41ff0ef  # jal  -0x1c0
+    .word  0x02c12083  # lw  ra, 0x2c(sp)
+    .word  0x02812403  # lw  s0, 0x28(sp)
+    .word  0x02412483  # lw  s1, 0x24(sp)
+    .word  0x02012903  # lw  s2, 0x20(sp)
+    .word  0x03010113  # addi  sp, sp, 0x30
+    .word  0x00008067  # ret
+
+    .section .text.select_mode,"ax",@progbits
+    .align 2
+
+    .globl select_mode
+select_mode:
+    .word  0x0005d783  # lhu  a5, 0(a1)
+    .word  0x00178793  # addi  a5, a5, 1
+    .word  0x01079793  # slli  a5, a5, 0x10
+    .word  0x0107d793  # srli  a5, a5, 0x10
+    .word  0x00f59023  # sh  a5, 0(a1)
+    .word  0x02078a63  # beqz  a5, 0x34
+    .word  0x00200713  # addi  a4, zero, 2
+    .word  0x00f77e63  # bgeu  a4, a5, 0x1c
+    .word  0x00400713  # addi  a4, zero, 4
+    .word  0x02f77e63  # bgeu  a4, a5, 0x3c
+    .word  0x00100793  # addi  a5, zero, 1
+    .word  0x00f60023  # sb  a5, 0(a2)
+    .word  0x00000513  # mv  a0, zero
+    .word  0x00008067  # ret
+    .word  0x00200793  # addi  a5, zero, 2
+    .word  0x0100006f  # j  0x10
+    .word  0x00300793  # addi  a5, zero, 3
+    .word  0x0140006f  # j  0x14
+    .word  0x00100793  # addi  a5, zero, 1
+    .word  0x00054703  # lbu  a4, 0(a0)
+    .word  0xfef708e3  # beq  a4, a5, -0x10
+    .word  0x00f50023  # sb  a5, 0(a0)
+    .word  0x00078513  # mv  a0, a5
+    .word  0x00008067  # ret
+    .word  0x00000793  # mv  a5, zero
+    .word  0xff1ff06f  # j  -0x10
+
     .section .text.benchmark_main,"ax",@progbits
     .align 2
 
     .globl benchmark_main
 benchmark_main:
-    .word  0xff010113  # addi  sp, sp, -0x10
-    .word  0x00112623  # sw  ra, 0xc(sp)
+    .word  0xf6010113  # addi  sp, sp, -0xa0
+    .word  0x08112e23  # sw  ra, 0x9c(sp)
     .word  0x0fc000ef  # jal  0xfc
-    .word  0x06300793  # addi  a5, zero, 0x63
-    .word  0x04a7ec63  # bltu  a5, a0, 0x58
-    .word  0x05900793  # addi  a5, zero, 0x59
-    .word  0x06a7e263  # bltu  a5, a0, 0x64
-    .word  0x04f00793  # addi  a5, zero, 0x4f
-    .word  0x06a7e463  # bltu  a5, a0, 0x68
-    .word  0x04500793  # addi  a5, zero, 0x45
-    .word  0x06a7e663  # bltu  a5, a0, 0x6c
-    .word  0x03b00793  # addi  a5, zero, 0x3b
-    .word  0x06a7e863  # bltu  a5, a0, 0x70
-    .word  0x03100793  # addi  a5, zero, 0x31
-    .word  0x06a7ea63  # bltu  a5, a0, 0x74
-    .word  0x02700793  # addi  a5, zero, 0x27
-    .word  0x06a7ec63  # bltu  a5, a0, 0x78
-    .word  0x01d00793  # addi  a5, zero, 0x1d
-    .word  0x06a7ee63  # bltu  a5, a0, 0x7c
-    .word  0x01300793  # addi  a5, zero, 0x13
-    .word  0x08a7e063  # bltu  a5, a0, 0x80
-    .word  0x00900793  # addi  a5, zero, 9
-    .word  0x08a7f263  # bgeu  a5, a0, 0x84
-    .word  0x00a00513  # addi  a0, zero, 0xa
+    .word  0x41f55793  # srai  a5, a0, 0x1f
+    .word  0x01e7d793  # srli  a5, a5, 0x1e
+    .word  0x00f50533  # add  a0, a0, a5
+    .word  0x00357513  # andi  a0, a0, 3
+    .word  0x40f50533  # sub  a0, a0, a5
+    .word  0x08a107a3  # sb  a0, 0x8f(sp)
+    .word  0x08000613  # addi  a2, zero, 0x80
+    .word  0x00000593  # mv  a1, zero
+    .word  0x00c10513  # addi  a0, sp, 0xc
+    .word  0x0ec000ef  # jal  0xec
+    .word  0x00011523  # sh  zero, 0xa(sp)
+    .word  0x00100793  # addi  a5, zero, 1
+    .word  0x00f12223  # sw  a5, 4(sp)
+    .word  0x00314783  # lbu  a5, 3(sp)
+    .word  0x08079a63  # bnez  a5, 0x94
+    .word  0x08812c23  # sw  s0, 0x98(sp)
+    .word  0x08912a23  # sw  s1, 0x94(sp)
+    .word  0x00100413  # addi  s0, zero, 1
+    .word  0x00200493  # addi  s1, zero, 2
+    .word  0x0180006f  # j  0x18
+    .word  0x00048513  # mv  a0, s1
     .word  0x0b0000ef  # jal  0xb0
-    .word  0x00c0006f  # j  0xc
-    .word  0x06400513  # addi  a0, zero, 0x64
-    .word  0x0a4000ef  # jal  0xa4
-    .word  0x00c12083  # lw  ra, 0xc(sp)
-    .word  0x01010113  # addi  sp, sp, 0x10
-    .word  0x00008067  # ret
-    .word  0x05a00513  # addi  a0, zero, 0x5a
-    .word  0x090000ef  # jal  0x90
-    .word  0xfedff06f  # j  -0x14
-    .word  0x05000513  # addi  a0, zero, 0x50
-    .word  0x084000ef  # jal  0x84
-    .word  0xfe1ff06f  # j  -0x20
-    .word  0x04600513  # addi  a0, zero, 0x46
+    .word  0x00410593  # addi  a1, sp, 4
+    .word  0x00c10513  # addi  a0, sp, 0xc
+    .word  0xe15ff0ef  # jal  -0x1ec
+    .word  0x00310613  # addi  a2, sp, 3
+    .word  0x00a10593  # addi  a1, sp, 0xa
+    .word  0x08f10513  # addi  a0, sp, 0x8f
+    .word  0xf1dff0ef  # jal  -0xe4
+    .word  0x00314783  # lbu  a5, 3(sp)
+    .word  0x04079663  # bnez  a5, 0x4c
+    .word  0x00850c63  # beq  a0, s0, 0x18
+    .word  0xfc9508e3  # beq  a0, s1, -0x30
+    .word  0x02050463  # beqz  a0, 0x28
+    .word  0x00300513  # addi  a0, zero, 3
     .word  0x078000ef  # jal  0x78
     .word  0xfd5ff06f  # j  -0x2c
-    .word  0x03c00513  # addi  a0, zero, 0x3c
+    .word  0x00040513  # mv  a0, s0
     .word  0x06c000ef  # jal  0x6c
-    .word  0xfc9ff06f  # j  -0x38
-    .word  0x03200513  # addi  a0, zero, 0x32
-    .word  0x060000ef  # jal  0x60
+    .word  0x00410593  # addi  a1, sp, 4
+    .word  0x04c10513  # addi  a0, sp, 0x4c
+    .word  0xdd1ff0ef  # jal  -0x230
     .word  0xfbdff06f  # j  -0x44
-    .word  0x02800513  # addi  a0, zero, 0x28
-    .word  0x054000ef  # jal  0x54
-    .word  0xfb1ff06f  # j  -0x50
-    .word  0x01e00513  # addi  a0, zero, 0x1e
-    .word  0x048000ef  # jal  0x48
-    .word  0xfa5ff06f  # j  -0x5c
-    .word  0x01400513  # addi  a0, zero, 0x14
-    .word  0x03c000ef  # jal  0x3c
-    .word  0xf99ff06f  # j  -0x68
     .word  0x00000513  # mv  a0, zero
-    .word  0x030000ef  # jal  0x30
-    .word  0xf8dff06f  # j  -0x74
+    .word  0x054000ef  # jal  0x54
+    .word  0x00410593  # addi  a1, sp, 4
+    .word  0x00c10513  # addi  a0, sp, 0xc
+    .word  0xe35ff0ef  # jal  -0x1cc
+    .word  0xfa5ff06f  # j  -0x5c
+    .word  0x09812403  # lw  s0, 0x98(sp)
+    .word  0x09412483  # lw  s1, 0x94(sp)
+    .word  0x00000513  # mv  a0, zero
+    .word  0x09c12083  # lw  ra, 0x9c(sp)
+    .word  0x0a010113  # addi  sp, sp, 0xa0
+    .word  0x00008067  # ret
 
     .section .text.main,"ax",@progbits
     .align 2
@@ -108,5 +573,18 @@ getchar_uart:
 putchar_uart:
     .word  0x400007b7  # lui  a5, 0x40000
     .word  0x00a7a223  # sw  a0, 4(a5)
+    .word  0x00008067  # ret
+
+    .section .text.memset,"ax",@progbits
+    .align 2
+
+    .globl memset
+memset:
+    .word  0x00050313  # mv  t1, a0
+    .word  0x00060a63  # beqz  a2, 0x14
+    .word  0x00b30023  # sb  a1, 0(t1)
+    .word  0xfff60613  # addi  a2, a2, -1
+    .word  0x00130313  # addi  t1, t1, 1
+    .word  0xfe061ae3  # bnez  a2, -0xc
     .word  0x00008067  # ret
 

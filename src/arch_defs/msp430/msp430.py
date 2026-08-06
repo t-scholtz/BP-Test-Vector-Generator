@@ -86,7 +86,6 @@ class MSP430SyntaxGen(SyntaxArch):
         target = jump.target
         pc = int('401a',16)
         if(target is not None):
-            print(f"out_jump: file {file} addr=0x{addr:x} , target=0x{target:x} | {jump}")
             if (target<pc or addr < pc or abs(target - addr) <=self.word_size*3):
                 return
             with open(file, "w") as f:
@@ -123,7 +122,6 @@ class MSP430SyntaxGen(SyntaxArch):
                 f.write(f"\n\tnop")
                 f.write(f"\n\tnop\n")
         else:
-            print(f"out_jump: file {file} addr=0x{addr:x} , {jump} | Registor jump {jump.regs_read}")
             #In this case the jump is registor based and needs to be handled differently
             pc = int('401a',16)
             target = int('aaaa',16)
@@ -156,7 +154,6 @@ class MSP430SyntaxGen(SyntaxArch):
         target = branch.target
         pc = int('401e',16)
 
-        print(f"out_branch: file addr=0x{addr:x}, target=0x{target:x} | {branch}")
         if (target<pc or addr < pc or abs(target - addr) <=self.word_size):
             return
         with open(file, "w") as f:
@@ -194,7 +191,6 @@ class MSP430SyntaxGen(SyntaxArch):
 
     def out_cmp(self, addr: int, lookup: Dict[int, Instruction], file:str):
         cmp = lookup[addr]
-        print(f"out_cmp: file {file} addr=0x{addr:x}, {cmp} | {cmp.regs_read}")
         with open(file, 'w') as f:
             #write setup
             f.write("""
@@ -231,7 +227,6 @@ getchar_uart:
 
         if start_line < pc: 
             return
-        print(f"Setting up code block {start_line:x} to {block[-1]:x}")
         for line in block:
             inst = lookup[line]
             for reg in inst.regs_read:

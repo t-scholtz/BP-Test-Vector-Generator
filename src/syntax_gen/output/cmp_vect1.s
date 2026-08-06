@@ -16,7 +16,7 @@ getchar_uart:
 main:
 	mv	a5, a0
 	mv	a0, a0
-	bgeu a5,a0, _exit
+	beq a5,a0, _exit
 	j	_exit
 	nop
 	nop
