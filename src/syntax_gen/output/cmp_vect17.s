@@ -16,8 +16,8 @@ getchar_uart:
 	.byte 0x30, 0x41 ;# ret
 
 main:
-	mov r13, r5
-	.word  0x9035, 0x0480  ; cmp  #0x480, r5
+	mov #0x10, r1
+	.word  0x9191, 0x0004, 0x0006  ; cmp  0x4(r1), 0x6(r1)
 	jmp _exit
 	nop
 	nop

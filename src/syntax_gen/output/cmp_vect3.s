@@ -17,7 +17,7 @@ getchar_uart:
 
 main:
 	mov #0x10, r1
-	.word  0x9381, 0x0006  ; cmp  #0, 0x6(r1)
+	.word  0x9381, 0x000c  ; cmp  #0, 0xc(r1)
 	jmp _exit
 	nop
 	nop

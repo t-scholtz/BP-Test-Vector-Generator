@@ -96,7 +96,7 @@ class MSP430SyntaxGen(SyntaxArch):
     def out_jump(self, addr: int, lookup: Dict[int, Instruction], file:str):
         jump = lookup[addr]
         target = jump.target
-        pc = int('401b',16)
+        pc = int('401c',16)
         if(target is not None):
             if (target<pc or addr < pc or abs(target - addr) <=self.word_size*3):
                 return
@@ -164,7 +164,7 @@ class MSP430SyntaxGen(SyntaxArch):
     def out_branch(self, addr: int, lookup: Dict[int, Instruction], file:str):
         branch = lookup[addr]
         target = branch.target
-        pc = int('401f',16)
+        pc = int('4020',16)
 
         if (target<pc or addr < pc or abs(target - addr) <=self.word_size):
             return

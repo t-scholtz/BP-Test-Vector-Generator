@@ -3,12 +3,55 @@
 
 _start:
 	mov	#10752,	r1 ;#Set SP
-	cmp r0, r3
-	jge _start;#4196
-	jmp L1 ;#0x41e0
-	nop
+	cmp r3, r3
+	jne _start;#41ee
+mov #L1, r9 ;#0x41ee
+br r9
 _exit:
 	jmp _exit
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 	nop
 	nop
 	nop
@@ -234,9 +277,14 @@ L2:
 	nop
 	nop
 	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 L1:
-	cmp r3, r0
-	jge L2;#4196
+	cmp r0, r3
+	jne L2;#41ee
 
 	nop
 	nop

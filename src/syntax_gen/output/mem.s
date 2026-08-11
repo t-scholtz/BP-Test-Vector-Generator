@@ -11,6 +11,9 @@ _start:
     mov #0x03ffe , r1
     push r13
     pop r13
+    mov r13, 0(r1) 
+    inc 0(r1)
+    mov 0(r1) , r13
     add r13,r1
 _exit:
     jmp	_exit  

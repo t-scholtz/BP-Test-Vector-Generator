@@ -3,10 +3,28 @@
 
 _start:
 mov	#10752,	r1 ;#Set SP
-jmp L1 ;#0x40a8
-nop
+mov #L1, r9 ;#0x40ce
+br r9
 _exit:
 jmp _exit
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 nop
 nop
 nop
@@ -122,8 +140,12 @@ nop
 nop
 nop
 nop
+nop
+nop
+nop
+nop
 L1:
-jmp L2 ;#0x40a8
+jmp L2 ;#0x40ce
 jmp _exit
 
 	nop
