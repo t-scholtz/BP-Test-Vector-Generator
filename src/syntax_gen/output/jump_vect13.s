@@ -2,11 +2,55 @@
 .globl _start
 
 _start:
-jal L1 #0x4dc
+mov	#10752,	r1 ;#Set SP
+jmp L1 ;#0x4268
 nop
 _exit:
-ebreak
-j _exit
+jmp _exit
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 nop
 nop
 nop
@@ -259,7 +303,9 @@ nop
 nop
 nop
 L2:
-ret
+jmp _exit
+nop
+nop
 nop
 nop
 nop
@@ -316,5 +362,8 @@ nop
 nop
 nop
 L1:
-jal L2 #0x3fc
-j _exit
+jmp L2 ;#0x4268
+jmp _exit
+
+	nop
+	nop

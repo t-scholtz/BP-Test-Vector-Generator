@@ -2,108 +2,11 @@
 .globl _start
 
 _start:
-j L1 #0x3d8
+mov	#10752,	r1 ;#Set SP
+jmp L1 ;#0x40a8
 nop
 _exit:
-ebreak
-j _exit
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
+jmp _exit
 nop
 nop
 nop
@@ -176,38 +79,7 @@ nop
 nop
 nop
 L2:
-ret
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
+jmp _exit
 nop
 nop
 nop
@@ -251,5 +123,8 @@ nop
 nop
 nop
 L1:
-jal L2 #0x2b0
-j _exit
+jmp L2 ;#0x40a8
+jmp _exit
+
+	nop
+	nop

@@ -96,7 +96,7 @@ class MSP430SyntaxGen(SyntaxArch):
     def out_jump(self, addr: int, lookup: Dict[int, Instruction], file:str):
         jump = lookup[addr]
         target = jump.target
-        pc = int('401a',16)
+        pc = int('401c',16)
         if(target is not None):
             if (target<pc or addr < pc or abs(target - addr) <=self.word_size*3):
                 return
@@ -104,8 +104,8 @@ class MSP430SyntaxGen(SyntaxArch):
                 f.write(".section .text\n.globl _start\n\n")
                 f.write("_start:\n")
                 f.write("mov	#10752,	r1 ;#Set SP\n")
-                f.write(f"jmp L1 ;#0x{target:x}\n")
-                f.write(f"nop\n")
+                f.write(f"mov #L1, r9\n")
+                f.write(f"jmp r9 ;#0x{target:x}\n")
                 f.write('_exit:\n')
                 f.write('jmp _exit\n')
                 wait_target = True
@@ -164,7 +164,7 @@ class MSP430SyntaxGen(SyntaxArch):
     def out_branch(self, addr: int, lookup: Dict[int, Instruction], file:str):
         branch = lookup[addr]
         target = branch.target
-        pc = int('401e',16)
+        pc = int('4020',16)
 
         if (target<pc or addr < pc or abs(target - addr) <=self.word_size):
             return
@@ -175,8 +175,8 @@ class MSP430SyntaxGen(SyntaxArch):
             #false branch
             f.write(f"\t{self.cond_setup[branch.mnemonic][1]}\n")
             f.write(f"\t{branch.mnemonic} _start;#{target:x}\n")
-            f.write(f"\tjmp L1 ;#0x{addr:x}\n")
-            f.write(f"\tnop\n")
+            f.write(f"mov #L1, r9\n")
+            f.write(f"jmp r9 ;#0x{target:x}\n")
             f.write('_exit:\n')
             f.write('\tjmp _exit\n')
             
