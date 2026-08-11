@@ -372,6 +372,15 @@ class Analyzer:
         print(f"Consensus branches left in {branches_trimmed}")
         print(f"Traing data {branches_to_setup}")
 
+        # Address of the `main` symbol, if any — used to splice the one-time
+        # tramp_init call into the boot boilerplate's `call #main` site
+        # (same for every mutant, since boot.s/_start is identical across
+        # binaries, so this is computed once outside the mutant loop).
+        main_addr = next(
+            (addr for addr, sym_name in self.elf_info.symbols.items() if sym_name == "main"),
+            None,
+        )
+
         for mutant_num, path in enumerate(self.paths):
             # Build the ordered jump-table by replaying the trace.
             # Only variable branches (len > 1 after compression) feed the table.
@@ -402,6 +411,7 @@ class Analyzer:
                         if sec.vaddr <= i.line_num < sec.vaddr + sec.size
                     ]
 
+                    skip_remaining = 0
                     for inst in sec_insns:
                         addr = inst.line_num
 
@@ -413,6 +423,26 @@ class Analyzer:
                                 if addr in self.elf_info.global_syms:
                                     f.write(f"    .globl {clean_name}\n")
                                 f.write(f"{clean_name}:\n")
+
+                        # Instructions consumed to make room for the
+                        # tramp_init call spliced in below (must be the same
+                        # combined byte size as tramp_init_call(), e.g. two
+                        # nops on msp430, or later addresses would shift).
+                        if skip_remaining > 0:
+                            skip_remaining -= 1
+                            continue
+
+                        tramp_init_call = self.arch_gen.tramp_init_call()
+                        if (
+                            main_addr is not None
+                            and tramp_init_call
+                            and self._is_link(inst)
+                            and inst.target == main_addr
+                        ):
+                            f.write("    " + tramp_init_call + "\n")
+                            f.write(f"    {self.arch_gen.inst_to_string(inst)}\n")
+                            skip_remaining = self.arch_gen.tramp_init_pad_instrs
+                            continue
 
                         if addr in path.branch_list and addr not in branches_trimmed:
                             outcomes = path.branch_list[addr]

@@ -75,7 +75,19 @@ class MSP430SyntaxGen(SyntaxArch):
         return 'nop'
 
     def set_tramp_jump(self):
-        return 'jmp path_cntrl'
+        # br r8 == mov r8,PC: fixed 1-word encoding regardless of how far
+        # path_cntrl ends up from the call site, unlike `jmp path_cntrl`
+        # (PC-relative, ranges out and gets relaxed into a longer form).
+        # r8 is loaded once by tramp_init, spliced in at the call-to-main
+        # site (see Analyzer._patch_main_call / tramp_init_call below).
+        return 'br r8'
+
+    def tramp_init_call(self) -> str:
+        return 'call #tramp_init'
+
+    @property
+    def tramp_init_pad_instrs(self) -> int:
+        return 2
 
     # ------------------------------------------------------------------
     # Gen stubs
@@ -189,6 +201,18 @@ class MSP430SyntaxGen(SyntaxArch):
             f.write(f"\n\tnop")
             f.write(f"\n\tnop\n")
 
+    def _reg_is_mem_base(self, reg: str, inst: Instruction) -> bool:
+        """
+        Return True if *reg* is used as the base register of a memory
+        operand (e.g. ``0xe(r1)``, ``@r1``, ``@r1+``) rather than holding a
+        value directly. Such registers can't be pointed at arbitrary uart
+        input without crashing the test case.
+        """
+        for op in inst.operands:
+            if op == f"@{reg}" or op == f"@{reg}+" or op.endswith(f"({reg})"):
+                return True
+        return False
+
     def out_cmp(self, addr: int, lookup: Dict[int, Instruction], file:str):
         cmp = lookup[addr]
         with open(file, 'w') as f:
@@ -203,16 +227,19 @@ _start:
     jmp main
     nop
 _exit:
-    jmp	_exit  
+    jmp	_exit
     nop
 getchar_uart:
     .byte 0x1c, 0x42, 0x02, 0x00  ;#mov	&0x0002,r12	;0x0002
 	.byte 0x1d, 0x42, 0x04, 0x00  ;#mov	&0x0004,r13	;0x0004
-	.byte 0x30, 0x41 ;# ret	
+	.byte 0x30, 0x41 ;# ret
 """)
             f.write(f"\nmain:")
             for reg in cmp.regs_read:
-                f.write("\n" + self.set_reg_to_input(reg))
+                if self._reg_is_mem_base(reg, cmp):
+                    f.write(f"\n\tmov #0x10, {reg}")
+                else:
+                    f.write("\n" + self.set_reg_to_input(reg))
             f.write(f"\n\t{self.inst_to_string(cmp)}\n")
 
             f.write(f"\tjmp _exit")
@@ -222,7 +249,7 @@ getchar_uart:
     def out_code_block(self, block: List[int], lookup: Dict[int, Instruction], file:str):
         ops_to_def = set()
         start_line = block[0]
-        pc = int('4020',16)
+        pc = int('4023',16)
         
 
         if start_line < pc: 
@@ -242,11 +269,10 @@ getchar_uart:
 _start:
     mov	#10752,	r1 ;#Set SP
     call #getchar_uart
-    jmp main
-    nop
+    mov #main, r9
+    jmp r9
 _exit:
-    jmp	_exit  
-    nop\n''')
+    jmp	_exit \n''')
             
             while(pc < start_line):
                 pc+=self.word_size
@@ -470,6 +496,11 @@ getchar_uart:
     def setup_tramp(self) -> str:
         return """\
 .section .inj, "ax"     ; executable, allocatable
+.global tramp_init
+tramp_init:
+    mov.w #path_cntrl, r8   ; r8 <- one-time trampoline-entry pointer (br r8 stays 1 word regardless of distance)
+    ret
+
 .global path_cntrl
 path_cntrl:
     push r4                 ; save r4 (t1 equivalent)

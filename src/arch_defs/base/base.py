@@ -74,6 +74,24 @@ class SyntaxArch:
     def set_reg_to_input(self, reg: str) -> str:
         return ""
 
+    def tramp_init_call(self) -> Optional[str]:
+        """
+        Instruction text that calls the one-time trampoline-register init
+        routine. Returning None/"" disables the call-to-main patch in the
+        analyzer (the default — only archs that need it override this).
+        """
+        return None
+
+    @property
+    def tramp_init_pad_instrs(self) -> int:
+        """
+        Number of instructions immediately after the call-to-main site that
+        get dropped to make room for tramp_init_call. Their combined byte
+        size must equal tramp_init_call's encoded size, or addresses after
+        this point would shift.
+        """
+        return 0
+
 
 # ---------------------------------------------------------------------------
 # Factory
