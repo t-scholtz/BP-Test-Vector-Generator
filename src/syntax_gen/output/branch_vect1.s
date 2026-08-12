@@ -93,6 +93,7 @@ _exit:
 	nop
 	nop
 	nop
+	nop
 L1:
 	cmp r3, r0
 	jge L2;#40f8

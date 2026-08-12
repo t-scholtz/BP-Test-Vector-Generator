@@ -504,6 +504,7 @@ _exit:
 	nop
 	nop
 	nop
+	nop
 L1:
 	cmp r3, r3
 	jeq L2;#4428

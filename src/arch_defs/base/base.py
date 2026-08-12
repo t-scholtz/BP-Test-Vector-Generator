@@ -4,6 +4,7 @@ base.py - Abtract parser class
 
 from __future__ import annotations
 
+import os
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Pattern, Set
@@ -52,7 +53,21 @@ class SyntaxArch:
     @property
     def lwsw_test(self) -> str:
         return ""
-    
+
+    @property
+    def start_test(self) -> str:
+        """
+        Minimal boot-only vector: reset boilerplate (stack/watchdog init)
+        followed immediately by the halt trap. Guarantees every arch always
+        emits at least one working start.hex, independent of whatever the
+        rest of a given generation run does or doesn't produce.
+        """
+        return ""
+
+    def out_start(self, out_dir: str) -> None:
+        with open(os.path.join(out_dir, "start.s"), "w") as f:
+            f.write(self.start_test)
+
     def compress_cmp(self, cmps: List[int], branches: List[int], lookup: Dict[int, Instruction]) -> List[int]:
         return cmps
 
@@ -73,6 +88,16 @@ class SyntaxArch:
 
     def set_reg_to_input(self, reg: str) -> str:
         return ""
+
+    def compress_trampoline(self, trampoline_list: List[int]) -> List[int]:
+        """
+        Optionally compress the ordered list of trampoline-dispatch target
+        addresses before it's written out as the jump_table. Default is a
+        no-op (returns the list unchanged); archs that support a compressed
+        table encoding (and decode it in setup_tramp's dispatcher) override
+        this.
+        """
+        return trampoline_list
 
     def tramp_init_call(self) -> Optional[str]:
         """

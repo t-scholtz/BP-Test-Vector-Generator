@@ -265,12 +265,17 @@ class Analyzer:
     # ------------------------------------------------------------------
 
     def generate_vectors(self) -> None:
+        out = self.output_dir
+        os.makedirs(out, exist_ok=True)
+
+        # Always emit a minimal boot-only vector, even if there are no trace
+        # paths to build mutants from — guarantees a working start.hex.
+        self.arch_gen.out_start(out)
+
         if not self.paths:
             print("No paths loaded — nothing to generate.")
             return
 
-        out = self.output_dir
-        os.makedirs(out, exist_ok=True)
         align_dir = "2" if self.arch != "msp430" else "1"
 
         # if len(self.paths) == 1:
@@ -394,6 +399,8 @@ class Analyzer:
                 outcomes = path.branch_list.get(pc)
                 if outcomes is not None and len(outcomes) > 1 and pc not in branches_trimmed:
                     trampoline_list.append(path.path[i + 1])
+
+            trampoline_list = self.arch_gen.compress_trampoline(trampoline_list)
 
             left_over: Set[int] = set()
             seen_labels: Set[str] = set()

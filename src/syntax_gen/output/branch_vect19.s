@@ -598,6 +598,7 @@ _exit:
 	nop
 	nop
 	nop
+	nop
 L1:
 	BIC #1,SR
 	jnc L2;#44c6

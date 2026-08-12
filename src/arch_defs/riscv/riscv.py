@@ -229,6 +229,21 @@ getchar_uart:
         io_file = os.path.join(out_dir, f"mem.s")
         with open(io_file, "w") as f:
             f.write(self.mem_test)
+        self.out_start(out_dir)
+
+    @property
+    def start_test(self) -> str:
+        return """\
+.section .text
+.globl _start
+
+_start:
+\tlui\tsp,0x60
+\tnop
+_exit:
+\tebreak
+\tj\t_exit
+"""
 
     @property
     def io_test(self) -> str:

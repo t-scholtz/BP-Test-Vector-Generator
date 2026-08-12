@@ -63,6 +63,37 @@ class MSP430SyntaxGen(SyntaxArch):
 
     def control_compress(self, cmps: List[int], branches: List[int]) -> List[int]:
         return  cmps
+
+    def compress_trampoline(self, trampoline_list: List[int]) -> List[int]:
+        """
+        Run-length encode consecutive repeats in the trampoline target list.
+
+        A run of N identical targets in a row (e.g. a loop body branch hit
+        repeatedly) is written as [target, N] instead of [target] * N. The
+        count word is safely distinguishable from a real target address at
+        runtime because it is always < 0x1000 — msp430 program code/data
+        always lives above 0x4000 (Harvard memory map), so a jump_table
+        word whose top hex digit is 0 can never be a legitimate target and
+        is unambiguously a run-length marker instead. path_cntrl's
+        dispatcher (see setup_tramp) decodes this on the fly.
+        """
+        MAX_RUN = 0x0FFF  # keep the marker word's top nibble at 0
+        compressed: List[int] = []
+        i = 0
+        n = len(trampoline_list)
+        while i < n:
+            target = trampoline_list[i]
+            run = 1
+            while i + run < n and trampoline_list[i + run] == target:
+                run += 1
+            i += run
+            while run > 0:
+                chunk = min(run, MAX_RUN)
+                compressed.append(target)
+                if chunk > 1:
+                    compressed.append(chunk)
+                run -= chunk
+        return compressed
     
     @property
     def branch_size(self) -> int:
@@ -164,7 +195,7 @@ class MSP430SyntaxGen(SyntaxArch):
     def out_branch(self, addr: int, lookup: Dict[int, Instruction], file:str):
         branch = lookup[addr]
         target = branch.target
-        pc = int('4020',16)
+        pc = int('401e',16)
 
         if (target<pc or addr < pc or abs(target - addr) <=self.word_size):
             return
@@ -314,6 +345,22 @@ _exit:
         io_file = os.path.join(out_dir, f"mem.s")
         with open(io_file, "w") as f:
             f.write(self.mem_test)
+        self.out_start(out_dir)
+
+    @property
+    def start_test(self) -> str:
+        return """
+.section .text
+.globl _start
+
+_start:
+    mov	#0x5a80,	&0x0120	;#Disable watchdog (WDTCTL = WDTPW|WDTHOLD)
+    mov	#10752,	r1	;#Set SP
+    nop
+    nop
+_exit:
+    jmp	_exit
+"""
 
     @property
     def io_test(self) -> str:
@@ -500,35 +547,75 @@ getchar_uart:
 .section .inj, "ax"     ; executable, allocatable
 .global tramp_init
 tramp_init:
-    mov.w #path_cntrl, r8   ; r8 <- one-time trampoline-entry pointer (br r8 stays 1 word regardless of distance)
+    mov.w #path_cntrl, r8       ; r8 <- one-time trampoline-entry pointer (br r8 stays 1 word regardless of distance)
+    mov.w #jump_table, &tramp_ptr  ; one-time cursor init -> start of the (possibly compressed) table
     ret
 
 .global path_cntrl
 path_cntrl:
-    push r4                 ; save r4 (t1 equivalent)
-    push r5                 ; save r5 (t2 equivalent)
-    mov.w #counter, r4      ; r4 <- address of counter
-    mov.w @r4, r9           ; r6 <- load counter value
-    mov.w r9, r5            ; copy value of r6 to r5
-    add.w #1, r9            ; r6 <- r6 + 1
-    mov.w r9, 0(r4)         ; store updated counter back
-    rla.w r5                ; shift left by 1 (index * 2 for 16-bit addresses)
-    mov.w #jump_table, r4   ; r4 <- base address of jump_table
-    add.w r5, r4            ; r4 <- &jump_table[index]
-    mov.w @r4, r9           ; r6 <- target_address
-    pop r5                  ; restore r5
-    pop r4                  ; restore r4
-    br r9                   ; jump to target address
+    ; jump_table is run-length compressed: a run of N identical targets in
+    ; a row is stored as [target, N] instead of N copies of target. N is
+    ; always < 0x1000 (top hex digit 0), which can never collide with a
+    ; real target address since msp430 program code/data always sits above
+    ; 0x4000 -- so peeking the word after a target tells us unambiguously
+    ; whether a run-length marker follows it.
+    push r4                     ; scratch: state pointer
+    push r5                     ; scratch: table cursor / state value
+    push r6                     ; scratch: peeked word / remaining count
+
+    mov.w #rep_left, r4         ; r4 <- &rep_left
+    mov.w @r4, r5                ; r5 <- rep_left
+    tst.w r5
+    jnz   repeat_hit
+
+    ; --- fetch a fresh entry from the table ---
+    mov.w #tramp_ptr, r4        ; r4 <- &tramp_ptr
+    mov.w @r4, r5                ; r5 <- cursor
+    mov.w @r5+, r9               ; r9 <- *cursor (target); r5 <- cursor + 2
+    mov.w r5, 0(r4)               ; tramp_ptr <- advanced cursor (past this entry)
+
+    mov.w #cur_target, r4
+    mov.w r9, 0(r4)               ; cur_target <- target (for any repeats that follow)
+
+    mov.w @r5, r6                 ; r6 <- word right after the target (peek only)
+    cmp.w #0x1000, r6
+    jhs   dispatch                 ; >=0x1000 -> ordinary address, no marker to consume
+
+    ; run-length marker: r6 = total repeat count for this target, and this
+    ; dispatch already accounts for the first use of it.
+    dec.w r6
+    mov.w #rep_left, r4
+    mov.w r6, 0(r4)                ; rep_left <- count - 1
+    add.w #2, r5                    ; consume the marker word too
+    mov.w #tramp_ptr, r4
+    mov.w r5, 0(r4)                 ; tramp_ptr <- cursor past the marker
+    jmp   dispatch
+
+repeat_hit:
+    dec.w r5
+    mov.w r5, 0(r4)               ; rep_left -= 1 (r4 still == &rep_left)
+    mov.w #cur_target, r4
+    mov.w @r4, r9                  ; r9 <- cur_target
+
+dispatch:
+    pop r6                       ; restore r6
+    pop r5                       ; restore r5
+    pop r4                       ; restore r4
+    br r9                        ; jump to target address
 
 jump_table:
 """
 
     def format_tramp_jump(self, addr:int) -> str:
-        return f".word {addr::04x}"
+        return f".word 0x{addr:04x}"
 
     @property
     def end_tramp(self) -> str:
         return """\
 .section .bss
-counter:
+tramp_ptr:
+    .word 0x0000
+rep_left:
+    .word 0x0000
+cur_target:
     .word 0x0000"""

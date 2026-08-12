@@ -115,6 +115,7 @@ _exit:
 	nop
 	nop
 	nop
+	nop
 L1:
 	cmp r0, r3
 	jl L2;#412e
