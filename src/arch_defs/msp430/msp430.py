@@ -358,8 +358,12 @@ _start:
     mov	#10752,	r1	;#Set SP
     nop
     nop
+    nop
+    nop
 _exit:
     jmp	_exit
+    nop
+    nop
 """
 
     @property
@@ -547,6 +551,9 @@ getchar_uart:
 .section .inj, "ax"     ; executable, allocatable
 .global tramp_init
 tramp_init:
+    clr.w   &tramp_ptr
+    clr.w   &rep_left
+    clr.w   &cur_target
     mov.w #path_cntrl, r8       ; r8 <- one-time trampoline-entry pointer (br r8 stays 1 word regardless of distance)
     mov.w #jump_table, &tramp_ptr  ; one-time cursor init -> start of the (possibly compressed) table
     ret
@@ -612,6 +619,7 @@ jump_table:
     @property
     def end_tramp(self) -> str:
         return """\
+        .word 0xffff  ; sentinel to mark end of table
 .section .bss
 tramp_ptr:
     .word 0x0000

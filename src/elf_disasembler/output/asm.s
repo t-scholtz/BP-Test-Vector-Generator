@@ -15,33 +15,11 @@ __rst_base:
 _start:
     .word  0x40b2, 0x5a80, 0x0120  ; mov  #0x5a80, &0x0120
     .word  0x4031, 0x2a00  ; mov  #0x2a00, r1
-    .word  0x12b0, 0x4492  ; call  #0x4492
+    .word  0x12b0, 0x44c0  ; call  #0x44c0
     .word  0x4303  ; mov  #0, r3
     .word  0x4303  ; mov  #0, r3
 _exit:
     .word  0x3fff  ; jmp  0x4022
-    .globl __mspabi_func_epilog_7
-__mspabi_func_epilog_7:
-    .word  0x4134  ; mov  @r1+, r4
-    .globl __mspabi_func_epilog_6
-__mspabi_func_epilog_6:
-    .word  0x4135  ; mov  @r1+, r5
-    .globl __mspabi_func_epilog_5
-__mspabi_func_epilog_5:
-    .word  0x4136  ; mov  @r1+, r6
-    .globl __mspabi_func_epilog_4
-__mspabi_func_epilog_4:
-    .word  0x4137  ; mov  @r1+, r7
-    .globl __mspabi_func_epilog_3
-__mspabi_func_epilog_3:
-    .word  0x4138  ; mov  @r1+, r8
-    .globl __mspabi_func_epilog_2
-__mspabi_func_epilog_2:
-    .word  0x4139  ; mov  @r1+, r9
-    .globl __mspabi_func_epilog_1
-__mspabi_func_epilog_1:
-    .word  0x413a  ; mov  @r1+, r10
-    .word  0x4130  ; ret
     .globl ludcmp
 ludcmp:
     .word  0x120a  ; push  r10
@@ -53,34 +31,39 @@ ludcmp:
     .word  0x4d81, 0x0002  ; mov  r13, 0x2(r1)
     .word  0x4e81, 0x0012  ; mov  r14, 0x12(r1)
     .word  0x4f81, 0x001a  ; mov  r15, 0x1a(r1)
-    .word  0x4d81, 0x0016  ; mov  r13, 0x16(r1)
-    .word  0x4d0c  ; mov  r13, r12
+    .word  0x403e, 0x0190  ; mov  #0x190, r14
+    .word  0x434d  ; mov.b  #0, r13
+    .word  0x410c  ; mov  r1, r12
+    .word  0x503c, 0x0028  ; add  #0x28, r12
+    .word  0x12b0, 0x4742  ; call  #0x4742
+    .word  0x4191, 0x0002, 0x0016  ; mov  0x2(r1), 0x16(r1)
+    .word  0x411c, 0x0002  ; mov  0x2(r1), r12
     .word  0x5c0c  ; add  r12, r12
     .word  0x5c0c  ; add  r12, r12
     .word  0x4c81, 0x0020  ; mov  r12, 0x20(r1)
-    .word  0x5d0c  ; add  r13, r12
+    .word  0x511c, 0x0002  ; add  0x2(r1), r12
     .word  0x5c0c  ; add  r12, r12
     .word  0x5c0c  ; add  r12, r12
     .word  0x5c0c  ; add  r12, r12
     .word  0x5c0c  ; add  r12, r12
-    .word  0x5e0c  ; add  r14, r12
+    .word  0x511c, 0x0012  ; add  0x12(r1), r12
     .word  0x4c81, 0x0026  ; mov  r12, 0x26(r1)
-    .word  0x411e, 0x0020  ; mov  0x20(r1), r14
-    .word  0x511e, 0x01c4  ; add  0x1c4(r1), r14
-    .word  0x4e81, 0x0018  ; mov  r14, 0x18(r1)
-    .word  0x4d0c  ; mov  r13, r12
-    .word  0x533c  ; add  #-1, r12
-    .word  0x4c81, 0x0022  ; mov  r12, 0x22(r1)
-    .word  0x434e  ; mov.b  #0, r14
-    .word  0x9d0e  ; cmp  r13, r14
-    .word  0x354f  ; jge  0x4324
-    .word  0x411c, 0x0012  ; mov  0x12(r1), r12
-    .word  0x503c, 0x0050  ; add  #0x50, r12
-    .word  0x4c81, 0x001c  ; mov  r12, 0x1c(r1)
+    .word  0x411d, 0x0020  ; mov  0x20(r1), r13
+    .word  0x511d, 0x01c4  ; add  0x1c4(r1), r13
+    .word  0x4d81, 0x0018  ; mov  r13, 0x18(r1)
+    .word  0x411e, 0x0002  ; mov  0x2(r1), r14
+    .word  0x533e  ; add  #-1, r14
+    .word  0x4e81, 0x0022  ; mov  r14, 0x22(r1)
+    .word  0x434c  ; mov.b  #0, r12
+    .word  0x911c, 0x0002  ; cmp  0x2(r1), r12
+    .word  0x3550  ; jge  0x4332
+    .word  0x411d, 0x0012  ; mov  0x12(r1), r13
+    .word  0x503d, 0x0050  ; add  #0x50, r13
+    .word  0x4d81, 0x001c  ; mov  r13, 0x1c(r1)
     .word  0x411e, 0x0012  ; mov  0x12(r1), r14
     .word  0x503e, 0x0054  ; add  #0x54, r14
     .word  0x4e81, 0x0024  ; mov  r14, 0x24(r1)
-    .word  0x4c81, 0x000e  ; mov  r12, 0xe(r1)
+    .word  0x4d81, 0x000e  ; mov  r13, 0xe(r1)
     .word  0x4381, 0x0010  ; mov  #0, 0x10(r1)
     .word  0x4381, 0x000c  ; mov  #0, 0xc(r1)
     .word  0x4381, 0x0014  ; mov  #0, 0x14(r1)
@@ -91,26 +74,26 @@ ludcmp:
     .word  0x5035, 0xfffc  ; add  #0xfffc, r5
     .word  0x4191, 0x0014, 0x0000  ; mov  0x14(r1), 0x0(r1)
     .word  0x9191, 0x0014, 0x0002  ; cmp  0x14(r1), 0x2(r1)
-    .word  0x3416  ; jge  0x40f8
-    .word  0x3d57  ; jmp  0x437c
+    .word  0x3416  ; jge  0x4104
+    .word  0x3d58  ; jmp  0x438a
 .L7:
     .word  0x411c, 0x000a  ; mov  0xa(r1), r12
     .word  0x4c1e, 0xffac  ; mov  0xffac(r12), r14
     .word  0x4c1f, 0xffae  ; mov  0xffae(r12), r15
     .word  0x460c  ; mov  r6, r12
     .word  0x470d  ; mov  r7, r13
-    .word  0x12b0, 0x452c  ; call  #0x452c
+    .word  0x12b0, 0x465a  ; call  #0x465a
     .word  0x4c85, 0x0000  ; mov  r12, 0x0(r5)
     .word  0x4d85, 0x0002  ; mov  r13, 0x2(r5)
     .word  0x5391, 0x0000  ; add  #1, 0x0(r1)
     .word  0x5035, 0x0050  ; add  #0x50, r5
     .word  0x91a1, 0x0002  ; cmp  @r1, 0x2(r1)
-    .word  0x381b  ; jl  0x412e
+    .word  0x381b  ; jl  0x413a
 .L9:
     .word  0x4526  ; mov  @r5, r6
     .word  0x4517, 0x0002  ; mov  0x2(r5), r7
     .word  0x9381, 0x000c  ; cmp  #0, 0xc(r1)
-    .word  0x27e5  ; jeq  0x40ce
+    .word  0x27e5  ; jeq  0x40da
     .word  0x4114, 0x0010  ; mov  0x10(r1), r4
     .word  0x5504  ; add  r5, r4
     .word  0x411a, 0x0012  ; mov  0x12(r1), r10
@@ -120,30 +103,30 @@ ludcmp:
     .word  0x4a1f, 0x0002  ; mov  0x2(r10), r15
     .word  0x443c  ; mov  @r4+, r12
     .word  0x443d  ; mov  @r4+, r13
-    .word  0x12b0, 0x4578  ; call  #0x4578
+    .word  0x12b0, 0x455e  ; call  #0x455e
     .word  0x8c06  ; sub  r12, r6
     .word  0x7d07  ; subc  r13, r7
     .word  0x503a, 0x0050  ; add  #0x50, r10
     .word  0x9504  ; cmp  r5, r4
-    .word  0x23f3  ; jne  0x4112
-    .word  0x3fd0  ; jmp  0x40ce
+    .word  0x23f3  ; jne  0x411e
+    .word  0x3fd0  ; jmp  0x40da
 .L41:
-    .word  0x411e, 0x0014  ; mov  0x14(r1), r14
-    .word  0x5e0e  ; add  r14, r14
-    .word  0x5e0e  ; add  r14, r14
-    .word  0x4e81, 0x001e  ; mov  r14, 0x1e(r1)
-    .word  0x411c, 0x0012  ; mov  0x12(r1), r12
-    .word  0x5e0c  ; add  r14, r12
-    .word  0x4c81, 0x0004  ; mov  r12, 0x4(r1)
+    .word  0x411d, 0x0014  ; mov  0x14(r1), r13
+    .word  0x5d0d  ; add  r13, r13
+    .word  0x5d0d  ; add  r13, r13
+    .word  0x4d81, 0x001e  ; mov  r13, 0x1e(r1)
+    .word  0x411e, 0x0012  ; mov  0x12(r1), r14
+    .word  0x5d0e  ; add  r13, r14
+    .word  0x4e81, 0x0004  ; mov  r14, 0x4(r1)
     .word  0x4114, 0x000a  ; mov  0xa(r1), r4
     .word  0x4191, 0x0014, 0x0000  ; mov  0x14(r1), 0x0(r1)
     .word  0x4481, 0x0008  ; mov  r4, 0x8(r1)
     .word  0x4405  ; mov  r4, r5
 .L11:
-    .word  0x411e, 0x0008  ; mov  0x8(r1), r14
+    .word  0x411c, 0x0008  ; mov  0x8(r1), r12
     .word  0x52a1, 0x0008  ; add  #4, 0x8(r1)
-    .word  0x4e36  ; mov  @r14+, r6
-    .word  0x4e37  ; mov  @r14+, r7
+    .word  0x4c36  ; mov  @r12+, r6
+    .word  0x4c37  ; mov  @r12+, r7
     .word  0x4114, 0x0004  ; mov  0x4(r1), r4
     .word  0x411a, 0x000e  ; mov  0xe(r1), r10
 .L10:
@@ -151,26 +134,26 @@ ludcmp:
     .word  0x441f, 0x0002  ; mov  0x2(r4), r15
     .word  0x4a3c  ; mov  @r10+, r12
     .word  0x4a3d  ; mov  @r10+, r13
-    .word  0x12b0, 0x4578  ; call  #0x4578
+    .word  0x12b0, 0x455e  ; call  #0x455e
     .word  0x8c06  ; sub  r12, r6
     .word  0x7d07  ; subc  r13, r7
     .word  0x5034, 0x0050  ; add  #0x50, r4
     .word  0x950a  ; cmp  r5, r10
-    .word  0x23f3  ; jne  0x4168
-    .word  0x411c, 0x0008  ; mov  0x8(r1), r12
-    .word  0x468c, 0xfffc  ; mov  r6, 0xfffc(r12)
-    .word  0x478c, 0xfffe  ; mov  r7, 0xfffe(r12)
+    .word  0x23f3  ; jne  0x4174
+    .word  0x411d, 0x0008  ; mov  0x8(r1), r13
+    .word  0x468d, 0xfffc  ; mov  r6, 0xfffc(r13)
+    .word  0x478d, 0xfffe  ; mov  r7, 0xfffe(r13)
     .word  0x5391, 0x0000  ; add  #1, 0x0(r1)
     .word  0x52a1, 0x0004  ; add  #4, 0x4(r1)
     .word  0x91a1, 0x0002  ; cmp  @r1, 0x2(r1)
-    .word  0x37dc  ; jge  0x4154
+    .word  0x37dc  ; jge  0x4160
     .word  0x5391, 0x000c  ; add  #1, 0xc(r1)
     .word  0x50b1, 0x0050, 0x000e  ; add  #0x50, 0xe(r1)
     .word  0x503a, 0x0054  ; add  #0x54, r10
     .word  0x4a81, 0x000a  ; mov  r10, 0xa(r1)
     .word  0x50b1, 0xfffc, 0x0010  ; add  #0xfffc, 0x10(r1)
     .word  0x9191, 0x0014, 0x0002  ; cmp  0x14(r1), 0x2(r1)
-    .word  0x237b  ; jne  0x40b2
+    .word  0x237b  ; jne  0x40be
     .word  0x411c, 0x001a  ; mov  0x1a(r1), r12
     .word  0x52a1, 0x001a  ; add  #4, 0x1a(r1)
     .word  0x4cb1, 0x0004  ; mov  @r12+, 0x4(r1)
@@ -193,18 +176,18 @@ ludcmp:
     .word  0x4115, 0x001c  ; mov  0x1c(r1), r5
     .word  0x411e, 0x0004  ; mov  0x4(r1), r14
     .word  0x411f, 0x0006  ; mov  0x6(r1), r15
-    .word  0x3c02  ; jmp  0x4212
+    .word  0x3c02  ; jmp  0x421e
 .L42:
     .word  0x4a3e  ; mov  @r10+, r14
     .word  0x4a3f  ; mov  @r10+, r15
 .L14:
     .word  0x453c  ; mov  @r5+, r12
     .word  0x453d  ; mov  @r5+, r13
-    .word  0x12b0, 0x4578  ; call  #0x4578
+    .word  0x12b0, 0x455e  ; call  #0x455e
     .word  0x8c06  ; sub  r12, r6
     .word  0x7d07  ; subc  r13, r7
     .word  0x9504  ; cmp  r5, r4
-    .word  0x23f6  ; jne  0x420e
+    .word  0x23f6  ; jne  0x421a
     .word  0x412c  ; mov  @r1, r12
     .word  0x468c, 0x0000  ; mov  r6, 0x0(r12)
     .word  0x478c, 0x0002  ; mov  r7, 0x2(r12)
@@ -213,7 +196,7 @@ ludcmp:
     .word  0x50b1, 0x0050, 0x001c  ; add  #0x50, 0x1c(r1)
     .word  0x5034, 0x0054  ; add  #0x54, r4
     .word  0x9191, 0x001a, 0x0008  ; cmp  0x1a(r1), 0x8(r1)
-    .word  0x23d5  ; jne  0x41ee
+    .word  0x23d5  ; jne  0x41fa
     .word  0x403c, 0x01b8  ; mov  #0x1b8, r12
     .word  0x510c  ; add  r1, r12
     .word  0x511c, 0x001e  ; add  0x1e(r1), r12
@@ -223,16 +206,17 @@ ludcmp:
     .word  0x4d1f, 0x0002  ; mov  0x2(r13), r15
     .word  0x4c1d, 0xfe72  ; mov  0xfe72(r12), r13
     .word  0x4c1c, 0xfe70  ; mov  0xfe70(r12), r12
-    .word  0x12b0, 0x452c  ; call  #0x452c
+    .word  0x12b0, 0x465a  ; call  #0x465a
     .word  0x411e, 0x0018  ; mov  0x18(r1), r14
     .word  0x4c8e, 0x0000  ; mov  r12, 0x0(r14)
     .word  0x4d8e, 0x0002  ; mov  r13, 0x2(r14)
 .L20:
-    .word  0x403c, 0x01b8  ; mov  #0x1b8, r12
-    .word  0x510c  ; add  r1, r12
-    .word  0x511c, 0x0020  ; add  0x20(r1), r12
-    .word  0x503c, 0xfe6c  ; add  #0xfe6c, r12
-    .word  0x4c81, 0x0000  ; mov  r12, 0x0(r1)
+    .word  0x411c, 0x0020  ; mov  0x20(r1), r12
+    .word  0x503c, 0xfffc  ; add  #0xfffc, r12
+    .word  0x407d, 0x0028  ; mov.b  #0x28, r13
+    .word  0x510d  ; add  r1, r13
+    .word  0x5c0d  ; add  r12, r13
+    .word  0x4d81, 0x0000  ; mov  r13, 0x0(r1)
     .word  0x411c, 0x0022  ; mov  0x22(r1), r12
     .word  0x5c0c  ; add  r12, r12
     .word  0x5c0c  ; add  r12, r12
@@ -250,7 +234,7 @@ ludcmp:
     .word  0x4e17, 0x0002  ; mov  0x2(r14), r7
     .word  0x4114, 0x0016  ; mov  0x16(r1), r4
     .word  0x9481, 0x0002  ; cmp  r4, 0x2(r1)
-    .word  0x3810  ; jl  0x42d8
+    .word  0x3810  ; jl  0x42e6
     .word  0x4115, 0x0018  ; mov  0x18(r1), r5
     .word  0x411a, 0x0012  ; mov  0x12(r1), r10
 .L18:
@@ -258,19 +242,19 @@ ludcmp:
     .word  0x453f  ; mov  @r5+, r15
     .word  0x4a3c  ; mov  @r10+, r12
     .word  0x4a3d  ; mov  @r10+, r13
-    .word  0x12b0, 0x4578  ; call  #0x4578
+    .word  0x12b0, 0x455e  ; call  #0x455e
     .word  0x8c06  ; sub  r12, r6
     .word  0x7d07  ; subc  r13, r7
     .word  0x5314  ; add  #1, r4
     .word  0x9481, 0x0002  ; cmp  r4, 0x2(r1)
-    .word  0x37f4  ; jge  0x42c0
+    .word  0x37f4  ; jge  0x42ce
 .L17:
     .word  0x411c, 0x0012  ; mov  0x12(r1), r12
     .word  0x4c1e, 0xfffc  ; mov  0xfffc(r12), r14
     .word  0x4c1f, 0xfffe  ; mov  0xfffe(r12), r15
     .word  0x460c  ; mov  r6, r12
     .word  0x470d  ; mov  r7, r13
-    .word  0x12b0, 0x452c  ; call  #0x452c
+    .word  0x12b0, 0x465a  ; call  #0x465a
     .word  0x411e, 0x0018  ; mov  0x18(r1), r14
     .word  0x4c8e, 0xfffc  ; mov  r12, 0xfffc(r14)
     .word  0x4d8e, 0xfffe  ; mov  r13, 0xfffe(r14)
@@ -283,13 +267,13 @@ ludcmp:
     .word  0x411c, 0x0016  ; mov  0x16(r1), r12
     .word  0x503c, 0xfffe  ; add  #0xfffe, r12
     .word  0x930c  ; cmp  #0, r12
-    .word  0x3825  ; jl  0x4368
+    .word  0x3825  ; jl  0x4376
     .word  0x4d81, 0x0016  ; mov  r13, 0x16(r1)
-    .word  0x3fc1  ; jmp  0x42a6
+    .word  0x3fc1  ; jmp  0x42b4
 .L2:
-    .word  0x411e, 0x001a  ; mov  0x1a(r1), r14
-    .word  0x4ea1, 0x0028  ; mov  @r14, 0x28(r1)
-    .word  0x4e91, 0x0002, 0x002a  ; mov  0x2(r14), 0x2a(r1)
+    .word  0x411d, 0x001a  ; mov  0x1a(r1), r13
+    .word  0x4da1, 0x0028  ; mov  @r13, 0x28(r1)
+    .word  0x4d91, 0x0002, 0x002a  ; mov  0x2(r13), 0x2a(r1)
     .word  0x411c, 0x0026  ; mov  0x26(r1), r12
     .word  0x511c, 0x0020  ; add  0x20(r1), r12
     .word  0x4c2e  ; mov  @r12, r14
@@ -299,12 +283,12 @@ ludcmp:
     .word  0x511c, 0x0020  ; add  0x20(r1), r12
     .word  0x4c1d, 0xfe72  ; mov  0xfe72(r12), r13
     .word  0x4c1c, 0xfe70  ; mov  0xfe70(r12), r12
-    .word  0x12b0, 0x452c  ; call  #0x452c
+    .word  0x12b0, 0x465a  ; call  #0x465a
     .word  0x411e, 0x0018  ; mov  0x18(r1), r14
     .word  0x4c8e, 0x0000  ; mov  r12, 0x0(r14)
     .word  0x4d8e, 0x0002  ; mov  r13, 0x2(r14)
     .word  0x9381, 0x0022  ; cmp  #0, 0x22(r1)
-    .word  0x3786  ; jge  0x4274
+    .word  0x3785  ; jge  0x4280
 .L37:
     .word  0x434c  ; mov.b  #0, r12
     .word  0x434d  ; mov.b  #0, r13
@@ -320,7 +304,7 @@ ludcmp:
     .word  0x50b1, 0x0050, 0x000e  ; add  #0x50, 0xe(r1)
     .word  0x50b1, 0x0054, 0x000a  ; add  #0x54, 0xa(r1)
     .word  0x50b1, 0xfffc, 0x0010  ; add  #0xfffc, 0x10(r1)
-    .word  0x3e8f  ; jmp  0x40b2
+    .word  0x3e8e  ; jmp  0x40be
     .globl benchmark_main
 benchmark_main:
     .word  0x120a  ; push  r10
@@ -329,6 +313,16 @@ benchmark_main:
     .word  0x1205  ; push  r5
     .word  0x1204  ; push  r4
     .word  0x8031, 0x06ee  ; sub  #0x6ee, r1
+    .word  0x407e, 0x0050  ; mov.b  #0x50, r14
+    .word  0x434d  ; mov.b  #0, r13
+    .word  0x410c  ; mov  r1, r12
+    .word  0x503c, 0x000e  ; add  #0xe, r12
+    .word  0x12b0, 0x4742  ; call  #0x4742
+    .word  0x407e, 0x0050  ; mov.b  #0x50, r14
+    .word  0x434d  ; mov.b  #0, r13
+    .word  0x410c  ; mov  r1, r12
+    .word  0x503c, 0x005e  ; add  #0x5e, r12
+    .word  0x12b0, 0x4742  ; call  #0x4742
     .word  0x4106  ; mov  r1, r6
     .word  0x5036, 0x000e  ; add  #0xe, r6
     .word  0x410c  ; mov  r1, r12
@@ -350,7 +344,7 @@ benchmark_main:
     .word  0x434e  ; mov.b  #0, r14
     .word  0x4344  ; mov.b  #0, r4
     .word  0x4345  ; mov.b  #0, r5
-    .word  0x3c0d  ; jmp  0x4402
+    .word  0x3c0d  ; jmp  0x4430
 .L53:
     .word  0x4c8f, 0x0000  ; mov  r12, 0x0(r15)
     .word  0x4d8f, 0x0002  ; mov  r13, 0x2(r15)
@@ -361,12 +355,12 @@ benchmark_main:
     .word  0x630d  ; addc  #0, r13
     .word  0x522f  ; add  #4, r15
     .word  0x903e, 0x0006  ; cmp  #0x6, r14
-    .word  0x2413  ; jeq  0x4428
+    .word  0x2413  ; jeq  0x4456
 .L47:
     .word  0x4c0a  ; mov  r12, r10
     .word  0x4d0b  ; mov  r13, r11
     .word  0x970e  ; cmp  r7, r14
-    .word  0x23ef  ; jne  0x43e8
+    .word  0x23ef  ; jne  0x4416
     .word  0x5c0a  ; add  r12, r10
     .word  0x6d0b  ; addc  r13, r11
     .word  0x4a8f, 0x0000  ; mov  r10, 0x0(r15)
@@ -378,7 +372,7 @@ benchmark_main:
     .word  0x630d  ; addc  #0, r13
     .word  0x522f  ; add  #4, r15
     .word  0x903e, 0x0006  ; cmp  #0x6, r14
-    .word  0x23ed  ; jne  0x4402
+    .word  0x23ed  ; jne  0x4430
 .L52:
     .word  0x4486, 0x0000  ; mov  r4, 0x0(r6)
     .word  0x4586, 0x0002  ; mov  r5, 0x2(r6)
@@ -387,7 +381,7 @@ benchmark_main:
     .word  0x6381, 0x000c  ; addc  #0, 0xc(r1)
     .word  0x50b1, 0x0050, 0x0006  ; add  #0x50, 0x6(r1)
     .word  0x9191, 0x0004, 0x0006  ; cmp  0x4(r1), 0x6(r1)
-    .word  0x23c2  ; jne  0x43cc
+    .word  0x23c2  ; jne  0x43fa
     .word  0x407c, 0x005e  ; mov.b  #0x5e, r12
     .word  0x510c  ; add  r1, r12
     .word  0x4c81, 0x0000  ; mov  r12, 0x0(r1)
@@ -397,16 +391,16 @@ benchmark_main:
     .word  0x503e, 0x00ae  ; add  #0xae, r14
     .word  0x407d, 0x0005  ; mov.b  #0x5, r13
     .word  0x407c, 0x0014  ; mov.b  #0x14, r12
-    .word  0x12b0, 0x4034  ; call  #0x4034
-    .word  0x12b0, 0x449a  ; call  #0x449a
+    .word  0x12b0, 0x4024  ; call  #0x4024
+    .word  0x12b0, 0x44c8  ; call  #0x44c8
     .word  0x410a  ; mov  r1, r10
     .word  0x503a, 0x005e  ; add  #0x5e, r10
 .L49:
     .word  0x4a3c  ; mov  @r10+, r12
     .word  0x4a3d  ; mov  @r10+, r13
-    .word  0x12b0, 0x449a  ; call  #0x449a
+    .word  0x12b0, 0x44c8  ; call  #0x44c8
     .word  0x9a81, 0x0002  ; cmp  r10, 0x2(r1)
-    .word  0x23f9  ; jne  0x4474
+    .word  0x23f9  ; jne  0x44a2
     .word  0x5031, 0x06ee  ; add  #0x6ee, r1
     .word  0x4134  ; mov  @r1+, r4
     .word  0x4135  ; mov  @r1+, r5
@@ -416,7 +410,7 @@ benchmark_main:
     .word  0x4130  ; ret
     .globl main
 main:
-    .word  0x12b0, 0x4394  ; call  #0x4394
+    .word  0x12b0, 0x43a2  ; call  #0x43a2
     .word  0x434c  ; mov.b  #0, r12
     .word  0x4130  ; ret
     .globl putchar_uart
@@ -424,204 +418,356 @@ putchar_uart:
     .word  0x4c82, 0x0006  ; mov  r12, &0x0006
     .word  0x4d82, 0x0008  ; mov  r13, &0x0008
     .word  0x4130  ; ret
-    .globl udivmodsi4
-udivmodsi4:
+__udivsi3.part.0:
     .word  0x120a  ; push  r10
-.LCFI0:
-    .word  0x1209  ; push  r9
-.LCFI1:
-    .word  0x1208  ; push  r8
-.LCFI2:
     .word  0x1207  ; push  r7
-.LCFI3:
     .word  0x1206  ; push  r6
-.LCFI4:
-    .word  0x4c0a  ; mov  r12, r10
-    .word  0x4d0b  ; mov  r13, r11
-.LVL1:
-    .word  0x407c, 0x0021  ; mov.b  #0x21, r12
-.LVL2:
-    .word  0x4358  ; mov.b  #1, r8
-    .word  0x4349  ; mov.b  #0, r9
-.LVL3:
-    .word  0x9b0f  ; cmp  r11, r15
-    .word  0x2804  ; jnc  0x44c6
+    .word  0x1205  ; push  r5
+    .word  0x4c06  ; mov  r12, r6
+    .word  0x4d07  ; mov  r13, r7
+    .word  0x4e0c  ; mov  r14, r12
+    .word  0x4f0d  ; mov  r15, r13
+    .word  0x434a  ; mov.b  #0, r10
+    .word  0x9f0a  ; cmp  r15, r10
+    .word  0x3435  ; jge  0x4552
+    .word  0x4c0e  ; mov  r12, r14
+    .word  0x4d0f  ; mov  r13, r15
+    .word  0x4345  ; mov.b  #0, r5
+    .word  0x4e0a  ; mov  r14, r10
+    .word  0x4f0b  ; mov  r15, r11
+    .word  0x5e0a  ; add  r14, r10
+    .word  0x6f0b  ; addc  r15, r11
+    .word  0x4a0e  ; mov  r10, r14
+    .word  0x4b0f  ; mov  r11, r15
+    .word  0x5315  ; add  #1, r5
+    .word  0x434b  ; mov.b  #0, r11
     .word  0x9f0b  ; cmp  r15, r11
-    .word  0x2007  ; jne  0x44d0
-    .word  0x9a0e  ; cmp  r10, r14
-    .word  0x2c05  ; jc  0x44d0
-    .word  0x533c  ; add  #-1, r12
-.Loc.38.1:
-    .word  0x930c  ; cmp  #0, r12
-    .word  0x242d  ; jeq  0x4526
+    .word  0x3bf6  ; jl  0x44ee
     .word  0x930f  ; cmp  #0, r15
-    .word  0x340d  ; jge  0x44ea
-.L13:
-    .word  0x434c  ; mov.b  #0, r12
-    .word  0x434d  ; mov.b  #0, r13
-.LVL4:
-    .word  0x4807  ; mov  r8, r7
-    .word  0xd907  ; bis  r9, r7
-    .word  0x9307  ; cmp  #0, r7
-    .word  0x2014  ; jne  0x4504
-.LVL5:
-    .word  0x9381, 0x000c  ; cmp  #0, 0xc(r1)
-    .word  0x2402  ; jeq  0x44e6
+    .word  0x2002  ; jne  0x450a
+    .word  0x930e  ; cmp  #0, r14
+    .word  0x23f2  ; jne  0x44ee
+    .word  0x450e  ; mov  r5, r14
+    .word  0x430f  ; mov  #0, r15
+    .word  0x12b0, 0x475a  ; call  #0x475a
+    .word  0x434a  ; mov.b  #0, r10
+    .word  0x434b  ; mov.b  #0, r11
+    .word  0x4a0e  ; mov  r10, r14
+    .word  0x4b0f  ; mov  r11, r15
+    .word  0x5a0e  ; add  r10, r14
+    .word  0x6b0f  ; addc  r11, r15
+    .word  0x4e0a  ; mov  r14, r10
+    .word  0x4f0b  ; mov  r15, r11
+    .word  0x9d07  ; cmp  r13, r7
+    .word  0x2809  ; jnc  0x4538
+    .word  0x970d  ; cmp  r7, r13
+    .word  0x2002  ; jne  0x452e
+    .word  0x9c06  ; cmp  r12, r6
+    .word  0x2805  ; jnc  0x4538
+.L12:
+    .word  0x8c06  ; sub  r12, r6
+    .word  0x7d07  ; subc  r13, r7
+    .word  0x4a0f  ; mov  r10, r15
+    .word  0xd31f  ; bis  #1, r15
+    .word  0x4f0a  ; mov  r15, r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100d  ; rrc  r13
+    .word  0x100c  ; rrc  r12
+    .word  0x5335  ; add  #-1, r5
+    .word  0x9335  ; cmp  #-1, r5
+    .word  0x23e9  ; jne  0x4516
     .word  0x4a0c  ; mov  r10, r12
     .word  0x4b0d  ; mov  r11, r13
-.L1:
-    .word  0x4030, 0x4028  ; br
-.LVL6:
-    .word  0x4e06  ; mov  r14, r6
-    .word  0x4f07  ; mov  r15, r7
-    .word  0x5e06  ; add  r14, r6
-    .word  0x6f07  ; addc  r15, r7
-    .word  0x460e  ; mov  r6, r14
-.LVL7:
-    .word  0x470f  ; mov  r7, r15
-.LVL8:
-    .word  0x4806  ; mov  r8, r6
-    .word  0x4907  ; mov  r9, r7
-    .word  0x5806  ; add  r8, r6
-    .word  0x6907  ; addc  r9, r7
-    .word  0x4608  ; mov  r6, r8
-.LVL9:
-    .word  0x4709  ; mov  r7, r9
-.LVL10:
-    .word  0x3fdb  ; jmp  0x44ba
-.LVL11:
-    .word  0x9f0b  ; cmp  r15, r11
-    .word  0x2808  ; jnc  0x4518
-    .word  0x9b0f  ; cmp  r11, r15
-    .word  0x2002  ; jne  0x4510
-    .word  0x9e0a  ; cmp  r14, r10
-    .word  0x2804  ; jnc  0x4518
+    .word  0x4135  ; mov  @r1+, r5
+    .word  0x4136  ; mov  @r1+, r6
+    .word  0x4137  ; mov  @r1+, r7
+    .word  0x413a  ; mov  @r1+, r10
+    .word  0x4130  ; ret
 .L16:
-    .word  0x8e0a  ; sub  r14, r10
-    .word  0x7f0b  ; subc  r15, r11
-.Loc.48.1:
-    .word  0xd80c  ; bis  r8, r12
-.LVL13:
-    .word  0xd90d  ; bis  r9, r13
-.LVL14:
-    .word  0xc312  ; bic  #1, r2
-    .word  0x1009  ; rrc  r9
-    .word  0x1008  ; rrc  r8
-.Loc.51.1:
-    .word  0xc312  ; bic  #1, r2
-    .word  0x100f  ; rrc  r15
-    .word  0x100e  ; rrc  r14
-    .word  0x3fd7  ; jmp  0x44d4
-.LVL17:
-    .word  0x434c  ; mov.b  #0, r12
-    .word  0x434d  ; mov.b  #0, r13
-    .word  0x3fd8  ; jmp  0x44dc
-    .globl __mspabi_divli
-__mspabi_divli:
-    .word  0x120a  ; push  r10
-.LCFI6:
-    .word  0x1209  ; push  r9
-.LCFI7:
-    .word  0x1208  ; push  r8
-.LCFI8:
-    .word  0x8321  ; sub  #2, r1
-.LVL19:
-    .word  0x434a  ; mov.b  #0, r10
-.Loc.64.1:
-    .word  0x930d  ; cmp  #0, r13
-    .word  0x3407  ; jge  0x4548
-.Loc.66.1:
-    .word  0x4348  ; mov.b  #0, r8
-    .word  0x4349  ; mov.b  #0, r9
-    .word  0x8c08  ; sub  r12, r8
-    .word  0x7d09  ; subc  r13, r9
-    .word  0x480c  ; mov  r8, r12
-.LVL20:
-    .word  0x490d  ; mov  r9, r13
-.LVL21:
-    .word  0x435a  ; mov.b  #1, r10
-.LVL22:
     .word  0x930f  ; cmp  #0, r15
-    .word  0x3407  ; jge  0x455a
-.Loc.72.1:
-    .word  0x4348  ; mov.b  #0, r8
-    .word  0x4349  ; mov.b  #0, r9
-    .word  0x8e08  ; sub  r14, r8
-    .word  0x7f09  ; subc  r15, r9
-    .word  0x480e  ; mov  r8, r14
-.LVL23:
-    .word  0x490f  ; mov  r9, r15
-.LVL24:
-    .word  0xe31a  ; xor  #1, r10
-.LVL25:
-    .word  0x4381, 0x0000  ; mov  #0, 0x0(r1)
-    .word  0x12b0, 0x44a4  ; call  #0x44a4
-.LVL26:
-    .word  0x930a  ; cmp  #0, r10
-    .word  0x2406  ; jeq  0x4572
-.LVL27:
-    .word  0x4349  ; mov.b  #0, r9
-    .word  0x434a  ; mov.b  #0, r10
-    .word  0x8c09  ; sub  r12, r9
-    .word  0x7d0a  ; subc  r13, r10
-    .word  0x490c  ; mov  r9, r12
-.LVL28:
-    .word  0x4a0d  ; mov  r10, r13
-.LVL29:
-    .word  0x5321  ; add  #2, r1
-.LCFI10:
-    .word  0x4030, 0x402c  ; br
+    .word  0x2002  ; jne  0x455a
+    .word  0x930e  ; cmp  #0, r14
+    .word  0x23c7  ; jne  0x44e8
+    .word  0x4345  ; mov.b  #0, r5
+    .word  0x3fda  ; jmp  0x4512
     .globl __mspabi_mpyl
 __mspabi_mpyl:
     .word  0x120a  ; push  r10
-    .word  0x1209  ; push  r9
-.LCFI11:
-    .word  0x1208  ; push  r8
-.LCFI12:
     .word  0x1207  ; push  r7
-.LCFI13:
     .word  0x1206  ; push  r6
-.LCFI14:
-    .word  0x4c0a  ; mov  r12, r10
-    .word  0x4d0b  ; mov  r13, r11
-    .word  0x4078, 0x0021  ; mov.b  #0x21, r8
-.Loc.30.2:
+    .word  0x1205  ; push  r5
+    .word  0x4c07  ; mov  r12, r7
+    .word  0x4d05  ; mov  r13, r5
+    .word  0x4c0b  ; mov  r12, r11
+    .word  0x4d0a  ; mov  r13, r10
+    .word  0x4f06  ; mov  r15, r6
+    .word  0x930c  ; cmp  #0, r12
+    .word  0x246e  ; jeq  0x4650
+    .word  0x4e0d  ; mov  r14, r13
+    .word  0x4c0f  ; mov  r12, r15
     .word  0x434c  ; mov.b  #0, r12
-    .word  0x434d  ; mov.b  #0, r13
-    .word  0x4e09  ; mov  r14, r9
-    .word  0xdf09  ; bis  r15, r9
-    .word  0x9309  ; cmp  #0, r9
-    .word  0x2405  ; jeq  0x45a0
-    .word  0x4849  ; mov.b  r8, r9
-    .word  0x5379  ; add.b  #-1, r9
-    .word  0x4948  ; mov.b  r9, r8
-.LVL30:
-    .word  0x9349  ; cmp.b  #0, r9
-    .word  0x2002  ; jne  0x45a4
-.L5:
-    .word  0x4030, 0x4028  ; br
-.LCFI15:
-    .word  0x4e09  ; mov  r14, r9
-    .word  0xf359  ; and.b  #1, r9
-.Loc.36.2:
-    .word  0x9309  ; cmp  #0, r9
-    .word  0x2402  ; jeq  0x45b0
-.Loc.37.2:
-    .word  0x5a0c  ; add  r10, r12
-.LVL31:
-    .word  0x6b0d  ; addc  r11, r13
-.LVL32:
-    .word  0x4a06  ; mov  r10, r6
-    .word  0x4b07  ; mov  r11, r7
-    .word  0x5a06  ; add  r10, r6
-    .word  0x6b07  ; addc  r11, r7
-    .word  0x460a  ; mov  r6, r10
-.LVL33:
-    .word  0x470b  ; mov  r7, r11
-.LVL34:
+    .word  0xb31f  ; bit  #1, r15
+    .word  0x2401  ; jeq  0x4580
+    .word  0x5d0c  ; add  r13, r12
     .word  0xc312  ; bic  #1, r2
     .word  0x100f  ; rrc  r15
-    .word  0x100e  ; rrc  r14
-.LVL35:
-    .word  0x3fe5  ; jmp  0x458e
+    .word  0x5d0d  ; add  r13, r13
+    .word  0x930f  ; cmp  #0, r15
+    .word  0x23f8  ; jne  0x457a
+    .word  0x430d  ; mov  #0, r13
+    .word  0x9305  ; cmp  #0, r5
+    .word  0x242f  ; jeq  0x45ee
+    .word  0x434f  ; mov.b  #0, r15
+.L45:
+    .word  0xb31a  ; bit  #1, r10
+    .word  0x2401  ; jeq  0x4598
+    .word  0x5e0f  ; add  r14, r15
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x930a  ; cmp  #0, r10
+    .word  0x23f8  ; jne  0x4592
+    .word  0x4f0e  ; mov  r15, r14
+    .word  0x430f  ; mov  #0, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0c  ; add  r14, r12
+    .word  0x6f0d  ; addc  r15, r13
+    .word  0x9307  ; cmp  #0, r7
+    .word  0x242c  ; jeq  0x4646
+.L50:
+    .word  0x434e  ; mov.b  #0, r14
+.L48:
+    .word  0xb31b  ; bit  #1, r11
+    .word  0x2401  ; jeq  0x45f6
+    .word  0x560e  ; add  r6, r14
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100b  ; rrc  r11
+    .word  0x5606  ; add  r6, r6
+    .word  0x930b  ; cmp  #0, r11
+    .word  0x23f8  ; jne  0x45f0
+    .word  0x430f  ; mov  #0, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0e  ; add  r14, r14
+    .word  0x6f0f  ; addc  r15, r15
+    .word  0x5e0c  ; add  r14, r12
+    .word  0x6f0d  ; addc  r15, r13
+.L39:
+    .word  0x4135  ; mov  @r1+, r5
+    .word  0x4136  ; mov  @r1+, r6
+    .word  0x4137  ; mov  @r1+, r7
+    .word  0x413a  ; mov  @r1+, r10
+    .word  0x4130  ; ret
+    .word  0x434c  ; mov.b  #0, r12
+    .word  0x434d  ; mov.b  #0, r13
+    .word  0x9305  ; cmp  #0, r5
+    .word  0x239c  ; jne  0x4590
+    .word  0x3ff6  ; jmp  0x4646
+    .globl __mspabi_divli
+__mspabi_divli:
+    .word  0x120a  ; push  r10
+    .word  0x1207  ; push  r7
+    .word  0x1205  ; push  r5
+    .word  0x1204  ; push  r4
+    .word  0x4d07  ; mov  r13, r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0xc312  ; bic  #1, r2
+    .word  0x1007  ; rrc  r7
+    .word  0x4f0a  ; mov  r15, r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0xc312  ; bic  #1, r2
+    .word  0x100a  ; rrc  r10
+    .word  0x9a47  ; cmp.b  r10, r7
+    .word  0x242e  ; jeq  0x473e
+    .word  0x4337  ; mov  #-1, r7
+.L85:
+    .word  0x4c0a  ; mov  r12, r10
+    .word  0x4d0b  ; mov  r13, r11
+    .word  0x930d  ; cmp  #0, r13
+    .word  0x3406  ; jge  0x46f8
+    .word  0x434c  ; mov.b  #0, r12
+    .word  0x434d  ; mov.b  #0, r13
+    .word  0x8a0c  ; sub  r10, r12
+    .word  0x7b0d  ; subc  r11, r13
+    .word  0x4c0a  ; mov  r12, r10
+    .word  0x4d0b  ; mov  r13, r11
+.L86:
+    .word  0x4e04  ; mov  r14, r4
+    .word  0x4f05  ; mov  r15, r5
+    .word  0x930f  ; cmp  #0, r15
+    .word  0x3812  ; jl  0x4724
+    .word  0xdf0e  ; bis  r15, r14
+    .word  0x434c  ; mov.b  #0, r12
+    .word  0x434d  ; mov.b  #0, r13
+    .word  0x930e  ; cmp  #0, r14
+    .word  0x2013  ; jne  0x4730
+.L91:
+    .word  0x9337  ; cmp  #-1, r7
+    .word  0x2006  ; jne  0x471a
+    .word  0x434e  ; mov.b  #0, r14
+    .word  0x434f  ; mov.b  #0, r15
+    .word  0x8c0e  ; sub  r12, r14
+    .word  0x7d0f  ; subc  r13, r15
+    .word  0x4e0c  ; mov  r14, r12
+    .word  0x4f0d  ; mov  r15, r13
+.L84:
+    .word  0x4134  ; mov  @r1+, r4
+    .word  0x4135  ; mov  @r1+, r5
+    .word  0x4137  ; mov  @r1+, r7
+    .word  0x413a  ; mov  @r1+, r10
+    .word  0x4130  ; ret
+.L97:
+    .word  0x434e  ; mov.b  #0, r14
+    .word  0x434f  ; mov.b  #0, r15
+    .word  0x840e  ; sub  r4, r14
+    .word  0x750f  ; subc  r5, r15
+    .word  0x4e04  ; mov  r14, r4
+    .word  0x4f05  ; mov  r15, r5
+.L90:
+    .word  0x440e  ; mov  r4, r14
+    .word  0x450f  ; mov  r5, r15
+    .word  0x4a0c  ; mov  r10, r12
+    .word  0x4b0d  ; mov  r11, r13
+    .word  0x12b0, 0x44d2  ; call  #0x44d2
+    .word  0x3fe6  ; jmp  0x470a
+.L94:
+    .word  0x4357  ; mov.b  #1, r7
+    .word  0x3fd1  ; jmp  0x46e4
+    .globl memset
+memset:
+    .word  0x5c0e  ; add  r12, r14
+.LVL2:
+    .word  0x4c0f  ; mov  r12, r15
+.LVL3:
+    .word  0x9e0f  ; cmp  r14, r15
+    .word  0x2001  ; jne  0x474c
+.Loc.104.1:
+    .word  0x4130  ; ret
+.L3:
+    .word  0x531f  ; add  #1, r15
+.LVL4:
+    .word  0x4dcf, 0xffff  ; mov.b  r13, 0xffff(r15)
+    .word  0x3ff9  ; jmp  0x4746
+    .word  0x533e  ; add  #-1, r14
+L0:
+    .word  0x5c0c  ; add  r12, r12
+    .word  0x6d0d  ; addc  r13, r13
+    .globl __mspabi_slll
+__mspabi_slll:
+    .word  0x930e  ; cmp  #0, r14
+    .word  0x23fb  ; jne  0x4754
+    .word  0x4130  ; ret
 

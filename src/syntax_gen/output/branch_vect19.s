@@ -3,9 +3,9 @@
 
 _start:
 	mov	#10752,	r1 ;#Set SP
-	BIS #1,SR
-	jnc _start;#44c6
-mov #L1, r9 ;#0x44c6
+	cmp r0, r3
+	jge _start;#4552
+mov #L1, r9 ;#0x4552
 br r9
 _exit:
 	jmp _exit
@@ -599,9 +599,79 @@ _exit:
 	nop
 	nop
 	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 L1:
-	BIC #1,SR
-	jnc L2;#44c6
+	cmp r3, r0
+	jge L2;#4552
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 	nop
 	nop
 	nop

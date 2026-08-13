@@ -4,11 +4,17 @@
 _start:
 	mov	#10752,	r1 ;#Set SP
 	cmp r0, r3
-	jge _start;#4154
-mov #L1, r9 ;#0x4154
+	jge _start;#4160
+mov #L1, r9 ;#0x4160
 br r9
 _exit:
 	jmp _exit
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 	nop
 	nop
 	nop
@@ -201,7 +207,7 @@ L2:
 	nop
 L1:
 	cmp r3, r0
-	jge L2;#4154
+	jge L2;#4160
 
 	nop
 	nop
