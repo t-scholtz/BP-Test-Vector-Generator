@@ -1,0 +1,5 @@
+test,syntax_time,symbolic_time,total_time,status,note
+ALU,7.937,197.576,205.512,syn-only,path_generation: exit code 1
+Div,3.529,220.341,223.87,syn-only,path_generation: exit code 1
+Mult,1.923,144.667,146.59,syn-only,path_generation: exit code 1
+tHold,6.333,5.236,11.569,passed,

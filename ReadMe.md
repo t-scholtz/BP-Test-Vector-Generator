@@ -1,46 +1,30 @@
-# Bespoke Processor Test Vector Generator
+# BSG_Project: test-vector generation
 
-This project generates test vectors for Bespoke Processor (BP) generation. These vectors are used to cover all relevant behaviour for a target application.
+Takes a target ELF and produces the test programs that BespokeGenerator simulates.
 
-## Structure
+| Path | Purpose |
+|---|---|
+| `InputData/<isa>/<target>/` | Target ELFs, created by `recast.py build` |
+| `gen_data/gen_data.py` | Runs the whole pipeline over the targets |
+| `src/elf_disasembler/` | Extracts instructions and code statistics |
+| `src/syntax_gen/` | Syntactic approach: one test program per instruction category |
+| `src/semantic_gen/` | Semantic approach: angr path enumeration, ISA simulation, path-constrained variants |
+| `src/arch_defs/` | ISA-specific code generation, including the trampoline |
+| `src/assembler/` | Assembles generated programs into hex for the testbench |
 
-- `testsuite/` — C source code of the test applications. We use Quark/Rivet to compile these. Any compiler can be used instead, but Quark handles picolibc building/linking and lets you customise the I/O function definitions, which is ideal for embedded environments.
-- `InputData/` — Pre-compiled target applications (per architecture), used as input to the pipeline.
-- `gen_data/` — Driver script (`gen_data.py`) that runs the full processing pipeline over the test applications and writes generated test vectors to `gen_data/output/`.
-- `src/` — Pipeline source code (syntax generation, semantic generation, disassembler, assembler, architecture definitions).
-
-We also use Quark/Rivet as our ISA simulator, which returns run-time data for the paths taken. Any ISA simulator can be swapped in, but you may need to reformat its output so this project can correctly process it.
-
-## Setup
-
-Requires Python 3. Set up a virtual environment and install the dependencies:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Activate the venv (`source .venv/bin/activate`) in every new shell before running the pipeline.
-
-## How to run
-
-`gen_data.py` handles processing multiple input files into test vectors:
+Normally this is driven from the repository root with `recast.py vectors`. To
+run it directly:
 
 ```bash
-python3 gen_data.py <ARCH> <TEST_DIR/VER> <ISA_SIM>
+python3 gen_data/gen_data.py riscv riscvim --mode both --jobs 4 --targets Mult Div
 ```
 
-Example:
+Each target runs in a private copy of `src/`, so targets are safe to run in
+parallel. Output goes to `gen_data/output/<isa>/<target>/`:
 
-```bash
-python3 gen_data.py riscvi riscvi rv32db
-```
+- `source/` the original program
+- `syn/` syntactic test vectors
+- `path/` semantic test vectors, when path enumeration finished
 
-- `ARCH` — target architecture (e.g. `riscvi`, `riscvim`, `msp430`).
-- `TEST_DIR/VER` — name of the subdirectory under `InputData/` to process (e.g. `riscvi`, `riscvim`, `msp430`).
-- `ISA_SIM` — ISA simulator to use (e.g. `rv32db`, `msp430db`). Optional — defaults to `rv32db` if omitted.
-
-This requires that pre-compiled target applications already exist under `InputData/<TEST_DIR/VER>/`, one subdirectory per test.
-
-Output is written to `gen_data/output/`, and per-test logs/timing reports are written to `logs/`.
+Reports and per-target logs go to `logs/`. A target whose semantic stage fails is
+reported as `syn-only`; this is expected for targets with large path spaces.

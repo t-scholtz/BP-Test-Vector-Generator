@@ -25,9 +25,9 @@ SECTIONS
         __rodata_end = .;
     } > ROM
     
-    .inj : ALIGN(4)
+    /* Fixed address: boot.s loads it into tp (lui tp, 0x30). */
+    .inj 0x30000 :
     {
-        . = ALIGN(4);
         *(.inj)
     } > ROM
     

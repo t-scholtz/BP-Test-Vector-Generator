@@ -1,0 +1,20 @@
+test,syntax_time,symbolic_time,total_time,status,note
+ALU,1.581,1.098,2.679,syn-only,control_flow_mutant: exit code 1
+Div,0.631,1.066,1.697,syn-only,control_flow_mutant: exit code 1
+InSort,1.08,2.0,3.079,syn-only,control_flow_mutant: exit code 1
+Mult,0.629,1.065,1.695,syn-only,control_flow_mutant: exit code 1
+Tea8,1.082,3.502,4.583,syn-only,control_flow_mutant: exit code 1
+binSearch,1.38,76.782,78.162,syn-only,control_flow_mutant: exit code 1
+chacha20,3.568,148.729,152.297,syn-only,control_flow_mutant: exit code 1
+crc32,0.811,400.013,400.825,syn-only,path_generation: timed out after 400s
+edn,2.484,2.62,5.103,syn-only,control_flow_mutant: exit code 1
+intAVG,0.631,1.148,1.779,syn-only,control_flow_mutant: exit code 1
+intFilt,0.931,1.317,2.248,syn-only,control_flow_mutant: exit code 1
+lzfx_comp,3.268,400.492,403.76,syn-only,path_generation: timed out after 400s
+matmult-int,1.785,2.503,4.288,syn-only,control_flow_mutant: exit code 1
+rle,2.57,3.103,5.673,syn-only,control_flow_mutant: exit code 1
+sha256,2.918,400.015,402.933,syn-only,path_generation: timed out after 400s
+stringsearch,2.518,5.379,7.897,syn-only,control_flow_mutant: exit code 1
+tHold,1.685,1.402,3.087,syn-only,control_flow_mutant: exit code 1
+tarfind,2.085,400.066,402.152,syn-only,path_generation: timed out after 400s
+ud,2.72,2.956,5.676,syn-only,control_flow_mutant: exit code 1

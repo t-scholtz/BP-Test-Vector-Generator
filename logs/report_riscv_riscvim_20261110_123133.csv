@@ -1,0 +1,21 @@
+test,syntax_time,symbolic_time,total_time,status,note
+ALU,0.148,3.398,3.547,passed,
+Div,0.149,2.834,2.983,passed,
+InSort,0.148,6.692,6.84,passed,
+Mult,0.151,3.276,3.426,passed,
+Tea8,0.148,6.29,6.438,passed,
+activity_rec,0.183,600.077,600.26,syn-only,path_generation: timed out after 600s
+binSearch,0.242,140.834,141.077,passed,
+chacha20,0.339,243.577,243.915,passed,
+crc32,0.399,600.028,600.427,syn-only,path_generation: timed out after 600s
+edn,0.233,5.326,5.558,passed,
+intAVG,0.233,2.318,2.551,passed,
+intFilt,0.233,2.87,3.102,passed,
+lzfx_comp,0.232,352.24,352.473,syn-only,path_generation: exit code 1
+matmult-int,0.233,4.978,5.21,passed,
+rle,0.285,10.749,11.034,passed,
+sha256,0.235,600.015,600.251,syn-only,path_generation: timed out after 600s
+stringsearch,0.235,9.94,10.175,passed,
+tHold,0.184,4.734,4.918,passed,
+tarfind,0.235,600.047,600.282,syn-only,path_generation: timed out after 600s
+ud,0.285,6.785,7.07,passed,

@@ -317,10 +317,19 @@ _exit:
                 else:
                     if self._needs_mem_patch(inst):
                         effective = self._patch_mem_to_r9(inst)
+                        # The base register is replaced by r9; read the original
+                        # registers first so their register-file read paths stay live.
+                        for reg in inst.regs_read:
+                            if reg not in ('r0', 'pc', 'r2', 'sr', 'r3', 'cg', 'r9'):
+                                f.write(f"\n\tmov\t{reg}, {reg}")
                     else:
                         effective = inst
                     inst_string = self.inst_to_string(effective)
                     f.write(f"\n\t{inst_string}")
+                    if effective is not inst and self._is_byte_op(inst):
+                        # r9 is even, but the real base register may be odd. Repeat the
+                        # access one byte up so the high-byte lane logic is exercised.
+                        f.write(f"\n\tadd\t#1, r9\n\t{inst_string}\n\tsub\t#1, r9")
             #write return + setup
             f.write(f"\n\tjmp _exit")
             f.write(f"\n\tnop")
@@ -427,6 +436,14 @@ getchar_uart:
             words.append(f"0x{w:04x}")
         return f".word  {', '.join(words)}  ; {comment}"
     
+    def _is_byte_op(self, inst: Instruction) -> bool:
+        """True for a .b form of a format I or format II instruction (B/W bit set)."""
+        if len(inst.raw_bytes) < 2:
+            return False
+        word = int.from_bytes(inst.raw_bytes[0:2], 'little')
+        formatted = ((word >> 12) & 0xF) >= 4 or ((word >> 10) & 0x3F) == 0b000100
+        return formatted and bool((word >> 6) & 1)
+
     def _needs_mem_patch(self, inst: Instruction) -> bool:
         """
         Return True if *inst* has a memory operand whose base register should
@@ -621,6 +638,7 @@ jump_table:
         return """\
         .word 0xffff  ; sentinel to mark end of table
 .section .bss
+    .balign 2             ; word accesses must be even on MSP430
 tramp_ptr:
     .word 0x0000
 rep_left:

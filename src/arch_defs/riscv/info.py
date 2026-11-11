@@ -114,6 +114,9 @@ _RISCV_MEMORY: frozenset[str] = frozenset({
    "ld", "sd", "lwu",
 })
 
+_RISCV_SHIFT: frozenset[str] = frozenset({
+   "sra", "srl", "sll"
+})
 
 _RISCV_OTHER: frozenset[str] = frozenset({
    "nop", "fence", "fence.i", "ecall", "ebreak",
@@ -159,6 +162,9 @@ def mem_ops() -> frozenset[str]:
     """Return the set of known RISC-V memory related intructions"""
     return _RISCV_MEMORY
 
+def shift_ops()-> frozenset[str]:
+    """Return commone shift intructions used"""
+    return _RISCV_SHIFT
 
 # ---------------------------------------------------------------------------
 # Guaranteed-false branch lookup

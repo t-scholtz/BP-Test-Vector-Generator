@@ -10,8 +10,33 @@ from unicodedata import lookup
 import os
 
 from arch_defs.base.base import SyntaxArch
-from arch_defs.riscv.info import mem_ops, false_branch
+from arch_defs.riscv.info import mem_ops, false_branch, shift_ops
 from data_classes.instruction import Instruction
+
+# Bytes between the alignments a sub-word access can take at run time.
+_LANE_STEP = {"lb": 1, "lbu": 1, "sb": 1, "lh": 2, "lhu": 2, "sh": 2}
+
+
+def lane_offsets(mnemonic: str, op_str: str) -> List[str]:
+    """Rewrite a memory operand to t6-relative forms covering every byte lane.
+
+    Code-block vectors replace the base register with t6 (a fixed, word-aligned
+    address), so the access alignment would come from the immediate alone. The
+    real base register can hold any alignment, so a byte or halfword access is
+    emitted once per lane it could use. Otherwise the core's lane-select logic
+    for the unused lanes never toggles and gets cut.
+    Returns operands such as "a5,1" for the caller to suffix with "(t6)".
+    """
+    reg, imm = (part.strip() for part in op_str.split("(")[0].rsplit(",", 1))
+    imm = int(imm, 0)
+    step = _LANE_STEP.get(mnemonic, 4)
+    offsets = []
+    for lane in range(0, 4, step):
+        off = imm + lane
+        if off > 2047:  # stay inside the 12-bit immediate; only the low bits matter
+            off -= 4
+        offsets.append(f"{reg},{off}")
+    return offsets
 
 
 class RISCVSyntaxGen(SyntaxArch):
@@ -74,7 +99,9 @@ class RISCVSyntaxGen(SyntaxArch):
         return f'nop #Always false {comment}'
 
     def set_tramp_jump(self):
-        return 'j path_cntrl #Trampoline Jump'
+        # tp holds path_cntrl's fixed address (loaded in boot.s), so every call
+        # site is one word and in range however far away the trampoline ends up.
+        return 'jalr x0, 0(tp) #Trampoline Jump'
 
     # ------------------------------------------------------------------
     # Gen stubs
@@ -176,6 +203,7 @@ main:''')
         ops_to_def = set()
         start_line = block[0]
         mem_ops_set = mem_ops()
+        shift_ops_set = shift_ops()
 
         if (start_line<20):
             return
@@ -184,7 +212,13 @@ main:''')
             inst = lookup[line]
             for reg in inst.regs_read:
                 ops_to_def.add(reg)
-           
+            # regs_read leaves out a load's base register. It must still start
+            # symbolic, or its register-file read path looks constant.
+            if inst.mnemonic in mem_ops_set:
+                base = inst.op_str.split("(")[1].split(")")[0].strip()
+                if base not in ("zero", "x0"):
+                    ops_to_def.add(base)
+
         with open(file, "w") as f:
             f.write('''
 .section .text
@@ -204,21 +238,43 @@ _exit:
             f.write("\nL1:")
             for line in block:
                 inst = lookup[line]
+                # Memory and register-shift operands are redirected to t6 below. Read
+                # the original register first (the result goes to x0), so its path
+                # through the register-file read port is still exercised.
                 if inst.mnemonic in mem_ops_set:
-                    f.write(f"\n\t{inst.mnemonic}  {inst.op_str.split('(')[0]}{"(t6)"}")
+                    base = inst.op_str.split("(")[1].split(")")[0].strip()
+                    if base not in ("zero", "x0"):
+                        f.write(f"\n\tadd\tzero, {base}, zero")
+                    for offset in lane_offsets(inst.mnemonic, inst.op_str):
+                        f.write(f"\n\t{inst.mnemonic}  {offset}(t6)")
+                elif inst.mnemonic in shift_ops_set:
+                    amount = inst.op_str.rsplit(',', 1)[1].strip()
+                    if amount not in ("zero", "x0"):
+                        f.write(f"\n\tadd\tzero, zero, {amount}")
+                    f.write(f"\n\t{inst.mnemonic}  {inst.op_str.rsplit(',', 1)[0]}{",t6"}")
                 elif inst.itype == "branch":
                     f.write(f"\n\t{false_branch(inst.mnemonic,'_exit')}")
                 else:
                     f.write(f"\n\t{self.inst_to_string(inst)}")
             f.write("\n\tj _exit")
             f.write("\nmain:")
+            # Fill the window that (t6)-relative loads can reach with the
+            # symbolic input. This runs before the operands are set up and only
+            # uses reserved registers, so every operand the block reads stays
+            # symbolic.
+            f.write("\n\tli\tt6,0x4FDA0")
+            f.write("\n\tli\tgp,0x50260")
+            f.write("\nfill_loop:")
+            f.write("\n\tsw\ta0,0(t6)")
+            f.write("\n\taddi\tt6,t6,4")
+            f.write("\n\tblt\tt6,gp,fill_loop")
             for reg in ops_to_def:
                 f.write("\n\t" + self.set_reg_to_input(reg))
-            f.write("\n\tlui	t6,0x50")
+            f.write("\n\tli\tt6,0x50000")
             f.write("\n\tj L1")
             f.write('''
 getchar_uart:
-\tlui\ta5,0x40000
+\tli\ta5,0x40000000
 \tlw\ta0,0(a5)
 \tret\n''')
             
@@ -324,32 +380,29 @@ getchar_uart:
 
     @property
     def setup_tramp(self) -> str:
+        # Only gp and t6 are used: the compiler never allocates them, so there
+        # is nothing to save and the dispatcher needs no stack. The index is
+        # scaled with add rather than slli so that the trampoline does not keep
+        # the shifter alive in applications that never shift.
         return """\
 .section .inj, "ax"     # executable, alloc
+.balign 4
 .global path_cntrl
 path_cntrl:
-addi  sp, sp, -12       # allocate stack frame (multiple of 4)
-    sw    s1, 8(sp)
-    sw    s2, 4(sp)
-
-    la    s1, counter       # t1 <- address of counter
-    lw    t6, 0(s1)         # t6 <- counter
-    addi  s2, t6, 1         # t6 <- t6 + 1
-    sw    s2, 0(s1)         # store updated counter back
-
-    add   s2, t6, t6
-    add   t6, s2, s2
-    la    s1, jump_table    # base address of table
-    add   s1, s1, t6        # t1 <- &jump_table[index]
-    lw    t6, 0(s1)         # t6 <- target_address (t6 now holds the jump target)
-
-    lw    s2, 4(sp)
-    lw    s1, 8(sp)
-
-    addi  sp, sp, 12        # deallocate stack frame
+    la    gp, counter       # gp <- &counter
+    lw    t6, 0(gp)         # t6 <- counter
+    addi  t6, t6, 1
+    sw    t6, 0(gp)         # counter++
+    addi  t6, t6, -1
+    add   t6, t6, t6
+    add   t6, t6, t6        # t6 <- counter * 4
+    la    gp, jump_table
+    add   gp, gp, t6        # gp <- &jump_table[counter]
+    lw    t6, 0(gp)         # t6 <- next target
     jalr  x0, 0(t6)
 
-    .section .inj_path, "aw"      # make data allocatable, writable (may need exec+write for some setups)
+    .section .inj_path, "aw"      # writable: holds the live counter
+    .balign 4                     # PicoRV32 traps on misaligned word accesses
 counter:
     .word 0x00000000
 

@@ -6,7 +6,10 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # Configuration
-BUILD_PATH = "/home/tjscholtz/Desktop/rivet/build"
+BUILD_PATH = os.environ.get(
+    "RIVET_BUILD",
+    os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "rivet", "build")),
+)
 INPUT_FILENAME = "uart_input.bin"
 TRACE_FILENAME = "trace.csv"
 SIM_TIMEOUT = 5  # seconds
