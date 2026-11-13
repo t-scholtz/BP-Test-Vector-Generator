@@ -229,3 +229,5 @@ outputs/**
 !inputs/.gitkeep
 !output/.gitkeep
 !outputs/.gitkeep
+
+logs/
