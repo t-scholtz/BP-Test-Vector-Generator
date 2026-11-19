@@ -14,6 +14,11 @@ from arch_defs.riscv.info import mem_ops
 from data_classes.instruction import Instruction
 
 
+
+# Safe source addresses for kept @Rn+ operands (see out_code_block): 0x1600 is
+# RAM, 0xE9FE is ROM; every bit differs, and both are even for word accesses.
+_AUTOINC_BASES = (0x1600, 0xE9FE)
+
 class MSP430SyntaxGen(SyntaxArch):
     """
     MSP430 mutant / test-vector generation.
@@ -291,6 +296,17 @@ getchar_uart:
                 if reg not in ('r0','pc','sp','r1','r2','r3'):
                     ops_to_def.add(reg)
 
+        # An @Rn+ source in an instruction that also writes memory used to be
+        # swapped for r9 along with the destination, so Rn's increment/write-back
+        # logic was never exercised and got pruned. Keep @Rn+ as written: the
+        # destination still goes to r9, and Rn is loaded with two safe, readable
+        # addresses whose bits are all opposite, so every bit of the path toggles.
+        # (An input/X-valued address is not safe: the X spreads into SR and halts
+        # the CPU.)
+        keep_autoinc = {line for line in block
+                        if self._needs_mem_patch(lookup[line])
+                        and self._autoinc_src_reg(lookup[line]) not in (None, 'r9')}
+
         with open(file, 'w') as f:
             #write setup
             f.write('''
@@ -315,8 +331,9 @@ _exit:
                 if inst.itype == "branch":
                     f.write(f"\n\tnop")
                 else:
+                    keep = line in keep_autoinc
                     if self._needs_mem_patch(inst):
-                        effective = self._patch_mem_to_r9(inst)
+                        effective = self._patch_mem_to_r9(inst, keep_autoinc_src=keep)
                         # The base register is replaced by r9; read the original
                         # registers first so their register-file read paths stay live.
                         for reg in inst.regs_read:
@@ -325,11 +342,15 @@ _exit:
                     else:
                         effective = inst
                     inst_string = self.inst_to_string(effective)
-                    f.write(f"\n\t{inst_string}")
-                    if effective is not inst and self._is_byte_op(inst):
-                        # r9 is even, but the real base register may be odd. Repeat the
-                        # access one byte up so the high-byte lane logic is exercised.
-                        f.write(f"\n\tadd\t#1, r9\n\t{inst_string}\n\tsub\t#1, r9")
+                    autoinc_reg = self._autoinc_src_reg(inst) if keep else None
+                    for base in (_AUTOINC_BASES if keep else (None,)):
+                        if base is not None:
+                            f.write(f"\n\tmov\t#0x{base:04x}, {autoinc_reg}")
+                        f.write(f"\n\t{inst_string}")
+                        if effective is not inst and self._is_byte_op(inst):
+                            # r9 is even, but the real base register may be odd. Repeat the
+                            # access one byte up so the high-byte lane logic is exercised.
+                            f.write(f"\n\tadd\t#1, r9\n\t{inst_string}\n\tsub\t#1, r9")
             #write return + setup
             f.write(f"\n\tjmp _exit")
             f.write(f"\n\tnop")
@@ -486,7 +507,25 @@ getchar_uart:
 
         return False
 
-    def _patch_mem_to_r9(self, inst: Instruction) -> Instruction:
+    def _autoinc_src_reg(self, inst: Instruction) -> Optional[str]:
+        """
+        Register name of an auto-increment source operand (@Rn+), or None.
+        r1 (SP, e.g. pop) is excluded: it already points at valid stack memory.
+        """
+        if len(inst.raw_bytes) < 2:
+            return None
+        word = int.from_bytes(inst.raw_bytes[0:2], 'little')
+        if ((word >> 10) & 0x3F) == 0b000100:      # Format II
+            as_, reg = (word >> 4) & 0x3, word & 0xF
+        elif ((word >> 12) & 0xF) >= 4:            # Format I
+            as_, reg = (word >> 4) & 0x3, (word >> 8) & 0xF
+        else:
+            return None
+        if as_ == 3 and reg not in (0, 1, 2, 3):
+            return f"r{reg}"
+        return None
+
+    def _patch_mem_to_r9(self, inst: Instruction, keep_autoinc_src: bool = False) -> Instruction:
         """
         Return a copy of *inst* with memory operand *registers* replaced by r9.
 
@@ -528,6 +567,8 @@ getchar_uart:
                 (as_ == 2 and reg not in _CG) or
                 (as_ == 3 and reg not in _SPECIAL)
             )
+            if as_ == 3 and keep_autoinc_src:
+                is_mem = False  # @Rn+ kept as written (read only)
             if is_mem:
                 new_word = (word & 0xFFF0) | 9  # replace operand register → r9
 
@@ -543,6 +584,8 @@ getchar_uart:
                 (as_ == 2 and src_reg not in _CG) or
                 (as_ == 3 and src_reg not in _SPECIAL)
             )
+            if as_ == 3 and keep_autoinc_src:
+                src_mem = False  # @Rn+ kept as written (read only)
             dst_mem = (ad == 1)
 
             if src_mem:

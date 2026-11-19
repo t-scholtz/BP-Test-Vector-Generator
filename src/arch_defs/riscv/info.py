@@ -168,38 +168,42 @@ def shift_ops()-> frozenset[str]:
 
 # ---------------------------------------------------------------------------
 # Guaranteed-false branch lookup
-# Assumptions: ra > 0 always (never zero, never negative), x0 == 0 always.
+# Assumptions: gp > 0 and tp < 0, x0 == 0 always. out_code_block() sets gp and
+# tp just before jumping to the block. Both are reserved (the build rejects any
+# target that uses them), so the block can neither read them as an operand -
+# which would make them symbolic - nor overwrite them. ra must not be used: a
+# block that reads ra gets it set to the symbolic input, and a branch on an
+# unknown value turns the PC into X, which ends the simulation at that branch.
 # Values are partial instructions (no label); append ", <label>" to use.
-# None means the condition cannot be made false using only x0 and ra.
 # ---------------------------------------------------------------------------
 _BRANCH_FALSE_TEMPLATE: dict[str, str | None] = {
     # Real two-register branches
-    "beq":  "beq\tx0, ra",    # 0 != ra  → not taken
-    "bne":  "bne\tx0, x0",   # 0 == 0   → not taken
-    "blt":  "blt\tra, x0",   # ra > 0, not < 0 → not taken (signed)
-    "bge":  "bge\tx0, ra",   # 0 < ra   → not taken (signed)
-    "bltu": "bltu\tx0, x0",  # 0 not < 0 → not taken (unsigned)
-    "bgeu": "bgeu\tx0, ra",  # 0 < ra unsigned → not taken
+    "beq":  "beq\tx0, gp",    # 0 != gp  -> not taken
+    "bne":  "bne\tx0, x0",    # 0 == 0   -> not taken
+    "blt":  "blt\tgp, x0",    # gp > 0, not < 0 -> not taken (signed)
+    "bge":  "bge\tx0, gp",    # 0 < gp   -> not taken (signed)
+    "bltu": "bltu\tx0, x0",   # 0 not < 0 -> not taken (unsigned)
+    "bgeu": "bgeu\tx0, gp",   # 0 < gp unsigned -> not taken
     # Pseudo two-register branches
-    "bgt":  "bgt\tx0, ra",   # 0 > ra?  No → not taken
-    "ble":  "ble\tra, x0",   # ra <= 0? No → not taken
-    "bgtu": "bgtu\tx0, ra",  # 0 > ra unsigned? No → not taken
-    "bleu": "bleu\tra, x0",  # ra <= 0 unsigned? No → not taken
+    "bgt":  "bgt\tx0, gp",    # 0 > gp?  No -> not taken
+    "ble":  "ble\tgp, x0",    # gp <= 0? No -> not taken
+    "bgtu": "bgtu\tx0, gp",   # 0 > gp unsigned? No -> not taken
+    "bleu": "bleu\tgp, x0",   # gp <= 0 unsigned? No -> not taken
     # Pseudo single-register branches (compare rs against 0)
-    "beqz": "beqz\tra",      # ra == 0? No → not taken
-    "bnez": "bnez\tx0",      # x0 != 0? No → not taken
-    "bltz": "bltz\tx0",      # 0 < 0?  No → not taken
-    "bgtz": "bgtz\tx0",      # 0 > 0?  No → not taken
-    "blez": "blez\tra",      # ra <= 0? No → not taken
-    "bgez": "lui\tt6, 0xffff\n\tbgez\tt6",             # needs rs < 0; impossible with x0/ra only
+    "beqz": "beqz\tgp",       # gp == 0? No -> not taken
+    "bnez": "bnez\tx0",       # x0 != 0? No -> not taken
+    "bltz": "bltz\tx0",       # 0 < 0?  No -> not taken
+    "bgtz": "bgtz\tx0",       # 0 > 0?  No -> not taken
+    "blez": "blez\tgp",       # gp <= 0? No -> not taken
+    "bgez": "bgez\ttp",       # tp < 0 -> not taken
 }
 
 
 def false_branch(mnemonic: str, label: str = "_exit") -> str | None:
     """
     Return a single-line RISC-V branch instruction guaranteed not to be taken,
-    using x0 (always zero) and ra (always positive, never zero/negative).
-    Returns None if the branch cannot be made guaranteed-false with x0/ra.
+    using x0 (always zero), gp (positive) and tp (negative); see above.
+    Returns None for an unknown mnemonic.
     """
     template = _BRANCH_FALSE_TEMPLATE.get(mnemonic.lower())
     if template is None:

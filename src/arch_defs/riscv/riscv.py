@@ -271,6 +271,9 @@ _exit:
             for reg in ops_to_def:
                 f.write("\n\t" + self.set_reg_to_input(reg))
             f.write("\n\tli\tt6,0x50000")
+            # The block's never-taken branches test gp > 0 and tp < 0 (see
+            # false_branch). gp still holds 0x50260 from the fill loop.
+            f.write("\n\tli\ttp,-1")
             f.write("\n\tj L1")
             f.write('''
 getchar_uart:
