@@ -391,7 +391,7 @@ Disassembly of section .text.print_stats:
  544:	01045413          	srli	s0,s0,0x10
  548:	addff0ef          	jal	24 <putchar_uart>
  54c:	000109b7          	lui	s3,0x10
- 550:	fff98993          	addi	s3,s3,-1 # ffff <__rodata_end+0xf797>
+ 550:	fff98993          	addi	s3,s3,-1 # ffff <__rodata_end+0xf767>
  554:	013a7533          	and	a0,s4,s3
  558:	acdff0ef          	jal	24 <putchar_uart>
  55c:	0044a503          	lw	a0,4(s1)
@@ -565,47 +565,59 @@ Disassembly of section .text.benchmark_main:
  7ac:	86dff0ef          	jal	18 <getchar_uart>
  7b0:	00357513          	andi	a0,a0,3
  7b4:	02a10fa3          	sb	a0,63(sp)
- 7b8:	000407b7          	lui	a5,0x40
- 7bc:	00079423          	sh	zero,8(a5) # 40008 <count>
- 7c0:	000407b7          	lui	a5,0x40
- 7c4:	00100713          	li	a4,1
- 7c8:	00e7a223          	sw	a4,4(a5) # 40004 <seed>
- 7cc:	000407b7          	lui	a5,0x40
- 7d0:	00078023          	sb	zero,0(a5) # 40000 <done>
- 7d4:	00078413          	mv	s0,a5
- 7d8:	00100493          	li	s1,1
- 7dc:	00200913          	li	s2,2
- 7e0:	01c0006f          	j	7fc <benchmark_main+0x64>
- 7e4:	05300513          	li	a0,83
- 7e8:	83dff0ef          	jal	24 <putchar_uart>
- 7ec:	00c10513          	addi	a0,sp,12
- 7f0:	df1ff0ef          	jal	5e0 <train>
- 7f4:	00044783          	lbu	a5,0(s0)
- 7f8:	04079a63          	bnez	a5,84c <benchmark_main+0xb4>
- 7fc:	03f10513          	addi	a0,sp,63
- 800:	ee5ff0ef          	jal	6e4 <select_mode>
- 804:	00044783          	lbu	a5,0(s0)
- 808:	04079263          	bnez	a5,84c <benchmark_main+0xb4>
- 80c:	00950c63          	beq	a0,s1,824 <benchmark_main+0x8c>
- 810:	fd250ae3          	beq	a0,s2,7e4 <benchmark_main+0x4c>
- 814:	02050263          	beqz	a0,838 <benchmark_main+0xa0>
- 818:	04900513          	li	a0,73
- 81c:	809ff0ef          	jal	24 <putchar_uart>
- 820:	fd5ff06f          	j	7f4 <benchmark_main+0x5c>
- 824:	04d00513          	li	a0,77
- 828:	ffcff0ef          	jal	24 <putchar_uart>
- 82c:	02410513          	addi	a0,sp,36
- 830:	db1ff0ef          	jal	5e0 <train>
- 834:	fc1ff06f          	j	7f4 <benchmark_main+0x5c>
- 838:	05200513          	li	a0,82
- 83c:	fe8ff0ef          	jal	24 <putchar_uart>
- 840:	00c10513          	addi	a0,sp,12
- 844:	e15ff0ef          	jal	658 <recognize>
- 848:	fadff06f          	j	7f4 <benchmark_main+0x5c>
- 84c:	00000513          	li	a0,0
- 850:	04c12083          	lw	ra,76(sp)
- 854:	04812403          	lw	s0,72(sp)
- 858:	04412483          	lw	s1,68(sp)
- 85c:	04012903          	lw	s2,64(sp)
- 860:	05010113          	addi	sp,sp,80
- 864:	00008067          	ret
+ 7b8:	00012623          	sw	zero,12(sp)
+ 7bc:	00012823          	sw	zero,16(sp)
+ 7c0:	00012a23          	sw	zero,20(sp)
+ 7c4:	00012c23          	sw	zero,24(sp)
+ 7c8:	00012e23          	sw	zero,28(sp)
+ 7cc:	02012023          	sw	zero,32(sp)
+ 7d0:	02012223          	sw	zero,36(sp)
+ 7d4:	02012423          	sw	zero,40(sp)
+ 7d8:	02012623          	sw	zero,44(sp)
+ 7dc:	02012823          	sw	zero,48(sp)
+ 7e0:	02012a23          	sw	zero,52(sp)
+ 7e4:	02012c23          	sw	zero,56(sp)
+ 7e8:	000407b7          	lui	a5,0x40
+ 7ec:	00079423          	sh	zero,8(a5) # 40008 <count>
+ 7f0:	000407b7          	lui	a5,0x40
+ 7f4:	00100713          	li	a4,1
+ 7f8:	00e7a223          	sw	a4,4(a5) # 40004 <seed>
+ 7fc:	000407b7          	lui	a5,0x40
+ 800:	00078023          	sb	zero,0(a5) # 40000 <done>
+ 804:	00078413          	mv	s0,a5
+ 808:	00100493          	li	s1,1
+ 80c:	00200913          	li	s2,2
+ 810:	01c0006f          	j	82c <benchmark_main+0x94>
+ 814:	05300513          	li	a0,83
+ 818:	80dff0ef          	jal	24 <putchar_uart>
+ 81c:	00c10513          	addi	a0,sp,12
+ 820:	dc1ff0ef          	jal	5e0 <train>
+ 824:	00044783          	lbu	a5,0(s0)
+ 828:	04079a63          	bnez	a5,87c <benchmark_main+0xe4>
+ 82c:	03f10513          	addi	a0,sp,63
+ 830:	eb5ff0ef          	jal	6e4 <select_mode>
+ 834:	00044783          	lbu	a5,0(s0)
+ 838:	04079263          	bnez	a5,87c <benchmark_main+0xe4>
+ 83c:	00950c63          	beq	a0,s1,854 <benchmark_main+0xbc>
+ 840:	fd250ae3          	beq	a0,s2,814 <benchmark_main+0x7c>
+ 844:	02050263          	beqz	a0,868 <benchmark_main+0xd0>
+ 848:	04900513          	li	a0,73
+ 84c:	fd8ff0ef          	jal	24 <putchar_uart>
+ 850:	fd5ff06f          	j	824 <benchmark_main+0x8c>
+ 854:	04d00513          	li	a0,77
+ 858:	fccff0ef          	jal	24 <putchar_uart>
+ 85c:	02410513          	addi	a0,sp,36
+ 860:	d81ff0ef          	jal	5e0 <train>
+ 864:	fc1ff06f          	j	824 <benchmark_main+0x8c>
+ 868:	05200513          	li	a0,82
+ 86c:	fb8ff0ef          	jal	24 <putchar_uart>
+ 870:	00c10513          	addi	a0,sp,12
+ 874:	de5ff0ef          	jal	658 <recognize>
+ 878:	fadff06f          	j	824 <benchmark_main+0x8c>
+ 87c:	00000513          	li	a0,0
+ 880:	04c12083          	lw	ra,76(sp)
+ 884:	04812403          	lw	s0,72(sp)
+ 888:	04412483          	lw	s1,68(sp)
+ 88c:	04012903          	lw	s2,64(sp)
+ 890:	05010113          	addi	sp,sp,80
+ 894:	00008067          	ret

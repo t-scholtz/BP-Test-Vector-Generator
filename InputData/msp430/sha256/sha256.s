@@ -228,7 +228,7 @@ Disassembly of section .text:
     41fe:	b0 12 40 40 	call	#16448		;#0x4040
     4202:	0c 44       	mov	r4,	r12	;
     4204:	0d 45       	mov	r5,	r13	;
-    4206:	b0 12 9e 4f 	call	#20382		;#0x4f9e
+    4206:	b0 12 5c 4f 	call	#20316		;#0x4f5c
     420a:	07 4c       	mov	r12,	r7	;
     420c:	0f 4d       	mov	r13,	r15	;
     420e:	1c 41 2a 00 	mov	42(r1),	r12	;0x0002a
@@ -331,26 +331,26 @@ Disassembly of section .text:
     42ea:	24 52       	add	#4,	r4	;r2 As==10
     42ec:	25 52       	add	#4,	r5	;r2 As==10
     42ee:	0c 46       	mov	r6,	r12	;
-    42f0:	b0 12 5c 4f 	call	#20316		;#0x4f5c
+    42f0:	b0 12 1a 4f 	call	#20250		;#0x4f1a
     42f4:	0a 4c       	mov	r12,	r10	;
     42f6:	1c 41 04 00 	mov	4(r1),	r12	;
-    42fa:	b0 12 e6 4f 	call	#20454		;#0x4fe6
+    42fa:	b0 12 86 4f 	call	#20358		;#0x4f86
     42fe:	0a dc       	bis	r12,	r10	;
     4300:	1c 41 04 00 	mov	4(r1),	r12	;
-    4304:	b0 12 5c 4f 	call	#20316		;#0x4f5c
+    4304:	b0 12 1a 4f 	call	#20250		;#0x4f1a
     4308:	07 4c       	mov	r12,	r7	;
     430a:	0c 46       	mov	r6,	r12	;
-    430c:	b0 12 e6 4f 	call	#20454		;#0x4fe6
+    430c:	b0 12 86 4f 	call	#20358		;#0x4f86
     4310:	07 dc       	bis	r12,	r7	;
     4312:	0c 4a       	mov	r10,	r12	;
     4314:	3c f0 00 ff 	and	#-256,	r12	;#0xff00
     4318:	81 4c 06 00 	mov	r12,	6(r1)	;
     431c:	37 f0 00 ff 	and	#-256,	r7	;#0xff00
     4320:	0c 46       	mov	r6,	r12	;
-    4322:	b0 12 e6 4f 	call	#20454		;#0x4fe6
+    4322:	b0 12 86 4f 	call	#20358		;#0x4f86
     4326:	06 4c       	mov	r12,	r6	;
     4328:	1c 41 04 00 	mov	4(r1),	r12	;
-    432c:	b0 12 5c 4f 	call	#20316		;#0x4f5c
+    432c:	b0 12 1a 4f 	call	#20250		;#0x4f1a
     4330:	06 dc       	bis	r12,	r6	;
     4332:	76 f0 ff 00 	and.b	#255,	r6	;#0x00ff
     4336:	7a f0 ff 00 	and.b	#255,	r10	;#0x00ff
@@ -380,14 +380,14 @@ Disassembly of section .text:
     437a:	12 c3       	clrc			
     437c:	05 10       	rrc	r5		;
     437e:	1c 41 04 00 	mov	4(r1),	r12	;
-    4382:	b0 12 4e 4f 	call	#20302		;#0x4f4e
+    4382:	b0 12 0c 4f 	call	#20236		;#0x4f0c
     4386:	05 dc       	bis	r12,	r5	;
     4388:	81 45 0c 00 	mov	r5,	12(r1)	; 0x000c
     438c:	14 41 04 00 	mov	4(r1),	r4	;
     4390:	12 c3       	clrc			
     4392:	04 10       	rrc	r4		;
     4394:	0c 46       	mov	r6,	r12	;
-    4396:	b0 12 4e 4f 	call	#20302		;#0x4f4e
+    4396:	b0 12 0c 4f 	call	#20236		;#0x4f0c
     439a:	04 dc       	bis	r12,	r4	;
     439c:	05 46       	mov	r6,	r5	;
     439e:	12 c3       	clrc			
@@ -397,7 +397,7 @@ Disassembly of section .text:
     43a6:	12 c3       	clrc			
     43a8:	05 10       	rrc	r5		;
     43aa:	1c 41 04 00 	mov	4(r1),	r12	;
-    43ae:	b0 12 52 4f 	call	#20306		;#0x4f52
+    43ae:	b0 12 10 4f 	call	#20240		;#0x4f10
     43b2:	05 dc       	bis	r12,	r5	;
     43b4:	1a 41 04 00 	mov	4(r1),	r10	;
     43b8:	12 c3       	clrc			
@@ -407,13 +407,13 @@ Disassembly of section .text:
     43c0:	12 c3       	clrc			
     43c2:	0a 10       	rrc	r10		;
     43c4:	0c 46       	mov	r6,	r12	;
-    43c6:	b0 12 52 4f 	call	#20306		;#0x4f52
+    43c6:	b0 12 10 4f 	call	#20240		;#0x4f10
     43ca:	0a dc       	bis	r12,	r10	;
     43cc:	04 ea       	xor	r10,	r4	;
     43ce:	15 e1 0c 00 	xor	12(r1),	r5	;0x0000c
     43d2:	0c 46       	mov	r6,	r12	;
     43d4:	1d 41 04 00 	mov	4(r1),	r13	;
-    43d8:	b0 12 26 50 	call	#20518		;#0x5026
+    43d8:	b0 12 c6 4f 	call	#20422		;#0x4fc6
     43dc:	04 ec       	xor	r12,	r4	;
     43de:	05 ed       	xor	r13,	r5	;
     43e0:	1e 41 0a 00 	mov	10(r1),	r14	;0x0000a
@@ -425,16 +425,16 @@ Disassembly of section .text:
     43f2:	05 6f       	addc	r15,	r5	;
     43f4:	81 45 0a 00 	mov	r5,	10(r1)	; 0x000a
     43f8:	1c 41 08 00 	mov	8(r1),	r12	;
-    43fc:	b0 12 5a 4f 	call	#20314		;#0x4f5a
+    43fc:	b0 12 18 4f 	call	#20248		;#0x4f18
     4400:	05 4c       	mov	r12,	r5	;
     4402:	1c 41 06 00 	mov	6(r1),	r12	;
-    4406:	b0 12 ea 4f 	call	#20458		;#0x4fea
+    4406:	b0 12 8a 4f 	call	#20362		;#0x4f8a
     440a:	05 dc       	bis	r12,	r5	;
     440c:	1c 41 06 00 	mov	6(r1),	r12	;
-    4410:	b0 12 5a 4f 	call	#20314		;#0x4f5a
+    4410:	b0 12 18 4f 	call	#20248		;#0x4f18
     4414:	0a 4c       	mov	r12,	r10	;
     4416:	1c 41 08 00 	mov	8(r1),	r12	;
-    441a:	b0 12 ea 4f 	call	#20458		;#0x4fea
+    441a:	b0 12 8a 4f 	call	#20362		;#0x4f8a
     441e:	0a dc       	bis	r12,	r10	;
     4420:	14 41 06 00 	mov	6(r1),	r4	;
     4424:	12 c3       	clrc			
@@ -442,7 +442,7 @@ Disassembly of section .text:
     4428:	12 c3       	clrc			
     442a:	04 10       	rrc	r4		;
     442c:	1c 41 08 00 	mov	8(r1),	r12	;
-    4430:	b0 12 50 4f 	call	#20304		;#0x4f50
+    4430:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     4434:	04 dc       	bis	r12,	r4	;
     4436:	16 41 08 00 	mov	8(r1),	r6	;
     443a:	12 c3       	clrc			
@@ -450,13 +450,13 @@ Disassembly of section .text:
     443e:	12 c3       	clrc			
     4440:	06 10       	rrc	r6		;
     4442:	1c 41 06 00 	mov	6(r1),	r12	;
-    4446:	b0 12 50 4f 	call	#20304		;#0x4f50
+    4446:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     444a:	06 dc       	bis	r12,	r6	;
     444c:	05 e6       	xor	r6,	r5	;
     444e:	0a e4       	xor	r4,	r10	;
     4450:	1c 41 06 00 	mov	6(r1),	r12	;
     4454:	1d 41 08 00 	mov	8(r1),	r13	;
-    4458:	b0 12 50 50 	call	#20560		;#0x5050
+    4458:	b0 12 f0 4f 	call	#20464		;#0x4ff0
     445c:	05 ec       	xor	r12,	r5	;
     445e:	0a ed       	xor	r13,	r10	;
     4460:	15 51 04 00 	add	4(r1),	r5	;
@@ -533,47 +533,47 @@ Disassembly of section .text:
     4538:	0e 41       	mov	r1,	r14	;
     453a:	3e 50 52 00 	add	#82,	r14	;#0x0052
     453e:	81 4e 0e 00 	mov	r14,	14(r1)	; 0x000e
-    4542:	b1 40 d2 50 	mov	#20690,	4(r1)	;#0x50d2
+    4542:	b1 40 52 50 	mov	#20562,	4(r1)	;#0x5052
     4546:	04 00 
 
 00004548 <.L18>:
     4548:	1c 41 28 00 	mov	40(r1),	r12	;0x00028
-    454c:	b0 12 58 4f 	call	#20312		;#0x4f58
+    454c:	b0 12 16 4f 	call	#20246		;#0x4f16
     4550:	04 4c       	mov	r12,	r4	;
     4552:	1c 41 18 00 	mov	24(r1),	r12	;0x00018
-    4556:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4556:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     455a:	04 dc       	bis	r12,	r4	;
     455c:	1c 41 18 00 	mov	24(r1),	r12	;0x00018
-    4560:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4560:	b0 12 16 4f 	call	#20246		;#0x4f16
     4564:	07 4c       	mov	r12,	r7	;
     4566:	1c 41 28 00 	mov	40(r1),	r12	;0x00028
-    456a:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    456a:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     456e:	07 dc       	bis	r12,	r7	;
     4570:	1c 41 28 00 	mov	40(r1),	r12	;0x00028
-    4574:	b0 12 62 4f 	call	#20322		;#0x4f62
+    4574:	b0 12 20 4f 	call	#20256		;#0x4f20
     4578:	0a 4c       	mov	r12,	r10	;
     457a:	1c 41 18 00 	mov	24(r1),	r12	;0x00018
-    457e:	b0 12 da 4f 	call	#20442		;#0x4fda
+    457e:	b0 12 7a 4f 	call	#20346		;#0x4f7a
     4582:	0a dc       	bis	r12,	r10	;
     4584:	1c 41 18 00 	mov	24(r1),	r12	;0x00018
-    4588:	b0 12 62 4f 	call	#20322		;#0x4f62
+    4588:	b0 12 20 4f 	call	#20256		;#0x4f20
     458c:	06 4c       	mov	r12,	r6	;
     458e:	1c 41 28 00 	mov	40(r1),	r12	;0x00028
-    4592:	b0 12 da 4f 	call	#20442		;#0x4fda
+    4592:	b0 12 7a 4f 	call	#20346		;#0x4f7a
     4596:	0c d6       	bis	r6,	r12	;
     4598:	0a e4       	xor	r4,	r10	;
     459a:	07 ec       	xor	r12,	r7	;
     459c:	1c 41 18 00 	mov	24(r1),	r12	;0x00018
-    45a0:	b0 12 e2 4f 	call	#20450		;#0x4fe2
+    45a0:	b0 12 82 4f 	call	#20354		;#0x4f82
     45a4:	06 4c       	mov	r12,	r6	;
     45a6:	1c 41 28 00 	mov	40(r1),	r12	;0x00028
-    45aa:	b0 12 5e 4f 	call	#20318		;#0x4f5e
+    45aa:	b0 12 1c 4f 	call	#20252		;#0x4f1c
     45ae:	06 dc       	bis	r12,	r6	;
     45b0:	1c 41 28 00 	mov	40(r1),	r12	;0x00028
-    45b4:	b0 12 e2 4f 	call	#20450		;#0x4fe2
+    45b4:	b0 12 82 4f 	call	#20354		;#0x4f82
     45b8:	05 4c       	mov	r12,	r5	;
     45ba:	1c 41 18 00 	mov	24(r1),	r12	;0x00018
-    45be:	b0 12 5e 4f 	call	#20318		;#0x4f5e
+    45be:	b0 12 1c 4f 	call	#20252		;#0x4f1c
     45c2:	0c d5       	bis	r5,	r12	;
     45c4:	0a ec       	xor	r12,	r10	;
     45c6:	07 e6       	xor	r6,	r7	;
@@ -600,7 +600,7 @@ Disassembly of section .text:
     460c:	17 61 22 00 	addc	34(r1),	r7	;0x00022
     4610:	81 47 10 00 	mov	r7,	16(r1)	; 0x0010
     4614:	1c 41 20 00 	mov	32(r1),	r12	;0x00020
-    4618:	b0 12 50 4f 	call	#20304		;#0x4f50
+    4618:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     461c:	1d 41 0c 00 	mov	12(r1),	r13	;0x0000c
     4620:	12 c3       	clrc			
     4622:	0d 10       	rrc	r13		;
@@ -609,7 +609,7 @@ Disassembly of section .text:
     4628:	05 4c       	mov	r12,	r5	;
     462a:	05 dd       	bis	r13,	r5	;
     462c:	1c 41 0c 00 	mov	12(r1),	r12	;0x0000c
-    4630:	b0 12 50 4f 	call	#20304		;#0x4f50
+    4630:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     4634:	1d 41 20 00 	mov	32(r1),	r13	;0x00020
     4638:	12 c3       	clrc			
     463a:	0d 10       	rrc	r13		;
@@ -622,28 +622,28 @@ Disassembly of section .text:
     464a:	04 54       	rla	r4		;
     464c:	04 54       	rla	r4		;
     464e:	1c 41 0c 00 	mov	12(r1),	r12	;0x0000c
-    4652:	b0 12 d2 4f 	call	#20434		;#0x4fd2
+    4652:	b0 12 72 4f 	call	#20338		;#0x4f72
     4656:	04 dc       	bis	r12,	r4	;
     4658:	16 41 0c 00 	mov	12(r1),	r6	;0x0000c
     465c:	06 56       	rla	r6		;
     465e:	06 56       	rla	r6		;
     4660:	06 56       	rla	r6		;
     4662:	1c 41 20 00 	mov	32(r1),	r12	;0x00020
-    4666:	b0 12 d2 4f 	call	#20434		;#0x4fd2
+    4666:	b0 12 72 4f 	call	#20338		;#0x4f72
     466a:	06 dc       	bis	r12,	r6	;
     466c:	04 e5       	xor	r5,	r4	;
     466e:	06 e7       	xor	r7,	r6	;
     4670:	1c 41 0c 00 	mov	12(r1),	r12	;0x0000c
-    4674:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4674:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4678:	05 4c       	mov	r12,	r5	;
     467a:	1c 41 20 00 	mov	32(r1),	r12	;0x00020
-    467e:	b0 12 58 4f 	call	#20312		;#0x4f58
+    467e:	b0 12 16 4f 	call	#20246		;#0x4f16
     4682:	05 dc       	bis	r12,	r5	;
     4684:	1c 41 20 00 	mov	32(r1),	r12	;0x00020
-    4688:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4688:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     468c:	07 4c       	mov	r12,	r7	;
     468e:	1c 41 0c 00 	mov	12(r1),	r12	;0x0000c
-    4692:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4692:	b0 12 16 4f 	call	#20246		;#0x4f16
     4696:	0c d7       	bis	r7,	r12	;
     4698:	04 ec       	xor	r12,	r4	;
     469a:	06 e5       	xor	r5,	r6	;
@@ -693,42 +693,42 @@ Disassembly of section .text:
     4738:	0d 6e       	addc	r14,	r13	;
     473a:	81 4d 10 00 	mov	r13,	16(r1)	; 0x0010
     473e:	1c 41 22 00 	mov	34(r1),	r12	;0x00022
-    4742:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4742:	b0 12 16 4f 	call	#20246		;#0x4f16
     4746:	0a 4c       	mov	r12,	r10	;
     4748:	1c 41 12 00 	mov	18(r1),	r12	;0x00012
-    474c:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    474c:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4750:	0a dc       	bis	r12,	r10	;
     4752:	1c 41 12 00 	mov	18(r1),	r12	;0x00012
-    4756:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4756:	b0 12 16 4f 	call	#20246		;#0x4f16
     475a:	06 4c       	mov	r12,	r6	;
     475c:	1c 41 22 00 	mov	34(r1),	r12	;0x00022
-    4760:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4760:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4764:	06 dc       	bis	r12,	r6	;
     4766:	1c 41 22 00 	mov	34(r1),	r12	;0x00022
-    476a:	b0 12 62 4f 	call	#20322		;#0x4f62
+    476a:	b0 12 20 4f 	call	#20256		;#0x4f20
     476e:	07 4c       	mov	r12,	r7	;
     4770:	1c 41 12 00 	mov	18(r1),	r12	;0x00012
-    4774:	b0 12 da 4f 	call	#20442		;#0x4fda
+    4774:	b0 12 7a 4f 	call	#20346		;#0x4f7a
     4778:	07 dc       	bis	r12,	r7	;
     477a:	1c 41 12 00 	mov	18(r1),	r12	;0x00012
-    477e:	b0 12 62 4f 	call	#20322		;#0x4f62
+    477e:	b0 12 20 4f 	call	#20256		;#0x4f20
     4782:	05 4c       	mov	r12,	r5	;
     4784:	1c 41 22 00 	mov	34(r1),	r12	;0x00022
-    4788:	b0 12 da 4f 	call	#20442		;#0x4fda
+    4788:	b0 12 7a 4f 	call	#20346		;#0x4f7a
     478c:	0c d5       	bis	r5,	r12	;
     478e:	07 ea       	xor	r10,	r7	;
     4790:	06 ec       	xor	r12,	r6	;
     4792:	1c 41 12 00 	mov	18(r1),	r12	;0x00012
-    4796:	b0 12 e2 4f 	call	#20450		;#0x4fe2
+    4796:	b0 12 82 4f 	call	#20354		;#0x4f82
     479a:	05 4c       	mov	r12,	r5	;
     479c:	1c 41 22 00 	mov	34(r1),	r12	;0x00022
-    47a0:	b0 12 5e 4f 	call	#20318		;#0x4f5e
+    47a0:	b0 12 1c 4f 	call	#20252		;#0x4f1c
     47a4:	05 dc       	bis	r12,	r5	;
     47a6:	1c 41 22 00 	mov	34(r1),	r12	;0x00022
-    47aa:	b0 12 e2 4f 	call	#20450		;#0x4fe2
+    47aa:	b0 12 82 4f 	call	#20354		;#0x4f82
     47ae:	0a 4c       	mov	r12,	r10	;
     47b0:	1c 41 12 00 	mov	18(r1),	r12	;0x00012
-    47b4:	b0 12 5e 4f 	call	#20318		;#0x4f5e
+    47b4:	b0 12 1c 4f 	call	#20252		;#0x4f1c
     47b8:	0a dc       	bis	r12,	r10	;
     47ba:	0a e7       	xor	r7,	r10	;
     47bc:	06 e5       	xor	r5,	r6	;
@@ -736,7 +736,7 @@ Disassembly of section .text:
     47c0:	16 61 10 00 	addc	16(r1),	r6	;0x00010
     47c4:	81 46 10 00 	mov	r6,	16(r1)	; 0x0010
     47c8:	1c 41 1a 00 	mov	26(r1),	r12	;0x0001a
-    47cc:	b0 12 50 4f 	call	#20304		;#0x4f50
+    47cc:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     47d0:	1d 41 06 00 	mov	6(r1),	r13	;
     47d4:	12 c3       	clrc			
     47d6:	0d 10       	rrc	r13		;
@@ -745,7 +745,7 @@ Disassembly of section .text:
     47dc:	05 4c       	mov	r12,	r5	;
     47de:	05 dd       	bis	r13,	r5	;
     47e0:	1c 41 06 00 	mov	6(r1),	r12	;
-    47e4:	b0 12 50 4f 	call	#20304		;#0x4f50
+    47e4:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     47e8:	1d 41 1a 00 	mov	26(r1),	r13	;0x0001a
     47ec:	12 c3       	clrc			
     47ee:	0d 10       	rrc	r13		;
@@ -758,28 +758,28 @@ Disassembly of section .text:
     47fe:	04 54       	rla	r4		;
     4800:	04 54       	rla	r4		;
     4802:	1c 41 06 00 	mov	6(r1),	r12	;
-    4806:	b0 12 d2 4f 	call	#20434		;#0x4fd2
+    4806:	b0 12 72 4f 	call	#20338		;#0x4f72
     480a:	04 dc       	bis	r12,	r4	;
     480c:	16 41 06 00 	mov	6(r1),	r6	;
     4810:	06 56       	rla	r6		;
     4812:	06 56       	rla	r6		;
     4814:	06 56       	rla	r6		;
     4816:	1c 41 1a 00 	mov	26(r1),	r12	;0x0001a
-    481a:	b0 12 d2 4f 	call	#20434		;#0x4fd2
+    481a:	b0 12 72 4f 	call	#20338		;#0x4f72
     481e:	06 dc       	bis	r12,	r6	;
     4820:	04 e5       	xor	r5,	r4	;
     4822:	06 e7       	xor	r7,	r6	;
     4824:	1c 41 06 00 	mov	6(r1),	r12	;
-    4828:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4828:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     482c:	05 4c       	mov	r12,	r5	;
     482e:	1c 41 1a 00 	mov	26(r1),	r12	;0x0001a
-    4832:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4832:	b0 12 16 4f 	call	#20246		;#0x4f16
     4836:	05 dc       	bis	r12,	r5	;
     4838:	1c 41 1a 00 	mov	26(r1),	r12	;0x0001a
-    483c:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    483c:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4840:	07 4c       	mov	r12,	r7	;
     4842:	1c 41 06 00 	mov	6(r1),	r12	;
-    4846:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4846:	b0 12 16 4f 	call	#20246		;#0x4f16
     484a:	0c d7       	bis	r7,	r12	;
     484c:	04 ec       	xor	r12,	r4	;
     484e:	06 e5       	xor	r5,	r6	;
@@ -829,42 +829,42 @@ Disassembly of section .text:
     48ec:	0d 6e       	addc	r14,	r13	;
     48ee:	81 4d 10 00 	mov	r13,	16(r1)	; 0x0010
     48f2:	1c 41 24 00 	mov	36(r1),	r12	;0x00024
-    48f6:	b0 12 58 4f 	call	#20312		;#0x4f58
+    48f6:	b0 12 16 4f 	call	#20246		;#0x4f16
     48fa:	0a 4c       	mov	r12,	r10	;
     48fc:	1c 41 14 00 	mov	20(r1),	r12	;0x00014
-    4900:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4900:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4904:	0a dc       	bis	r12,	r10	;
     4906:	1c 41 14 00 	mov	20(r1),	r12	;0x00014
-    490a:	b0 12 58 4f 	call	#20312		;#0x4f58
+    490a:	b0 12 16 4f 	call	#20246		;#0x4f16
     490e:	06 4c       	mov	r12,	r6	;
     4910:	1c 41 24 00 	mov	36(r1),	r12	;0x00024
-    4914:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4914:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4918:	06 dc       	bis	r12,	r6	;
     491a:	1c 41 24 00 	mov	36(r1),	r12	;0x00024
-    491e:	b0 12 62 4f 	call	#20322		;#0x4f62
+    491e:	b0 12 20 4f 	call	#20256		;#0x4f20
     4922:	07 4c       	mov	r12,	r7	;
     4924:	1c 41 14 00 	mov	20(r1),	r12	;0x00014
-    4928:	b0 12 da 4f 	call	#20442		;#0x4fda
+    4928:	b0 12 7a 4f 	call	#20346		;#0x4f7a
     492c:	07 dc       	bis	r12,	r7	;
     492e:	1c 41 14 00 	mov	20(r1),	r12	;0x00014
-    4932:	b0 12 62 4f 	call	#20322		;#0x4f62
+    4932:	b0 12 20 4f 	call	#20256		;#0x4f20
     4936:	05 4c       	mov	r12,	r5	;
     4938:	1c 41 24 00 	mov	36(r1),	r12	;0x00024
-    493c:	b0 12 da 4f 	call	#20442		;#0x4fda
+    493c:	b0 12 7a 4f 	call	#20346		;#0x4f7a
     4940:	0c d5       	bis	r5,	r12	;
     4942:	07 ea       	xor	r10,	r7	;
     4944:	06 ec       	xor	r12,	r6	;
     4946:	1c 41 14 00 	mov	20(r1),	r12	;0x00014
-    494a:	b0 12 e2 4f 	call	#20450		;#0x4fe2
+    494a:	b0 12 82 4f 	call	#20354		;#0x4f82
     494e:	05 4c       	mov	r12,	r5	;
     4950:	1c 41 24 00 	mov	36(r1),	r12	;0x00024
-    4954:	b0 12 5e 4f 	call	#20318		;#0x4f5e
+    4954:	b0 12 1c 4f 	call	#20252		;#0x4f1c
     4958:	05 dc       	bis	r12,	r5	;
     495a:	1c 41 24 00 	mov	36(r1),	r12	;0x00024
-    495e:	b0 12 e2 4f 	call	#20450		;#0x4fe2
+    495e:	b0 12 82 4f 	call	#20354		;#0x4f82
     4962:	0a 4c       	mov	r12,	r10	;
     4964:	1c 41 14 00 	mov	20(r1),	r12	;0x00014
-    4968:	b0 12 5e 4f 	call	#20318		;#0x4f5e
+    4968:	b0 12 1c 4f 	call	#20252		;#0x4f1c
     496c:	0a dc       	bis	r12,	r10	;
     496e:	0a e7       	xor	r7,	r10	;
     4970:	06 e5       	xor	r5,	r6	;
@@ -872,7 +872,7 @@ Disassembly of section .text:
     4974:	16 61 10 00 	addc	16(r1),	r6	;0x00010
     4978:	81 46 10 00 	mov	r6,	16(r1)	; 0x0010
     497c:	1c 41 1c 00 	mov	28(r1),	r12	;0x0001c
-    4980:	b0 12 50 4f 	call	#20304		;#0x4f50
+    4980:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     4984:	1d 41 08 00 	mov	8(r1),	r13	;
     4988:	12 c3       	clrc			
     498a:	0d 10       	rrc	r13		;
@@ -881,7 +881,7 @@ Disassembly of section .text:
     4990:	05 4c       	mov	r12,	r5	;
     4992:	05 dd       	bis	r13,	r5	;
     4994:	1c 41 08 00 	mov	8(r1),	r12	;
-    4998:	b0 12 50 4f 	call	#20304		;#0x4f50
+    4998:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     499c:	1d 41 1c 00 	mov	28(r1),	r13	;0x0001c
     49a0:	12 c3       	clrc			
     49a2:	0d 10       	rrc	r13		;
@@ -894,28 +894,28 @@ Disassembly of section .text:
     49b2:	04 54       	rla	r4		;
     49b4:	04 54       	rla	r4		;
     49b6:	1c 41 08 00 	mov	8(r1),	r12	;
-    49ba:	b0 12 d2 4f 	call	#20434		;#0x4fd2
+    49ba:	b0 12 72 4f 	call	#20338		;#0x4f72
     49be:	04 dc       	bis	r12,	r4	;
     49c0:	16 41 08 00 	mov	8(r1),	r6	;
     49c4:	06 56       	rla	r6		;
     49c6:	06 56       	rla	r6		;
     49c8:	06 56       	rla	r6		;
     49ca:	1c 41 1c 00 	mov	28(r1),	r12	;0x0001c
-    49ce:	b0 12 d2 4f 	call	#20434		;#0x4fd2
+    49ce:	b0 12 72 4f 	call	#20338		;#0x4f72
     49d2:	06 dc       	bis	r12,	r6	;
     49d4:	04 e5       	xor	r5,	r4	;
     49d6:	06 e7       	xor	r7,	r6	;
     49d8:	1c 41 08 00 	mov	8(r1),	r12	;
-    49dc:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    49dc:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     49e0:	05 4c       	mov	r12,	r5	;
     49e2:	1c 41 1c 00 	mov	28(r1),	r12	;0x0001c
-    49e6:	b0 12 58 4f 	call	#20312		;#0x4f58
+    49e6:	b0 12 16 4f 	call	#20246		;#0x4f16
     49ea:	05 dc       	bis	r12,	r5	;
     49ec:	1c 41 1c 00 	mov	28(r1),	r12	;0x0001c
-    49f0:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    49f0:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     49f4:	07 4c       	mov	r12,	r7	;
     49f6:	1c 41 08 00 	mov	8(r1),	r12	;
-    49fa:	b0 12 58 4f 	call	#20312		;#0x4f58
+    49fa:	b0 12 16 4f 	call	#20246		;#0x4f16
     49fe:	0c d7       	bis	r7,	r12	;
     4a00:	04 ec       	xor	r12,	r4	;
     4a02:	06 e5       	xor	r5,	r6	;
@@ -969,42 +969,42 @@ Disassembly of section .text:
     4aac:	0d 6e       	addc	r14,	r13	;
     4aae:	81 4d 10 00 	mov	r13,	16(r1)	; 0x0010
     4ab2:	1c 41 26 00 	mov	38(r1),	r12	;0x00026
-    4ab6:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4ab6:	b0 12 16 4f 	call	#20246		;#0x4f16
     4aba:	0a 4c       	mov	r12,	r10	;
     4abc:	1c 41 16 00 	mov	22(r1),	r12	;0x00016
-    4ac0:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4ac0:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4ac4:	0a dc       	bis	r12,	r10	;
     4ac6:	1c 41 16 00 	mov	22(r1),	r12	;0x00016
-    4aca:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4aca:	b0 12 16 4f 	call	#20246		;#0x4f16
     4ace:	06 4c       	mov	r12,	r6	;
     4ad0:	1c 41 26 00 	mov	38(r1),	r12	;0x00026
-    4ad4:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4ad4:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4ad8:	06 dc       	bis	r12,	r6	;
     4ada:	1c 41 26 00 	mov	38(r1),	r12	;0x00026
-    4ade:	b0 12 62 4f 	call	#20322		;#0x4f62
+    4ade:	b0 12 20 4f 	call	#20256		;#0x4f20
     4ae2:	07 4c       	mov	r12,	r7	;
     4ae4:	1c 41 16 00 	mov	22(r1),	r12	;0x00016
-    4ae8:	b0 12 da 4f 	call	#20442		;#0x4fda
+    4ae8:	b0 12 7a 4f 	call	#20346		;#0x4f7a
     4aec:	07 dc       	bis	r12,	r7	;
     4aee:	1c 41 16 00 	mov	22(r1),	r12	;0x00016
-    4af2:	b0 12 62 4f 	call	#20322		;#0x4f62
+    4af2:	b0 12 20 4f 	call	#20256		;#0x4f20
     4af6:	05 4c       	mov	r12,	r5	;
     4af8:	1c 41 26 00 	mov	38(r1),	r12	;0x00026
-    4afc:	b0 12 da 4f 	call	#20442		;#0x4fda
+    4afc:	b0 12 7a 4f 	call	#20346		;#0x4f7a
     4b00:	0c d5       	bis	r5,	r12	;
     4b02:	07 ea       	xor	r10,	r7	;
     4b04:	06 ec       	xor	r12,	r6	;
     4b06:	1c 41 16 00 	mov	22(r1),	r12	;0x00016
-    4b0a:	b0 12 e2 4f 	call	#20450		;#0x4fe2
+    4b0a:	b0 12 82 4f 	call	#20354		;#0x4f82
     4b0e:	05 4c       	mov	r12,	r5	;
     4b10:	1c 41 26 00 	mov	38(r1),	r12	;0x00026
-    4b14:	b0 12 5e 4f 	call	#20318		;#0x4f5e
+    4b14:	b0 12 1c 4f 	call	#20252		;#0x4f1c
     4b18:	05 dc       	bis	r12,	r5	;
     4b1a:	1c 41 26 00 	mov	38(r1),	r12	;0x00026
-    4b1e:	b0 12 e2 4f 	call	#20450		;#0x4fe2
+    4b1e:	b0 12 82 4f 	call	#20354		;#0x4f82
     4b22:	0a 4c       	mov	r12,	r10	;
     4b24:	1c 41 16 00 	mov	22(r1),	r12	;0x00016
-    4b28:	b0 12 5e 4f 	call	#20318		;#0x4f5e
+    4b28:	b0 12 1c 4f 	call	#20252		;#0x4f1c
     4b2c:	0a dc       	bis	r12,	r10	;
     4b2e:	0a e7       	xor	r7,	r10	;
     4b30:	06 e5       	xor	r5,	r6	;
@@ -1012,7 +1012,7 @@ Disassembly of section .text:
     4b34:	16 61 10 00 	addc	16(r1),	r6	;0x00010
     4b38:	81 46 10 00 	mov	r6,	16(r1)	; 0x0010
     4b3c:	1c 41 1e 00 	mov	30(r1),	r12	;0x0001e
-    4b40:	b0 12 50 4f 	call	#20304		;#0x4f50
+    4b40:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     4b44:	1d 41 0a 00 	mov	10(r1),	r13	;0x0000a
     4b48:	12 c3       	clrc			
     4b4a:	0d 10       	rrc	r13		;
@@ -1021,7 +1021,7 @@ Disassembly of section .text:
     4b50:	05 4c       	mov	r12,	r5	;
     4b52:	05 dd       	bis	r13,	r5	;
     4b54:	1c 41 0a 00 	mov	10(r1),	r12	;0x0000a
-    4b58:	b0 12 50 4f 	call	#20304		;#0x4f50
+    4b58:	b0 12 0e 4f 	call	#20238		;#0x4f0e
     4b5c:	1d 41 1e 00 	mov	30(r1),	r13	;0x0001e
     4b60:	12 c3       	clrc			
     4b62:	0d 10       	rrc	r13		;
@@ -1034,28 +1034,28 @@ Disassembly of section .text:
     4b72:	04 54       	rla	r4		;
     4b74:	04 54       	rla	r4		;
     4b76:	1c 41 0a 00 	mov	10(r1),	r12	;0x0000a
-    4b7a:	b0 12 d2 4f 	call	#20434		;#0x4fd2
+    4b7a:	b0 12 72 4f 	call	#20338		;#0x4f72
     4b7e:	04 dc       	bis	r12,	r4	;
     4b80:	16 41 0a 00 	mov	10(r1),	r6	;0x0000a
     4b84:	06 56       	rla	r6		;
     4b86:	06 56       	rla	r6		;
     4b88:	06 56       	rla	r6		;
     4b8a:	1c 41 1e 00 	mov	30(r1),	r12	;0x0001e
-    4b8e:	b0 12 d2 4f 	call	#20434		;#0x4fd2
+    4b8e:	b0 12 72 4f 	call	#20338		;#0x4f72
     4b92:	06 dc       	bis	r12,	r6	;
     4b94:	04 e5       	xor	r5,	r4	;
     4b96:	06 e7       	xor	r7,	r6	;
     4b98:	1c 41 0a 00 	mov	10(r1),	r12	;0x0000a
-    4b9c:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4b9c:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4ba0:	05 4c       	mov	r12,	r5	;
     4ba2:	1c 41 1e 00 	mov	30(r1),	r12	;0x0001e
-    4ba6:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4ba6:	b0 12 16 4f 	call	#20246		;#0x4f16
     4baa:	05 dc       	bis	r12,	r5	;
     4bac:	1c 41 1e 00 	mov	30(r1),	r12	;0x0001e
-    4bb0:	b0 12 ee 4f 	call	#20462		;#0x4fee
+    4bb0:	b0 12 8e 4f 	call	#20366		;#0x4f8e
     4bb4:	07 4c       	mov	r12,	r7	;
     4bb6:	1c 41 0a 00 	mov	10(r1),	r12	;0x0000a
-    4bba:	b0 12 58 4f 	call	#20312		;#0x4f58
+    4bba:	b0 12 16 4f 	call	#20246		;#0x4f16
     4bbe:	0c d7       	bis	r7,	r12	;
     4bc0:	04 ec       	xor	r12,	r4	;
     4bc2:	06 e5       	xor	r5,	r6	;
@@ -1083,7 +1083,7 @@ Disassembly of section .text:
     4c0c:	81 4a 0c 00 	mov	r10,	12(r1)	; 0x000c
     4c10:	16 61 10 00 	addc	16(r1),	r6	;0x00010
     4c14:	81 46 20 00 	mov	r6,	32(r1)	; 0x0020
-    4c18:	b1 90 d2 51 	cmp	#20946,	4(r1)	;#0x51d2
+    4c18:	b1 90 52 51 	cmp	#20818,	4(r1)	;#0x5152
     4c1c:	04 00 
     4c1e:	02 24       	jz	$+6      	;abs 0x4c24
     4c20:	30 40 48 45 	br	#0x4548		;
@@ -1165,24 +1165,24 @@ Disassembly of section .text:
     4d18:	06 12       	push	r6		;
     4d1a:	05 12       	push	r5		;
     4d1c:	04 12       	push	r4		;
-    4d1e:	31 80 1a 00 	sub	#26,	r1	;#0x001a
-    4d22:	07 4c       	mov	r12,	r7	;
-    4d24:	05 4d       	mov	r13,	r5	;
+    4d1e:	31 80 14 00 	sub	#20,	r1	;#0x0014
+    4d22:	06 4c       	mov	r12,	r6	;
+    4d24:	04 4d       	mov	r13,	r4	;
     4d26:	1c 4c 28 00 	mov	40(r12),r12	;0x00028
-    4d2a:	1d 47 2a 00 	mov	42(r7),	r13	;0x0002a
+    4d2a:	1d 46 2a 00 	mov	42(r6),	r13	;0x0002a
     4d2e:	7e 40 78 00 	mov.b	#120,	r14	;#0x0078
     4d32:	4f 43       	clr.b	r15		;
     4d34:	0e 8c       	sub	r12,	r14	;
     4d36:	0f 7d       	subc	r13,	r15	;
-    4d38:	81 4e 06 00 	mov	r14,	6(r1)	;
-    4d3c:	81 4f 08 00 	mov	r15,	8(r1)	;
+    4d38:	81 4e 02 00 	mov	r14,	2(r1)	;
+    4d3c:	81 4f 04 00 	mov	r15,	4(r1)	;
     4d40:	0f 93       	cmp	#0,	r15	;r3 As==00
     4d42:	09 20       	jnz	$+20     	;abs 0x4d56
-    4d44:	1e 41 08 00 	mov	8(r1),	r14	;
+    4d44:	1e 41 04 00 	mov	4(r1),	r14	;
     4d48:	0e 93       	cmp	#0,	r14	;r3 As==00
     4d4a:	0e 20       	jnz	$+30     	;abs 0x4d68
     4d4c:	7f 40 40 00 	mov.b	#64,	r15	;#0x0040
-    4d50:	1f 91 06 00 	cmp	6(r1),	r15	;
+    4d50:	1f 91 02 00 	cmp	2(r1),	r15	;
     4d54:	09 2c       	jc	$+20     	;abs 0x4d68
 
 00004d56 <.L32>:
@@ -1190,121 +1190,135 @@ Disassembly of section .text:
     4d5a:	4f 43       	clr.b	r15		;
     4d5c:	0e 8c       	sub	r12,	r14	;
     4d5e:	0f 7d       	subc	r13,	r15	;
-    4d60:	81 4e 06 00 	mov	r14,	6(r1)	;
-    4d64:	81 4f 08 00 	mov	r15,	8(r1)	;
+    4d60:	81 4e 02 00 	mov	r14,	2(r1)	;
+    4d64:	81 4f 04 00 	mov	r15,	4(r1)	;
 
 00004d68 <.L28>:
-    4d68:	28 47       	mov	@r7,	r8	;
-    4d6a:	19 47 02 00 	mov	2(r7),	r9	;
-    4d6e:	1a 47 04 00 	mov	4(r7),	r10	;
-    4d72:	1b 47 06 00 	mov	6(r7),	r11	;
-    4d76:	7c 40 20 00 	mov.b	#32,	r12	;#0x0020
-    4d7a:	b0 12 72 50 	call	#20594		;#0x5072
-    4d7e:	81 4d 04 00 	mov	r13,	4(r1)	;
-    4d82:	81 4c 02 00 	mov	r12,	2(r1)	;
-    4d86:	a1 47 00 00 	mov	@r7,	0(r1)	;
-    4d8a:	1c 47 02 00 	mov	2(r7),	r12	;
-    4d8e:	b0 12 5c 4f 	call	#20316		;#0x4f5c
-    4d92:	0a 4c       	mov	r12,	r10	;
-    4d94:	2c 41       	mov	@r1,	r12	;
-    4d96:	b0 12 e6 4f 	call	#20454		;#0x4fe6
-    4d9a:	0a dc       	bis	r12,	r10	;
-    4d9c:	2c 41       	mov	@r1,	r12	;
-    4d9e:	b0 12 5c 4f 	call	#20316		;#0x4f5c
-    4da2:	06 4c       	mov	r12,	r6	;
-    4da4:	1c 47 02 00 	mov	2(r7),	r12	;
-    4da8:	b0 12 e6 4f 	call	#20454		;#0x4fe6
-    4dac:	0c d6       	bis	r6,	r12	;
-    4dae:	04 4a       	mov	r10,	r4	;
-    4db0:	34 f0 00 ff 	and	#-256,	r4	;#0xff00
-    4db4:	3c f0 00 ff 	and	#-256,	r12	;#0xff00
-    4db8:	81 4c 0a 00 	mov	r12,	10(r1)	; 0x000a
-    4dbc:	1c 47 02 00 	mov	2(r7),	r12	;
-    4dc0:	b0 12 e6 4f 	call	#20454		;#0x4fe6
-    4dc4:	06 4c       	mov	r12,	r6	;
-    4dc6:	2c 41       	mov	@r1,	r12	;
-    4dc8:	b0 12 5c 4f 	call	#20316		;#0x4f5c
-    4dcc:	06 dc       	bis	r12,	r6	;
-    4dce:	76 f0 ff 00 	and.b	#255,	r6	;#0x00ff
-    4dd2:	0c 4a       	mov	r10,	r12	;
-    4dd4:	7c f0 ff 00 	and.b	#255,	r12	;#0x00ff
-    4dd8:	1c d1 0a 00 	bis	10(r1),	r12	;0x0000a
-    4ddc:	0d 44       	mov	r4,	r13	;
-    4dde:	0d d6       	bis	r6,	r13	;
-    4de0:	08 4d       	mov	r13,	r8	;
-    4de2:	09 4c       	mov	r12,	r9	;
-    4de4:	4a 43       	clr.b	r10		;
-    4de6:	4b 43       	clr.b	r11		;
-    4de8:	7c 40 20 00 	mov.b	#32,	r12	;#0x0020
-    4dec:	b0 12 ac 4f 	call	#20396		;#0x4fac
-    4df0:	81 4c 00 00 	mov	r12,	0(r1)	;
-    4df4:	81 4d 0a 00 	mov	r13,	10(r1)	; 0x000a
-    4df8:	81 4e 0c 00 	mov	r14,	12(r1)	; 0x000c
-    4dfc:	81 4f 0e 00 	mov	r15,	14(r1)	; 0x000e
-    4e00:	1c 41 04 00 	mov	4(r1),	r12	;
-    4e04:	b0 12 5c 4f 	call	#20316		;#0x4f5c
-    4e08:	04 4c       	mov	r12,	r4	;
-    4e0a:	1c 41 02 00 	mov	2(r1),	r12	;
-    4e0e:	b0 12 e6 4f 	call	#20454		;#0x4fe6
-    4e12:	04 dc       	bis	r12,	r4	;
-    4e14:	1c 41 02 00 	mov	2(r1),	r12	;
-    4e18:	b0 12 5c 4f 	call	#20316		;#0x4f5c
-    4e1c:	0a 4c       	mov	r12,	r10	;
-    4e1e:	1c 41 04 00 	mov	4(r1),	r12	;
-    4e22:	b0 12 e6 4f 	call	#20454		;#0x4fe6
-    4e26:	0a dc       	bis	r12,	r10	;
-    4e28:	0f 44       	mov	r4,	r15	;
-    4e2a:	3f f0 00 ff 	and	#-256,	r15	;#0xff00
-    4e2e:	81 4f 10 00 	mov	r15,	16(r1)	; 0x0010
-    4e32:	3a f0 00 ff 	and	#-256,	r10	;#0xff00
-    4e36:	1c 41 04 00 	mov	4(r1),	r12	;
-    4e3a:	b0 12 e6 4f 	call	#20454		;#0x4fe6
-    4e3e:	06 4c       	mov	r12,	r6	;
-    4e40:	1c 41 02 00 	mov	2(r1),	r12	;
-    4e44:	b0 12 5c 4f 	call	#20316		;#0x4f5c
-    4e48:	06 dc       	bis	r12,	r6	;
-    4e4a:	76 f0 ff 00 	and.b	#255,	r6	;#0x00ff
-    4e4e:	0c 44       	mov	r4,	r12	;
-    4e50:	7c f0 ff 00 	and.b	#255,	r12	;#0x00ff
-    4e54:	0a dc       	bis	r12,	r10	;
-    4e56:	1d 41 10 00 	mov	16(r1),	r13	;0x00010
-    4e5a:	0d d6       	bis	r6,	r13	;
-    4e5c:	2d d1       	bis	@r1,	r13	;
-    4e5e:	81 4d 12 00 	mov	r13,	18(r1)	; 0x0012
-    4e62:	1a d1 0a 00 	bis	10(r1),	r10	;0x0000a
-    4e66:	81 4a 14 00 	mov	r10,	20(r1)	; 0x0014
-    4e6a:	91 41 0c 00 	mov	12(r1),	22(r1)	;0x0000c, 0x0016
-    4e6e:	16 00 
-    4e70:	91 41 0e 00 	mov	14(r1),	24(r1)	;0x0000e, 0x0018
-    4e74:	18 00 
-    4e76:	3a 40 a0 41 	mov	#16800,	r10	;#0x41a0
-    4e7a:	1e 41 06 00 	mov	6(r1),	r14	;
-    4e7e:	1f 41 08 00 	mov	8(r1),	r15	;
-    4e82:	3d 40 92 50 	mov	#20626,	r13	;#0x5092
-    4e86:	0c 47       	mov	r7,	r12	;
-    4e88:	8a 12       	call	r10		;
-    4e8a:	7e 42       	mov.b	#8,	r14	;r2 As==11
-    4e8c:	4f 43       	clr.b	r15		;
-    4e8e:	0d 41       	mov	r1,	r13	;
-    4e90:	3d 50 12 00 	add	#18,	r13	;#0x0012
-    4e94:	0c 47       	mov	r7,	r12	;
-    4e96:	8a 12       	call	r10		;
-    4e98:	05 93       	cmp	#0,	r5	;r3 As==00
-    4e9a:	51 24       	jz	$+164    	;abs 0x4f3e
-    4e9c:	0a 47       	mov	r7,	r10	;
-    4e9e:	3a 52       	add	#8,	r10	;r2 As==11
-    4ea0:	04 45       	mov	r5,	r4	;
-    4ea2:	34 50 20 00 	add	#32,	r4	;#0x0020
-    4ea6:	76 40 18 00 	mov.b	#24,	r6	;#0x0018
+    4d68:	91 46 04 00 	mov	4(r6),	0(r1)	;
+    4d6c:	00 00 
+    4d6e:	1c 46 06 00 	mov	6(r6),	r12	;
+    4d72:	b0 12 1a 4f 	call	#20250		;#0x4f1a
+    4d76:	0a 4c       	mov	r12,	r10	;
+    4d78:	2c 41       	mov	@r1,	r12	;
+    4d7a:	b0 12 86 4f 	call	#20358		;#0x4f86
+    4d7e:	0a dc       	bis	r12,	r10	;
+    4d80:	2c 41       	mov	@r1,	r12	;
+    4d82:	b0 12 1a 4f 	call	#20250		;#0x4f1a
+    4d86:	07 4c       	mov	r12,	r7	;
+    4d88:	1c 46 06 00 	mov	6(r6),	r12	;
+    4d8c:	b0 12 86 4f 	call	#20358		;#0x4f86
+    4d90:	0c d7       	bis	r7,	r12	;
+    4d92:	05 4a       	mov	r10,	r5	;
+    4d94:	35 f0 00 ff 	and	#-256,	r5	;#0xff00
+    4d98:	3c f0 00 ff 	and	#-256,	r12	;#0xff00
+    4d9c:	81 4c 06 00 	mov	r12,	6(r1)	;
+    4da0:	1c 46 06 00 	mov	6(r6),	r12	;
+    4da4:	b0 12 86 4f 	call	#20358		;#0x4f86
+    4da8:	07 4c       	mov	r12,	r7	;
+    4daa:	2c 41       	mov	@r1,	r12	;
+    4dac:	b0 12 1a 4f 	call	#20250		;#0x4f1a
+    4db0:	07 dc       	bis	r12,	r7	;
+    4db2:	77 f0 ff 00 	and.b	#255,	r7	;#0x00ff
+    4db6:	7a f0 ff 00 	and.b	#255,	r10	;#0x00ff
+    4dba:	1a d1 06 00 	bis	6(r1),	r10	;
+    4dbe:	81 4a 06 00 	mov	r10,	6(r1)	;
+    4dc2:	05 d7       	bis	r7,	r5	;
+    4dc4:	81 45 08 00 	mov	r5,	8(r1)	;
+    4dc8:	a1 46 00 00 	mov	@r6,	0(r1)	;
+    4dcc:	1c 46 02 00 	mov	2(r6),	r12	;
+    4dd0:	b0 12 1a 4f 	call	#20250		;#0x4f1a
+    4dd4:	0a 4c       	mov	r12,	r10	;
+    4dd6:	2c 41       	mov	@r1,	r12	;
+    4dd8:	b0 12 86 4f 	call	#20358		;#0x4f86
+    4ddc:	0a dc       	bis	r12,	r10	;
+    4dde:	2c 41       	mov	@r1,	r12	;
+    4de0:	b0 12 1a 4f 	call	#20250		;#0x4f1a
+    4de4:	05 4c       	mov	r12,	r5	;
+    4de6:	1c 46 02 00 	mov	2(r6),	r12	;
+    4dea:	b0 12 86 4f 	call	#20358		;#0x4f86
+    4dee:	05 dc       	bis	r12,	r5	;
+    4df0:	0f 4a       	mov	r10,	r15	;
+    4df2:	3f f0 00 ff 	and	#-256,	r15	;#0xff00
+    4df6:	81 4f 0a 00 	mov	r15,	10(r1)	; 0x000a
+    4dfa:	35 f0 00 ff 	and	#-256,	r5	;#0xff00
+    4dfe:	1c 46 02 00 	mov	2(r6),	r12	;
+    4e02:	b0 12 86 4f 	call	#20358		;#0x4f86
+    4e06:	07 4c       	mov	r12,	r7	;
+    4e08:	2c 41       	mov	@r1,	r12	;
+    4e0a:	b0 12 1a 4f 	call	#20250		;#0x4f1a
+    4e0e:	07 dc       	bis	r12,	r7	;
+    4e10:	77 f0 ff 00 	and.b	#255,	r7	;#0x00ff
+    4e14:	7a f0 ff 00 	and.b	#255,	r10	;#0x00ff
+    4e18:	0a d5       	bis	r5,	r10	;
+    4e1a:	1c 41 0a 00 	mov	10(r1),	r12	;0x0000a
+    4e1e:	0c d7       	bis	r7,	r12	;
+    4e20:	91 41 08 00 	mov	8(r1),	12(r1)	; 0x000c
+    4e24:	0c 00 
+    4e26:	91 41 06 00 	mov	6(r1),	14(r1)	; 0x000e
+    4e2a:	0e 00 
+    4e2c:	81 4c 10 00 	mov	r12,	16(r1)	; 0x0010
+    4e30:	81 4a 12 00 	mov	r10,	18(r1)	; 0x0012
+    4e34:	3a 40 a0 41 	mov	#16800,	r10	;#0x41a0
+    4e38:	1e 41 02 00 	mov	2(r1),	r14	;
+    4e3c:	1f 41 04 00 	mov	4(r1),	r15	;
+    4e40:	3d 40 12 50 	mov	#20498,	r13	;#0x5012
+    4e44:	0c 46       	mov	r6,	r12	;
+    4e46:	8a 12       	call	r10		;
+    4e48:	7e 42       	mov.b	#8,	r14	;r2 As==11
+    4e4a:	4f 43       	clr.b	r15		;
+    4e4c:	0d 41       	mov	r1,	r13	;
+    4e4e:	3d 50 0c 00 	add	#12,	r13	;#0x000c
+    4e52:	0c 46       	mov	r6,	r12	;
+    4e54:	8a 12       	call	r10		;
+    4e56:	04 93       	cmp	#0,	r4	;r3 As==00
+    4e58:	51 24       	jz	$+164    	;abs 0x4efc
+    4e5a:	0a 46       	mov	r6,	r10	;
+    4e5c:	3a 52       	add	#8,	r10	;r2 As==11
+    4e5e:	05 44       	mov	r4,	r5	;
+    4e60:	35 50 20 00 	add	#32,	r5	;#0x0020
+    4e64:	76 40 18 00 	mov.b	#24,	r6	;#0x0018
 
-00004eaa <.L31>:
-    4eaa:	2c 4a       	mov	@r10,	r12	;
-    4eac:	1d 4a 02 00 	mov	2(r10),	r13	;
-    4eb0:	0e 46       	mov	r6,	r14	;
-    4eb2:	b0 12 6c 50 	call	#20588		;#0x506c
-    4eb6:	c5 4c 00 00 	mov.b	r12,	0(r5)	;
-    4eba:	3c 4a       	mov	@r10+,	r12	;
-    4ebc:	3d 4a       	mov	@r10+,	r13	;
+00004e68 <.L31>:
+    4e68:	2c 4a       	mov	@r10,	r12	;
+    4e6a:	1d 4a 02 00 	mov	2(r10),	r13	;
+    4e6e:	0e 46       	mov	r6,	r14	;
+    4e70:	b0 12 0c 50 	call	#20492		;#0x500c
+    4e74:	c4 4c 00 00 	mov.b	r12,	0(r4)	;
+    4e78:	3c 4a       	mov	@r10+,	r12	;
+    4e7a:	3d 4a       	mov	@r10+,	r13	;
+    4e7c:	12 c3       	clrc			
+    4e7e:	0d 10       	rrc	r13		;
+    4e80:	0c 10       	rrc	r12		;
+    4e82:	12 c3       	clrc			
+    4e84:	0d 10       	rrc	r13		;
+    4e86:	0c 10       	rrc	r12		;
+    4e88:	12 c3       	clrc			
+    4e8a:	0d 10       	rrc	r13		;
+    4e8c:	0c 10       	rrc	r12		;
+    4e8e:	12 c3       	clrc			
+    4e90:	0d 10       	rrc	r13		;
+    4e92:	0c 10       	rrc	r12		;
+    4e94:	12 c3       	clrc			
+    4e96:	0d 10       	rrc	r13		;
+    4e98:	0c 10       	rrc	r12		;
+    4e9a:	12 c3       	clrc			
+    4e9c:	0d 10       	rrc	r13		;
+    4e9e:	0c 10       	rrc	r12		;
+    4ea0:	12 c3       	clrc			
+    4ea2:	0d 10       	rrc	r13		;
+    4ea4:	0c 10       	rrc	r12		;
+    4ea6:	12 c3       	clrc			
+    4ea8:	0d 10       	rrc	r13		;
+    4eaa:	0c 10       	rrc	r12		;
+    4eac:	12 c3       	clrc			
+    4eae:	0d 10       	rrc	r13		;
+    4eb0:	0c 10       	rrc	r12		;
+    4eb2:	12 c3       	clrc			
+    4eb4:	0d 10       	rrc	r13		;
+    4eb6:	0c 10       	rrc	r12		;
+    4eb8:	12 c3       	clrc			
+    4eba:	0d 10       	rrc	r13		;
+    4ebc:	0c 10       	rrc	r12		;
     4ebe:	12 c3       	clrc			
     4ec0:	0d 10       	rrc	r13		;
     4ec2:	0c 10       	rrc	r12		;
@@ -1320,349 +1334,277 @@ Disassembly of section .text:
     4ed6:	12 c3       	clrc			
     4ed8:	0d 10       	rrc	r13		;
     4eda:	0c 10       	rrc	r12		;
-    4edc:	12 c3       	clrc			
-    4ede:	0d 10       	rrc	r13		;
-    4ee0:	0c 10       	rrc	r12		;
-    4ee2:	12 c3       	clrc			
-    4ee4:	0d 10       	rrc	r13		;
-    4ee6:	0c 10       	rrc	r12		;
-    4ee8:	12 c3       	clrc			
-    4eea:	0d 10       	rrc	r13		;
-    4eec:	0c 10       	rrc	r12		;
-    4eee:	12 c3       	clrc			
-    4ef0:	0d 10       	rrc	r13		;
-    4ef2:	0c 10       	rrc	r12		;
-    4ef4:	12 c3       	clrc			
-    4ef6:	0d 10       	rrc	r13		;
-    4ef8:	0c 10       	rrc	r12		;
-    4efa:	12 c3       	clrc			
-    4efc:	0d 10       	rrc	r13		;
-    4efe:	0c 10       	rrc	r12		;
-    4f00:	12 c3       	clrc			
-    4f02:	0d 10       	rrc	r13		;
-    4f04:	0c 10       	rrc	r12		;
-    4f06:	12 c3       	clrc			
-    4f08:	0d 10       	rrc	r13		;
-    4f0a:	0c 10       	rrc	r12		;
-    4f0c:	12 c3       	clrc			
-    4f0e:	0d 10       	rrc	r13		;
-    4f10:	0c 10       	rrc	r12		;
-    4f12:	12 c3       	clrc			
-    4f14:	0d 10       	rrc	r13		;
-    4f16:	0c 10       	rrc	r12		;
-    4f18:	12 c3       	clrc			
-    4f1a:	0d 10       	rrc	r13		;
-    4f1c:	0c 10       	rrc	r12		;
-    4f1e:	c5 4c 01 00 	mov.b	r12,	1(r5)	;
-    4f22:	1c 4a fc ff 	mov	-4(r10),r12	;
-    4f26:	1d 4a fe ff 	mov	-2(r10),r13	;
-    4f2a:	b0 12 32 50 	call	#20530		;#0x5032
-    4f2e:	c5 4c 02 00 	mov.b	r12,	2(r5)	;
-    4f32:	d5 4a fc ff 	mov.b	-4(r10),3(r5)	;
-    4f36:	03 00 
-    4f38:	25 52       	add	#4,	r5	;r2 As==10
-    4f3a:	05 94       	cmp	r4,	r5	;
-    4f3c:	b6 23       	jnz	$-146    	;abs 0x4eaa
+    4edc:	c4 4c 01 00 	mov.b	r12,	1(r4)	;
+    4ee0:	1c 4a fc ff 	mov	-4(r10),r12	;
+    4ee4:	1d 4a fe ff 	mov	-2(r10),r13	;
+    4ee8:	b0 12 d2 4f 	call	#20434		;#0x4fd2
+    4eec:	c4 4c 02 00 	mov.b	r12,	2(r4)	;
+    4ef0:	d4 4a fc ff 	mov.b	-4(r10),3(r4)	;
+    4ef4:	03 00 
+    4ef6:	24 52       	add	#4,	r4	;r2 As==10
+    4ef8:	04 95       	cmp	r5,	r4	;
+    4efa:	b6 23       	jnz	$-146    	;abs 0x4e68
 
-00004f3e <.L27>:
-    4f3e:	31 50 1a 00 	add	#26,	r1	;#0x001a
-    4f42:	34 41       	pop	r4		;
-    4f44:	35 41       	pop	r5		;
-    4f46:	36 41       	pop	r6		;
-    4f48:	37 41       	pop	r7		;
-    4f4a:	3a 41       	pop	r10		;
-    4f4c:	30 41       	ret			
+00004efc <.L27>:
+    4efc:	31 50 14 00 	add	#20,	r1	;#0x0014
+    4f00:	34 41       	pop	r4		;
+    4f02:	35 41       	pop	r5		;
+    4f04:	36 41       	pop	r6		;
+    4f06:	37 41       	pop	r7		;
+    4f08:	3a 41       	pop	r10		;
+    4f0a:	30 41       	ret			
 
-00004f4e <__mspabi_slli_15>:
-    4f4e:	0c 5c       	rla	r12		;
+00004f0c <__mspabi_slli_15>:
+    4f0c:	0c 5c       	rla	r12		;
 
-00004f50 <__mspabi_slli_14>:
+00004f0e <__mspabi_slli_14>:
+    4f0e:	0c 5c       	rla	r12		;
+
+00004f10 <__mspabi_slli_13>:
+    4f10:	0c 5c       	rla	r12		;
+
+00004f12 <__mspabi_slli_12>:
+    4f12:	0c 5c       	rla	r12		;
+
+00004f14 <__mspabi_slli_11>:
+    4f14:	0c 5c       	rla	r12		;
+
+00004f16 <__mspabi_slli_10>:
+    4f16:	0c 5c       	rla	r12		;
+
+00004f18 <__mspabi_slli_9>:
+    4f18:	0c 5c       	rla	r12		;
+
+00004f1a <__mspabi_slli_8>:
+    4f1a:	0c 5c       	rla	r12		;
+
+00004f1c <__mspabi_slli_7>:
+    4f1c:	0c 5c       	rla	r12		;
+
+00004f1e <__mspabi_slli_6>:
+    4f1e:	0c 5c       	rla	r12		;
+
+00004f20 <__mspabi_slli_5>:
+    4f20:	0c 5c       	rla	r12		;
+
+00004f22 <__mspabi_slli_4>:
+    4f22:	0c 5c       	rla	r12		;
+
+00004f24 <__mspabi_slli_3>:
+    4f24:	0c 5c       	rla	r12		;
+
+00004f26 <__mspabi_slli_2>:
+    4f26:	0c 5c       	rla	r12		;
+
+00004f28 <__mspabi_slli_1>:
+    4f28:	0c 5c       	rla	r12		;
+    4f2a:	30 41       	ret			
+
+00004f2c <__mspabi_slll_15>:
+    4f2c:	0c 5c       	rla	r12		;
+    4f2e:	0d 6d       	rlc	r13		;
+
+00004f30 <__mspabi_slll_14>:
+    4f30:	0c 5c       	rla	r12		;
+    4f32:	0d 6d       	rlc	r13		;
+
+00004f34 <__mspabi_slll_13>:
+    4f34:	0c 5c       	rla	r12		;
+    4f36:	0d 6d       	rlc	r13		;
+
+00004f38 <__mspabi_slll_12>:
+    4f38:	0c 5c       	rla	r12		;
+    4f3a:	0d 6d       	rlc	r13		;
+
+00004f3c <__mspabi_slll_11>:
+    4f3c:	0c 5c       	rla	r12		;
+    4f3e:	0d 6d       	rlc	r13		;
+
+00004f40 <__mspabi_slll_10>:
+    4f40:	0c 5c       	rla	r12		;
+    4f42:	0d 6d       	rlc	r13		;
+
+00004f44 <__mspabi_slll_9>:
+    4f44:	0c 5c       	rla	r12		;
+    4f46:	0d 6d       	rlc	r13		;
+
+00004f48 <__mspabi_slll_8>:
+    4f48:	0c 5c       	rla	r12		;
+    4f4a:	0d 6d       	rlc	r13		;
+
+00004f4c <__mspabi_slll_7>:
+    4f4c:	0c 5c       	rla	r12		;
+    4f4e:	0d 6d       	rlc	r13		;
+
+00004f50 <__mspabi_slll_6>:
     4f50:	0c 5c       	rla	r12		;
+    4f52:	0d 6d       	rlc	r13		;
 
-00004f52 <__mspabi_slli_13>:
-    4f52:	0c 5c       	rla	r12		;
-
-00004f54 <__mspabi_slli_12>:
+00004f54 <__mspabi_slll_5>:
     4f54:	0c 5c       	rla	r12		;
+    4f56:	0d 6d       	rlc	r13		;
 
-00004f56 <__mspabi_slli_11>:
-    4f56:	0c 5c       	rla	r12		;
-
-00004f58 <__mspabi_slli_10>:
+00004f58 <__mspabi_slll_4>:
     4f58:	0c 5c       	rla	r12		;
+    4f5a:	0d 6d       	rlc	r13		;
 
-00004f5a <__mspabi_slli_9>:
-    4f5a:	0c 5c       	rla	r12		;
-
-00004f5c <__mspabi_slli_8>:
+00004f5c <__mspabi_slll_3>:
     4f5c:	0c 5c       	rla	r12		;
+    4f5e:	0d 6d       	rlc	r13		;
 
-00004f5e <__mspabi_slli_7>:
-    4f5e:	0c 5c       	rla	r12		;
-
-00004f60 <__mspabi_slli_6>:
+00004f60 <__mspabi_slll_2>:
     4f60:	0c 5c       	rla	r12		;
+    4f62:	0d 6d       	rlc	r13		;
 
-00004f62 <__mspabi_slli_5>:
-    4f62:	0c 5c       	rla	r12		;
-
-00004f64 <__mspabi_slli_4>:
+00004f64 <__mspabi_slll_1>:
     4f64:	0c 5c       	rla	r12		;
+    4f66:	0d 6d       	rlc	r13		;
+    4f68:	30 41       	ret			
 
-00004f66 <__mspabi_slli_3>:
-    4f66:	0c 5c       	rla	r12		;
+00004f6a <__mspabi_srli_15>:
+    4f6a:	12 c3       	clrc			
+    4f6c:	0c 10       	rrc	r12		;
 
-00004f68 <__mspabi_slli_2>:
-    4f68:	0c 5c       	rla	r12		;
+00004f6e <__mspabi_srli_14>:
+    4f6e:	12 c3       	clrc			
+    4f70:	0c 10       	rrc	r12		;
 
-00004f6a <__mspabi_slli_1>:
-    4f6a:	0c 5c       	rla	r12		;
-    4f6c:	30 41       	ret			
+00004f72 <__mspabi_srli_13>:
+    4f72:	12 c3       	clrc			
+    4f74:	0c 10       	rrc	r12		;
 
-00004f6e <__mspabi_slll_15>:
-    4f6e:	0c 5c       	rla	r12		;
-    4f70:	0d 6d       	rlc	r13		;
+00004f76 <__mspabi_srli_12>:
+    4f76:	12 c3       	clrc			
+    4f78:	0c 10       	rrc	r12		;
 
-00004f72 <__mspabi_slll_14>:
-    4f72:	0c 5c       	rla	r12		;
-    4f74:	0d 6d       	rlc	r13		;
+00004f7a <__mspabi_srli_11>:
+    4f7a:	12 c3       	clrc			
+    4f7c:	0c 10       	rrc	r12		;
 
-00004f76 <__mspabi_slll_13>:
-    4f76:	0c 5c       	rla	r12		;
-    4f78:	0d 6d       	rlc	r13		;
+00004f7e <__mspabi_srli_10>:
+    4f7e:	12 c3       	clrc			
+    4f80:	0c 10       	rrc	r12		;
 
-00004f7a <__mspabi_slll_12>:
-    4f7a:	0c 5c       	rla	r12		;
-    4f7c:	0d 6d       	rlc	r13		;
+00004f82 <__mspabi_srli_9>:
+    4f82:	12 c3       	clrc			
+    4f84:	0c 10       	rrc	r12		;
 
-00004f7e <__mspabi_slll_11>:
-    4f7e:	0c 5c       	rla	r12		;
-    4f80:	0d 6d       	rlc	r13		;
+00004f86 <__mspabi_srli_8>:
+    4f86:	12 c3       	clrc			
+    4f88:	0c 10       	rrc	r12		;
 
-00004f82 <__mspabi_slll_10>:
-    4f82:	0c 5c       	rla	r12		;
-    4f84:	0d 6d       	rlc	r13		;
+00004f8a <__mspabi_srli_7>:
+    4f8a:	12 c3       	clrc			
+    4f8c:	0c 10       	rrc	r12		;
 
-00004f86 <__mspabi_slll_9>:
-    4f86:	0c 5c       	rla	r12		;
-    4f88:	0d 6d       	rlc	r13		;
+00004f8e <__mspabi_srli_6>:
+    4f8e:	12 c3       	clrc			
+    4f90:	0c 10       	rrc	r12		;
 
-00004f8a <__mspabi_slll_8>:
-    4f8a:	0c 5c       	rla	r12		;
-    4f8c:	0d 6d       	rlc	r13		;
+00004f92 <__mspabi_srli_5>:
+    4f92:	12 c3       	clrc			
+    4f94:	0c 10       	rrc	r12		;
 
-00004f8e <__mspabi_slll_7>:
-    4f8e:	0c 5c       	rla	r12		;
-    4f90:	0d 6d       	rlc	r13		;
+00004f96 <__mspabi_srli_4>:
+    4f96:	12 c3       	clrc			
+    4f98:	0c 10       	rrc	r12		;
 
-00004f92 <__mspabi_slll_6>:
-    4f92:	0c 5c       	rla	r12		;
-    4f94:	0d 6d       	rlc	r13		;
+00004f9a <__mspabi_srli_3>:
+    4f9a:	12 c3       	clrc			
+    4f9c:	0c 10       	rrc	r12		;
 
-00004f96 <__mspabi_slll_5>:
-    4f96:	0c 5c       	rla	r12		;
-    4f98:	0d 6d       	rlc	r13		;
+00004f9e <__mspabi_srli_2>:
+    4f9e:	12 c3       	clrc			
+    4fa0:	0c 10       	rrc	r12		;
 
-00004f9a <__mspabi_slll_4>:
-    4f9a:	0c 5c       	rla	r12		;
-    4f9c:	0d 6d       	rlc	r13		;
+00004fa2 <__mspabi_srli_1>:
+    4fa2:	12 c3       	clrc			
+    4fa4:	0c 10       	rrc	r12		;
+    4fa6:	30 41       	ret			
 
-00004f9e <__mspabi_slll_3>:
-    4f9e:	0c 5c       	rla	r12		;
-    4fa0:	0d 6d       	rlc	r13		;
+00004fa8 <__mspabi_srll_15>:
+    4fa8:	12 c3       	clrc			
+    4faa:	0d 10       	rrc	r13		;
+    4fac:	0c 10       	rrc	r12		;
 
-00004fa2 <__mspabi_slll_2>:
-    4fa2:	0c 5c       	rla	r12		;
-    4fa4:	0d 6d       	rlc	r13		;
+00004fae <__mspabi_srll_14>:
+    4fae:	12 c3       	clrc			
+    4fb0:	0d 10       	rrc	r13		;
+    4fb2:	0c 10       	rrc	r12		;
 
-00004fa6 <__mspabi_slll_1>:
-    4fa6:	0c 5c       	rla	r12		;
-    4fa8:	0d 6d       	rlc	r13		;
-    4faa:	30 41       	ret			
+00004fb4 <__mspabi_srll_13>:
+    4fb4:	12 c3       	clrc			
+    4fb6:	0d 10       	rrc	r13		;
+    4fb8:	0c 10       	rrc	r12		;
 
-00004fac <__mspabi_sllll>:
-    4fac:	0f 4b       	mov	r11,	r15	;
-    4fae:	0b 4c       	mov	r12,	r11	;
-    4fb0:	0e 4a       	mov	r10,	r14	;
-    4fb2:	0d 49       	mov	r9,	r13	;
-    4fb4:	0c 48       	mov	r8,	r12	;
-    4fb6:	0b 93       	cmp	#0,	r11	;r3 As==00
-    4fb8:	01 20       	jnz	$+4      	;abs 0x4fbc
-    4fba:	30 41       	ret			
+00004fba <__mspabi_srll_12>:
+    4fba:	12 c3       	clrc			
+    4fbc:	0d 10       	rrc	r13		;
+    4fbe:	0c 10       	rrc	r12		;
 
-00004fbc <.L1^B3>:
-    4fbc:	0c 5c       	rla	r12		;
-    4fbe:	0d 6d       	rlc	r13		;
-    4fc0:	0e 6e       	rlc	r14		;
-    4fc2:	0f 6f       	rlc	r15		;
-    4fc4:	3b 53       	add	#-1,	r11	;r3 As==11
-    4fc6:	fa 23       	jnz	$-10     	;abs 0x4fbc
-    4fc8:	30 41       	ret			
+00004fc0 <__mspabi_srll_11>:
+    4fc0:	12 c3       	clrc			
+    4fc2:	0d 10       	rrc	r13		;
+    4fc4:	0c 10       	rrc	r12		;
 
-00004fca <__mspabi_srli_15>:
-    4fca:	12 c3       	clrc			
-    4fcc:	0c 10       	rrc	r12		;
+00004fc6 <__mspabi_srll_10>:
+    4fc6:	12 c3       	clrc			
+    4fc8:	0d 10       	rrc	r13		;
+    4fca:	0c 10       	rrc	r12		;
 
-00004fce <__mspabi_srli_14>:
-    4fce:	12 c3       	clrc			
+00004fcc <__mspabi_srll_9>:
+    4fcc:	12 c3       	clrc			
+    4fce:	0d 10       	rrc	r13		;
     4fd0:	0c 10       	rrc	r12		;
 
-00004fd2 <__mspabi_srli_13>:
+00004fd2 <__mspabi_srll_8>:
     4fd2:	12 c3       	clrc			
-    4fd4:	0c 10       	rrc	r12		;
+    4fd4:	0d 10       	rrc	r13		;
+    4fd6:	0c 10       	rrc	r12		;
 
-00004fd6 <__mspabi_srli_12>:
-    4fd6:	12 c3       	clrc			
-    4fd8:	0c 10       	rrc	r12		;
-
-00004fda <__mspabi_srli_11>:
-    4fda:	12 c3       	clrc			
+00004fd8 <__mspabi_srll_7>:
+    4fd8:	12 c3       	clrc			
+    4fda:	0d 10       	rrc	r13		;
     4fdc:	0c 10       	rrc	r12		;
 
-00004fde <__mspabi_srli_10>:
+00004fde <__mspabi_srll_6>:
     4fde:	12 c3       	clrc			
-    4fe0:	0c 10       	rrc	r12		;
+    4fe0:	0d 10       	rrc	r13		;
+    4fe2:	0c 10       	rrc	r12		;
 
-00004fe2 <__mspabi_srli_9>:
-    4fe2:	12 c3       	clrc			
-    4fe4:	0c 10       	rrc	r12		;
-
-00004fe6 <__mspabi_srli_8>:
-    4fe6:	12 c3       	clrc			
+00004fe4 <__mspabi_srll_5>:
+    4fe4:	12 c3       	clrc			
+    4fe6:	0d 10       	rrc	r13		;
     4fe8:	0c 10       	rrc	r12		;
 
-00004fea <__mspabi_srli_7>:
+00004fea <__mspabi_srll_4>:
     4fea:	12 c3       	clrc			
-    4fec:	0c 10       	rrc	r12		;
+    4fec:	0d 10       	rrc	r13		;
+    4fee:	0c 10       	rrc	r12		;
 
-00004fee <__mspabi_srli_6>:
-    4fee:	12 c3       	clrc			
-    4ff0:	0c 10       	rrc	r12		;
-
-00004ff2 <__mspabi_srli_5>:
-    4ff2:	12 c3       	clrc			
+00004ff0 <__mspabi_srll_3>:
+    4ff0:	12 c3       	clrc			
+    4ff2:	0d 10       	rrc	r13		;
     4ff4:	0c 10       	rrc	r12		;
 
-00004ff6 <__mspabi_srli_4>:
+00004ff6 <__mspabi_srll_2>:
     4ff6:	12 c3       	clrc			
-    4ff8:	0c 10       	rrc	r12		;
+    4ff8:	0d 10       	rrc	r13		;
+    4ffa:	0c 10       	rrc	r12		;
 
-00004ffa <__mspabi_srli_3>:
-    4ffa:	12 c3       	clrc			
-    4ffc:	0c 10       	rrc	r12		;
-
-00004ffe <__mspabi_srli_2>:
-    4ffe:	12 c3       	clrc			
+00004ffc <__mspabi_srll_1>:
+    4ffc:	12 c3       	clrc			
+    4ffe:	0d 10       	rrc	r13		;
     5000:	0c 10       	rrc	r12		;
+    5002:	30 41       	ret			
 
-00005002 <__mspabi_srli_1>:
-    5002:	12 c3       	clrc			
-    5004:	0c 10       	rrc	r12		;
-    5006:	30 41       	ret			
+00005004 <.L1^B2>:
+    5004:	3e 53       	add	#-1,	r14	;r3 As==11
+    5006:	12 c3       	clrc			
+    5008:	0d 10       	rrc	r13		;
+    500a:	0c 10       	rrc	r12		;
 
-00005008 <__mspabi_srll_15>:
-    5008:	12 c3       	clrc			
-    500a:	0d 10       	rrc	r13		;
-    500c:	0c 10       	rrc	r12		;
-
-0000500e <__mspabi_srll_14>:
-    500e:	12 c3       	clrc			
-    5010:	0d 10       	rrc	r13		;
-    5012:	0c 10       	rrc	r12		;
-
-00005014 <__mspabi_srll_13>:
-    5014:	12 c3       	clrc			
-    5016:	0d 10       	rrc	r13		;
-    5018:	0c 10       	rrc	r12		;
-
-0000501a <__mspabi_srll_12>:
-    501a:	12 c3       	clrc			
-    501c:	0d 10       	rrc	r13		;
-    501e:	0c 10       	rrc	r12		;
-
-00005020 <__mspabi_srll_11>:
-    5020:	12 c3       	clrc			
-    5022:	0d 10       	rrc	r13		;
-    5024:	0c 10       	rrc	r12		;
-
-00005026 <__mspabi_srll_10>:
-    5026:	12 c3       	clrc			
-    5028:	0d 10       	rrc	r13		;
-    502a:	0c 10       	rrc	r12		;
-
-0000502c <__mspabi_srll_9>:
-    502c:	12 c3       	clrc			
-    502e:	0d 10       	rrc	r13		;
-    5030:	0c 10       	rrc	r12		;
-
-00005032 <__mspabi_srll_8>:
-    5032:	12 c3       	clrc			
-    5034:	0d 10       	rrc	r13		;
-    5036:	0c 10       	rrc	r12		;
-
-00005038 <__mspabi_srll_7>:
-    5038:	12 c3       	clrc			
-    503a:	0d 10       	rrc	r13		;
-    503c:	0c 10       	rrc	r12		;
-
-0000503e <__mspabi_srll_6>:
-    503e:	12 c3       	clrc			
-    5040:	0d 10       	rrc	r13		;
-    5042:	0c 10       	rrc	r12		;
-
-00005044 <__mspabi_srll_5>:
-    5044:	12 c3       	clrc			
-    5046:	0d 10       	rrc	r13		;
-    5048:	0c 10       	rrc	r12		;
-
-0000504a <__mspabi_srll_4>:
-    504a:	12 c3       	clrc			
-    504c:	0d 10       	rrc	r13		;
-    504e:	0c 10       	rrc	r12		;
-
-00005050 <__mspabi_srll_3>:
-    5050:	12 c3       	clrc			
-    5052:	0d 10       	rrc	r13		;
-    5054:	0c 10       	rrc	r12		;
-
-00005056 <__mspabi_srll_2>:
-    5056:	12 c3       	clrc			
-    5058:	0d 10       	rrc	r13		;
-    505a:	0c 10       	rrc	r12		;
-
-0000505c <__mspabi_srll_1>:
-    505c:	12 c3       	clrc			
-    505e:	0d 10       	rrc	r13		;
-    5060:	0c 10       	rrc	r12		;
-    5062:	30 41       	ret			
-
-00005064 <.L1^B2>:
-    5064:	3e 53       	add	#-1,	r14	;r3 As==11
-    5066:	12 c3       	clrc			
-    5068:	0d 10       	rrc	r13		;
-    506a:	0c 10       	rrc	r12		;
-
-0000506c <__mspabi_srll>:
-    506c:	0e 93       	cmp	#0,	r14	;r3 As==00
-    506e:	fa 23       	jnz	$-10     	;abs 0x5064
-    5070:	30 41       	ret			
-
-00005072 <__mspabi_srlll>:
-    5072:	0f 4b       	mov	r11,	r15	;
-    5074:	0b 4c       	mov	r12,	r11	;
-    5076:	0e 4a       	mov	r10,	r14	;
-    5078:	0d 49       	mov	r9,	r13	;
-    507a:	0c 48       	mov	r8,	r12	;
-    507c:	0b 93       	cmp	#0,	r11	;r3 As==00
-    507e:	01 20       	jnz	$+4      	;abs 0x5082
-    5080:	30 41       	ret			
-
-00005082 <.L1^B3>:
-    5082:	12 c3       	clrc			
-    5084:	0f 10       	rrc	r15		;
-    5086:	0e 10       	rrc	r14		;
-    5088:	0d 10       	rrc	r13		;
-    508a:	0c 10       	rrc	r12		;
-    508c:	3b 53       	add	#-1,	r11	;r3 As==11
-    508e:	f9 23       	jnz	$-12     	;abs 0x5082
-    5090:	30 41       	ret			
+0000500c <__mspabi_srll>:
+    500c:	0e 93       	cmp	#0,	r14	;r3 As==00
+    500e:	fa 23       	jnz	$-10     	;abs 0x5004
+    5010:	30 41       	ret			

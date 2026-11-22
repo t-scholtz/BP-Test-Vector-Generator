@@ -71,6 +71,14 @@ SECTIONS {
     . = ALIGN(2);
   } > PMEM
 
+  /* Path-mutant trampoline (tramp_init/path_cntrl/jump_table). Must come after
+   * .rodata: left unplaced, ld puts it between .text and .rodata, shifting the
+   * program's tables away from the absolute addresses its code still uses. */
+  .inj : {
+    *(.inj)
+    . = ALIGN(2);
+  } > PMEM
+
   .data : {
     __data_start = .;
     *(.data)
